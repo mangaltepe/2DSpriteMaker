@@ -1,20 +1,17 @@
 # 2D Sprite Maker
 
-A browser-based pixel character and animation editor with a 2D rig engine, a volumetric CPU renderer, a reference-conditioned image engine, and portable game-asset exports. Open the studio to inspect five original development characters. Lock one as a master, animate its joints, and export the result.
+Tarayıcıda bir oyun karakteri tasarla, hareketini düzenle ve şeffaf sprite’lar olarak dışa aktar. **Volumetric Engine**, karakteri bir kez 3B olarak kurar. Pozu, kamerayı veya kare sayısını değiştirdiğinde aynı karakteri CPU üzerinde yeniden piksel sanatı olarak çizer. Hazır karakterleri ve hareketleri API anahtarı olmadan deneyebilirsin.
 
-![Bramble Warden walking in eleven frames](examples/bramble-warden-walk.png)
+| Cinder Vow | Meridian Seer | Thorn Courier |
+| :---: | :---: | :---: |
+| <img src="examples/organic/presets/heavy-sword-attack.gif" width="192" alt="Cinder Vow kalkanını kaldırıp ağırlığını ön ayağa aktararak kılıcını savuruyor"> | <img src="examples/organic/presets/spell-casting.gif" width="192" alt="Meridian Seer asasını kaldırıyor ve serbest eliyle büyüyü yönlendiriyor"> | <img src="examples/organic/presets/sprint.gif" width="192" alt="Thorn Courier öne eğilerek koşarken pelerini geride dalgalanıyor"> |
+| Ağır kılıç saldırısı | Büyü yapma | Sprint |
 
-## Volumetric character workflow
+Bu üç animasyon, stüdyonun 96×96 pikselde ürettiği 12’şer kareden oluşuyor. [16 hareketin GIF galerisi](examples/organic/presets/) · [Karakterlerin dört yönden görünümü](examples/volumetric/turnarounds.png)
 
-Select **Volumetric engine** in Character Studio and choose **96** for the canvas. With the local Mock provider, generate five concepts, inspect a mesh beside its pixel rendering, edit the materials or hide an equipment layer, then lock a master. Animation Studio can sample the same motion at different frame counts and camera angles. The optional modular ZIP includes the character GLB and four-view layer plates.
+## İlk sprite sheet’ini üret
 
-![Knight, wizard and rogue turnarounds](examples/volumetric/turnarounds.png)
-
-[Engine guide and measured visual benchmark](docs/volumetric.md) · [Side-by-side comparison with the 2D Rig engine](examples/volumetric/rig-comparison.png)
-
-## Run locally
-
-Use Python 3.12. Run these commands from the repository root.
+Python 3.12 ile depo kökünde çalıştır. Windows PowerShell’de sanal ortamı etkinleştirmek için `.\.venv\Scripts\Activate.ps1` kullan.
 
 ```sh
 python -m venv .venv
@@ -23,48 +20,51 @@ python -m pip install -r requirements.txt
 python -m uvicorn studio.app:app --host 127.0.0.1 --port 3000
 ```
 
-Open the studio on port 3000 in a browser. On Windows, use `.venv\Scripts\activate` to activate the environment.
+1. **Character Studio** ekranında sağlayıcı olarak **Mock**, motor olarak **Volumetric engine** seç. Karakter açıklamasına `knight` yaz, çözünürlüğü **96** yap ve beş konsept üret. [Stüdyoyu aç](http://127.0.0.1:3000)
+2. Bir konsept seç. **Inspect** ile modeli ve piksel çıktısını karşılaştır, malzemeleri düzenle, ardından **Lock character** ile animasyonda kullanacağın karakteri sabitle.
+3. **Animation Studio** ekranında **Heavy sword attack** ve **12 kare** seç. Zaman çizelgesinde hazırlık pozuna gel. **Edit key poses** ile kalça yüksekliğini değiştirip yeni bir klip oluştur.
+4. **Export** ekranından **Sprite pack** indir. ZIP içindeki `sheet.png` tüm kareleri, `animation.json` ise her karenin konumunu, süresini ve pivotunu içerir. `preview.gif` ile sonucu doğrudan oynatabilirsin.
 
-## Make an asset
+## Aynı yürüyüş, iki hareket sistemi
 
-1. Open **Settings**. **Mock** runs authored fixtures and procedural volume variations offline. To generate from your own description, enter your OpenAI key and select **OpenAI**. The server checks the key against the models endpoint. Your account needs access to `gpt-4.1` for planning and vision and `gpt-image-1` for images.
-2. In **Projects**, create a project. Describe a character, optionally attach up to three references, choose an engine and generate five concepts. The rig engine asks for layered geometry. The image engine asks for four-view turnarounds. The volumetric engine constructs all views from a validated character DNA document.
-3. Compare concepts and switch views. **Inspect** opens the portrait, turnaround, bone transforms, visibility, palette and editable source. To revise one design, change the description and use **Regenerate**. **Lock character** saves a snapshot for animation.
-4. In **Animation Studio**, choose a preset or custom description, frame count, dimensions, FPS or duration, facing direction, looping and intensity. Play the clip, scrub frames or use onion skinning. Regenerate a frame, replace it with an uploaded image or delete it. Review a clip to mark it approved or rejected. Existing clips retain their original master.
-5. Use **Asset Library** to reopen a clip. In **Export**, select the target and layout. Download the ZIP. Every pack includes the PNG sequence, sprite sheet, JSON and GIF. Rig exports also include the editable definition, motion, skeleton, palette, layers and timeline. Uploaded replacement pixels are in the PNG sequence.
-6. For **Godot 4**, extract the pack inside a project and assign `animation.tres` to an AnimatedSprite2D. For **Unity 2022.3 LTS**, extract into an Assets subfolder, select `animation.json`, and choose **Assets → Import Sprite Maker Animation**. Keep one copy of the Editor script in the project. Each engine ZIP includes its import instructions.
+Aşağıda aynı büyücü, aynı kamera açısından ve aynı 12 anda çizildi. **Solda önceki hareket sistemi, sağda organik hareket motoru** var. Asa taşıyan kolun salınımını ve gövdenin destek ayağına doğru kayışını karşılaştır.
 
-## Organic animation
+<img src="examples/organic/arcanist/128/12.gif" width="384" alt="Büyücünün 12 karelik yürüyüşü, solda eski ve sağda organik hareket sistemiyle yan yana">
 
-In Animation Studio, try a 12-frame **Heavy sword attack**, **Relaxed walk** or **Dodge** with a locked volumetric character. **Inspect motion** shows support, skeleton and trajectories. **Edit key poses** adjusts timing and pose curves. **Resample saved motion** renders a new variation locally. [Old/new visual comparison](examples/organic/comparison.png) · [Technical report and benchmarks](docs/organic-motion.md)
+**Inspect motion** iskeleti, yere basan ayağı, ağırlık merkezi izini ve ekipmanın ucunun izlediği yolu gösterir. **Resample saved motion** ile aynı hareket planını başka bir kamera açısından veya 32 kareyle yeniden çizebilirsin. Bu işlem yereldir. Üç karakter için 64–256 piksel ve 8–64 kare aralığında 72 karşılaştırma bulunur. [Hareket raporu](docs/organic-motion.md) · [Ayak ve eklem grafikleri](examples/organic/arcanist/trajectories.png) · [Karşılaştırma arşivi](examples/organic/)
 
-## Development and verification
+## Hangi motoru seçmeli?
 
-```sh
-python -m unittest discover -s tests -v
-python -m examples.generate
-```
+| Motor | Ne zaman kullanılır? | Karakteri nasıl üretir? |
+| --- | --- | --- |
+| **Volumetric engine** | Aynı karakteri farklı açılardan çizmek, zırhı veya pelerini ayrı düzenlemek için | Karakter DNA’sından 3B geometri kurar. 23 eklemli iskelet, ayak teması ve kumaş hareketi çözülür, ardından model sınırlı bir paletle piksel ızgarasına çizilir. |
+| **Rig engine** | 2B şekilleri, kemikleri ve renkleri doğrudan düzenlemek için | Katmanlı piksel geometrisini ve poz anahtarlarını JSON tanımından çizer. |
+| **Image engine** | Referans görsellerden üretim yapmak için | Kaydedilmiş karakter görünümlerini sağlayıcıya referans olarak iletir. Kareler arasındaki tutarlılık model çıktısına bağlıdır. |
 
-The example generator writes three original character sources, three motion sources, transparent stills and nine sheets into [examples](examples/). Idle has six frames, walk eleven and attack nine. Compare these outputs after a renderer change. For quick development, the frontend is served directly by FastAPI with no frontend build step.
+**Mock** yerel örnekleri çalıştırır. Kendi karakter veya hareket tarifini AI ile yorumlatmak için **Settings** ekranından OpenAI anahtarını gir. Planlama ve görsel değerlendirme `gpt-4.1`, görsel üretimi `gpt-image-1` erişimi gerektirir. Volumetrik motorda bir hareket planı kaydedildikten sonra kareleri stüdyo üretir. [Volumetrik motor](docs/volumetric.md) · [2B karakter ve animasyon şeması](docs/dsl.md)
 
-See the [architecture](docs/architecture.md), [character and animation DSL](docs/dsl.md) and [verification record](docs/verification.md).
+## Oyuna aktarım
 
-## Deployment
+| Hedef | Pakette ne var? |
+| --- | --- |
+| **Sprite pack** | Şeffaf PNG kareleri, yatay, dikey veya ızgara düzeninde sprite sheet, animasyon JSON’u ve GIF önizlemesi. Volumetrik kliplerde karakter DNA’sı ve hareket planı da pakete girer. |
+| **Godot 4** | Paketi proje klasörüne aç ve `animation.tres` dosyasını bir `AnimatedSprite2D` düğümünün `sprite_frames` alanına ata. |
+| **Unity 2022.3 LTS** | Paketi `Assets` altında aç. `animation.json` dosyasını seç ve **Assets → Import Sprite Maker Animation** komutunu çalıştır. Projede içe aktarma betiğinin tek kopyasını tut. |
 
-Run one Uvicorn worker per instance. Keys, active jobs and cancellation handles are process-local. Put an HTTPS reverse proxy in front of port 3000 and persist the SQLite directory. The application reads exported environment variables. To load the example configuration in a POSIX shell, copy `.env.example` to `.env`, edit it, and run `set -a; . ./.env; set +a` before starting Uvicorn. Keep API keys in the studio's session settings.
+Volumetrik dışa aktarımda isteğe bağlı GLB, karakterin dinlenme pozundaki modelini içerir. Şeffaf katman görselleri dört ana görünüm için alınabilir.
+
+## Docker ve geliştirme
 
 ```sh
 docker build -t sprite-maker .
 docker volume create sprite-data
-docker run --rm -p 127.0.0.1:3000:3000 -v sprite-data:/app/data -e SPRITE_HTTPS=1 sprite-maker
+docker run --rm -p 127.0.0.1:3000:3000 -v sprite-data:/app/data sprite-maker
 ```
 
-Use `SPRITE_HTTPS=1` behind TLS. For local HTTP testing use its default value of 0. The cloud start command binds to `0.0.0.0`. Live generation needs outbound HTTPS to `api.openai.com`. Projects are private to the browser's HttpOnly ownership cookie, which lasts for 90 days. Preserve that cookie to reopen projects. Losing it loses access through the UI. Provider keys are held in server memory for one hour. A restart clears those keys and stops in-flight work. Completed projects survive in SQLite.
+Projeler SQLite’ta saklanır. Tarayıcının sahiplik çerezi projelere erişim sağlar. API anahtarları bir saat boyunca sunucu belleğinde tutulur. Dağıtımda tek Uvicorn worker kullan, veri dizinini kalıcı tut ve HTTPS ters vekilinin arkasında `SPRITE_HTTPS=1` ayarla. Özel bir kök sertifika kullanan derleme ortamları, güvenilen CA paketini BuildKit’in `build_ca` secret’ı ile verebilir. [Ortam ayarları](.env.example)
 
-## Limits
+```sh
+python -m unittest discover -s tests -v
+```
 
-The editor accepts 1–64 frames, 1–60 FPS, 16–256 pixels per dimension, and up to three concurrent jobs by default. It caps image uploads, geometry, request counts, visual feedback iterations and estimated cost per job. Each provider call reserves the configurable amount in `.env.example` against the job budget. These are local estimates. Actual charges depend on provider pricing, and a cancelled request can still incur charges.
-
-Mock mode demonstrates rendering, editing and export with fixed designs and preset motions. Custom prompt interpretation requires the real provider. AI artwork and turnaround accuracy depend on model output. Use the view controls, visual critique, source editor and frame replacement to inspect results. The 2D Rig engine uses articulated 2D geometry. The Volumetric engine solves full-body humanoid choreography, planted steps and inertial secondary motion on CPU. The image engine preserves a shared canvas and aligns grounded poses, but cannot guarantee consistent anatomy across model calls. This MVP uses browser ownership rather than cross-device accounts. See the verification record for the integrations exercised in this environment.
-
-For a managed build proxy with a private CA, supply the trusted bundle as a BuildKit secret, for example `docker build --secret id=build_ca,src=/etc/ssl/certs/ca-certificates.crt -t sprite-maker .`. The certificate mount exists only during dependency installation.
+31 otomatik test, hareketin farklı kare sayılarında aynı pozu vermesini, ayak temasını, karakter kimliğini ve dışa aktarılan kareleri de kapsar. Karşılaştırmaları yeniden üretmek için geliştirme ortamına Matplotlib kurup `python -m examples.benchmark_motion` çalıştır. Godot’un düzenlenmiş bir klibi içe aktardığı doğrulandı. Unity paketi dosya düzeyinde, OpenAI akışı ise kontrollü sağlayıcı yanıtlarıyla test edildi. [Doğrulama kaydı](docs/verification.md) · [Mimari](docs/architecture.md) · [MIT lisansı](LICENSE)
