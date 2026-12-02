@@ -1,0 +1,999 @@
+{
+  "version": 1,
+  "name": "Tide Oracle",
+  "canvas": [
+    48,
+    48
+  ],
+  "palette": {
+    "a": "#262e44",
+    "b": "#235561",
+    "c": "#337a85",
+    "d": "#52a7a4",
+    "e": "#a0d9bf",
+    "f": "#885d49",
+    "g": "#d6955d",
+    "h": "#ffe0a1",
+    "k": "#22252c",
+    "l": "#ffe79d",
+    "m": "#79624e",
+    "n": "#aa8561",
+    "p": "#4c4340",
+    "q": "#b8c8be",
+    "r": "#f0edcc"
+  },
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "position": [
+        23.0,
+        29.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 0,
+      "visible": true,
+      "geometry": [],
+      "views": {}
+    },
+    {
+      "id": "cape",
+      "parent": "root",
+      "position": [
+        0.0,
+        -7.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 0,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -8.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "....aaaaaaaa....",
+            "...abcccccbba...",
+            "..abccddcccbba..",
+            "..abcdcccccbbba.",
+            ".abddcccbbccbba.",
+            ".abdcccbbcccbba.",
+            ".abcccbcccbccba.",
+            "abccbbccbbcccba.",
+            "abccbccbbccccbba",
+            "abbabccbaabbcbba",
+            ".aa.abbba..aabba",
+            ".....aaa.....aa."
+          ]
+        }
+      ],
+      "views": {
+        "Back": [
+          {
+            "type": "patch",
+            "color": "a",
+            "points": [
+              [
+                -8.0,
+                0.0
+              ]
+            ],
+            "rows": [
+              "....aaaaaaaa....",
+              "...abcccccbba...",
+              "..abccddcccbba..",
+              "..abcdcccccbbba.",
+              ".abddcccbbccbba.",
+              ".abdcccbbcccbba.",
+              ".abcccbcccbccba.",
+              "abccbbccbbcccba.",
+              "abccbccbbccccbba",
+              "abbabccbaabbcbba",
+              ".aa.abbba..aabba",
+              ".....aaa.....aa."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "left_thigh",
+      "parent": "root",
+      "position": [
+        -4.0,
+        4.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 1,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "abbbba",
+            "abccba",
+            "abbcba",
+            ".abbba"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "left_shin",
+      "parent": "left_thigh",
+      "position": [
+        0.0,
+        3.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 2,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "abppba",
+            "agggga",
+            "apnnpa",
+            "apmmpa"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "left_boot",
+      "parent": "left_shin",
+      "position": [
+        0.0,
+        3.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 3,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "apmmpa..",
+            "apmnnpa.",
+            "apppppaa",
+            "aaaaaaaa"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "right_thigh",
+      "parent": "root",
+      "position": [
+        4.0,
+        4.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 1,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "abbbba",
+            "abccba",
+            "abbcba",
+            ".abbba"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "right_shin",
+      "parent": "right_thigh",
+      "position": [
+        0.0,
+        3.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 2,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "abppba",
+            "agggga",
+            "apnnpa",
+            "apmmpa"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "right_boot",
+      "parent": "right_shin",
+      "position": [
+        0.0,
+        3.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 3,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "apmmpa..",
+            "apmnnpa.",
+            "apppppaa",
+            "aaaaaaaa"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "torso",
+      "parent": "root",
+      "position": [
+        0.0,
+        -7.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 4,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -6.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "..aaaaaaaaa..",
+            ".abcdcddccba.",
+            "abccddccdcbba",
+            "abbcggcccbbba",
+            ".abbcgghgcba.",
+            ".abccbbggcba.",
+            ".abbbbccggba.",
+            ".agggghhggga.",
+            ".acccghhgcba.",
+            "abddccbcccbba",
+            "abccbbabbccba",
+            ".abbba..abba."
+          ]
+        }
+      ],
+      "views": {
+        "Back": [
+          {
+            "type": "patch",
+            "color": "a",
+            "points": [
+              [
+                -8.0,
+                0.0
+              ]
+            ],
+            "rows": [
+              "....aaaaaaaa....",
+              "...abcccccbba...",
+              "..abccddcccbba..",
+              "..abcdcccccbbba.",
+              ".abddcccbbccbba.",
+              ".abdcccbbcccbba.",
+              ".abcccbcccbccba.",
+              "abccbbccbbcccba.",
+              "abccbccbbccccbba",
+              "abbabccbaabbcbba",
+              ".aa.abbba..aabba",
+              ".....aaa.....aa."
+            ]
+          }
+        ],
+        "Side": [
+          {
+            "type": "patch",
+            "color": "a",
+            "points": [
+              [
+                -4.0,
+                0.0
+              ]
+            ],
+            "rows": [
+              "aaaaaaaaa",
+              "bcdcddccb",
+              "ccddccdcb",
+              "bcggcccbb",
+              "bbcgghgcb",
+              "bccbbggcb",
+              "bbbbccggb",
+              "gggghhggg",
+              "cccghhgcb",
+              "ddccbcccb",
+              "ccbbabbcc",
+              "bbba..abb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "neck",
+      "parent": "torso",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 5,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -3.0,
+              -1.0
+            ]
+          ],
+          "rows": [
+            "afffffa",
+            "afgggga",
+            ".afgffa"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "scarf",
+      "parent": "neck",
+      "position": [
+        -3.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 9,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -5.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "...agggggggha",
+            "..afgghhhggga",
+            ".agffggggffa.",
+            "afggffaa.....",
+            "agffaa.......",
+            "afaa........."
+          ]
+        }
+      ],
+      "views": {
+        "Back": []
+      }
+    },
+    {
+      "id": "left_arm",
+      "parent": "torso",
+      "position": [
+        -6.0,
+        2.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 6,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "..aaa.",
+            ".abdca",
+            "abccba",
+            "abbcba",
+            ".abbba"
+          ]
+        }
+      ],
+      "views": {
+        "Side": []
+      }
+    },
+    {
+      "id": "left_forearm",
+      "parent": "left_arm",
+      "position": [
+        0.0,
+        4.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 7,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "aggga",
+            "apnpa",
+            "apmpa"
+          ]
+        }
+      ],
+      "views": {
+        "Side": []
+      }
+    },
+    {
+      "id": "left_hand",
+      "parent": "left_forearm",
+      "position": [
+        0.0,
+        3.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 8,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "amma",
+            "anna",
+            ".aa."
+          ]
+        }
+      ],
+      "views": {
+        "Side": []
+      }
+    },
+    {
+      "id": "right_arm",
+      "parent": "torso",
+      "position": [
+        6.0,
+        2.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 6,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "..aaa.",
+            ".abdca",
+            "abccba",
+            "abbcba",
+            ".abbba"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "right_forearm",
+      "parent": "right_arm",
+      "position": [
+        0.0,
+        4.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 7,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "aggga",
+            "apnpa",
+            "apmpa"
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "right_hand",
+      "parent": "right_forearm",
+      "position": [
+        0.0,
+        3.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 8,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -2.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "amma",
+            "anna",
+            ".aa."
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "equipment",
+      "parent": "right_hand",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 9,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              0.0,
+              -8.0
+            ]
+          ],
+          "rows": [
+            "...eea.",
+            "..eddea",
+            "..edcea",
+            "...cba.",
+            "..ghhga",
+            "...npa.",
+            "...npa.",
+            "...npa.",
+            "...npa.",
+            "...npa.",
+            "...npa.",
+            "...npa."
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "robes",
+      "parent": "root",
+      "position": [
+        0.0,
+        -1.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 5,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -7.0,
+              0.0
+            ]
+          ],
+          "rows": [
+            "...agggggga...",
+            "..abcgddgcba..",
+            "..abdgddgcba..",
+            ".abcdgddgdcba.",
+            ".abddgddgdcca.",
+            "abccdgddgdccba",
+            "abdddgddgddcba",
+            "agggghgghgggga",
+            "abcccbaabcccba",
+            ".aaaaa..aaaaa."
+          ]
+        }
+      ],
+      "views": {}
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "position": [
+        0.0,
+        -1.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 8,
+      "visible": true,
+      "geometry": [],
+      "views": {}
+    },
+    {
+      "id": "headwear",
+      "parent": "head",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "pivot": [
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "z": 8,
+      "visible": true,
+      "geometry": [
+        {
+          "type": "patch",
+          "color": "a",
+          "points": [
+            [
+              -9.0,
+              -12.0
+            ]
+          ],
+          "rows": [
+            "..........aaa.....",
+            ".........adcca....",
+            "........adccba....",
+            ".......adcccbba...",
+            "......adccdccba...",
+            ".....adcccbcccca..",
+            "....adccbbbcccca..",
+            "..aagggghgggggga..",
+            ".abccddcceccdcbba.",
+            "abbbbaaaaaaaaabbba",
+            "....akllkkllkka...",
+            "....agkkkkkkaga...",
+            "....aggabbaggea..."
+          ]
+        }
+      ],
+      "views": {
+        "Side": [
+          {
+            "type": "patch",
+            "color": "a",
+            "points": [
+              [
+                -7.0,
+                -12.0
+              ]
+            ],
+            "rows": [
+              ".......aa....",
+              "......adca...",
+              "......dcca...",
+              ".....acccba..",
+              "....adcdcba..",
+              "...adccbccca.",
+              "...dccbbccca.",
+              ".aagggggggga.",
+              "abcddcecccbb.",
+              "bbbaaaaaaabba",
+              "...kkkkllka..",
+              "...gkkkkkga..",
+              "...ggabagea.."
+            ]
+          }
+        ],
+        "Back": [
+          {
+            "type": "patch",
+            "color": "a",
+            "points": [
+              [
+                -9.0,
+                -12.0
+              ]
+            ],
+            "rows": [
+              "..........aaa.....",
+              ".........adcca....",
+              "........adccba....",
+              ".......adcccbba...",
+              "......adccdccba...",
+              ".....adcccbcccca..",
+              "....adccbbbcccca..",
+              "..aagggghgggggga..",
+              ".abccddcceccdcbba.",
+              "abbbbaaaaaaaaabbba",
+              "....abbbbbbbbba...",
+              "....agbbbbbbaga...",
+              "....aggabbaggea..."
+            ]
+          }
+        ],
+        "Three-quarter": [
+          {
+            "type": "patch",
+            "color": "a",
+            "points": [
+              [
+                -9.0,
+                -12.0
+              ]
+            ],
+            "rows": [
+              ".........aaa.....",
+              "........adcca....",
+              ".......adccba....",
+              ".......dcccbba...",
+              "......accdccba...",
+              ".....adccbcccca..",
+              "....adcbbbcccca..",
+              "..aaggghgggggga..",
+              ".abccddceccdcbba.",
+              "abbbbaaaaaaaabbba",
+              "....aklkkllkka...",
+              "....agkkkkkaga...",
+              "....aggbbaggea..."
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

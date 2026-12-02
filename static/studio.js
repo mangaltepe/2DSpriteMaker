@@ -1,0 +1,1142 @@
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const paths = {
+  projects: "M3 6h7l2 2h9v12H3z",
+  studio: "m12 3 9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5",
+  animation:
+    "M3 6h18v14H3z M3 10h18 M6 6l3 4 M12 6l3 4 M18 6l3 4 M10 13l5 2-5 3z",
+  library: "M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z",
+  export: "M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5",
+  settings: "M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M9 15v6",
+  chev: "m9 5 7 7-7 7",
+  down: "m6 9 6 6 6-6",
+  spark:
+    "m13 3 2.2 6.8L22 12l-6.8 2.2L13 21l-2.2-6.8L4 12l6.8-2.2z M4 2v4 M2 4h4",
+  eye: "M2 12q10-15 20 0-10 15-20 0z M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  frame: "M9 4H4v5 M15 4h5v5 M4 15v5h5 M20 15v5h-5",
+  plus: "M5 12h14 M12 5v14",
+  minus: "M5 12h14",
+  lock: "M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3",
+  upload: "M12 16V3 m-5 5 5-5 5 5 M4 17v4h16v-4",
+  edit: "m4 15 12-12 5 5-12 12-6 1z M13 6l5 5",
+  redo: "M4 10a8 8 0 1 1 1 8 M4 4v6h6",
+  play: "m7 3 14 9-14 9z",
+  pause: "M8 4v16 M16 4v16",
+  code: "m8 7-5 5 5 5 m8-10 5 5-5 5",
+  folder: "M3 6h7l2 2h9v12H3z",
+  grid: "M3 3h18v18H3z M9 3v18 M15 3v18 M3 9h18 M3 15h18",
+  check: "m3 12 6 6L21 5",
+  close: "m6 6 12 12 M18 6 6 18",
+  arr: "M4 12h16 m-6-6 6 6-6 6",
+  layers: "M2 4h20v16H2z M7 4v16 M16 4v16",
+  bolt: "m14 2-10 12h7l-1 8 10-13h-7z",
+};
+const icon = (n) =>
+  '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+  (paths[n] || paths.frame) +
+  '"/></svg>';
+const pages = {
+  Projects: "projects",
+  "Character Studio": "studio",
+  "Animation Studio": "animation",
+  "Asset Library": "library",
+  Export: "export",
+  Settings: "settings",
+};
+const dirs = ["Front", "Side", "Back", "Three-quarter"],
+  sizes = ["16", "32", "48", "64", "96", "128", "256", "Custom"];
+let home,
+  p,
+  page = "Character Studio",
+  selected = 0,
+  dir = 0,
+  zoom = 6,
+  ai = 0,
+  fi = 0,
+  playing = null,
+  job = null,
+  msg = "",
+  expanded = false,
+  onion = false,
+  refs = [],
+  keyReady = false;
+const cfg = {
+  provider: "Mock",
+  limit: 24,
+  budget: 10,
+  iterations: 0,
+  target: "Sprite pack",
+  layout: "Grid",
+  columns: 4,
+};
+let form = {};
+function reset() {
+  selected = 0;
+  dir = 0;
+  fi = 0;
+  ai = Math.max(0, p.animations.length - 1);
+  refs = [];
+  form = {
+    brief: p.brief,
+    engine: p.engine,
+    size: "48",
+    w: 48,
+    h: 48,
+    preset: "Idle",
+    motion: "",
+    count: 8,
+    fps: 12,
+    direction: "Front",
+    loop: true,
+    intensity: 1,
+    style: "Adventure RPG",
+    colors: 0,
+  };
+}
+function note(text) {
+  $("#toast").textContent = text;
+  clearTimeout(note.timer);
+  note.timer = setTimeout(() => ($("#toast").textContent = ""), 5200);
+}
+async function api(path, body) {
+  const r = await fetch(
+    "/api/" + path,
+    body === undefined
+      ? {}
+      : {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Studio": "1" },
+          body: JSON.stringify(body),
+        },
+  );
+  if (!r.ok) {
+    let e = await r.json().catch(() => ({}));
+    throw Error(typeof e.detail === "string" ? e.detail : "Request failed");
+  }
+  return r.json();
+}
+const route = (s) => "projects/" + p.id + "/" + s;
+async function load(id) {
+  p = await api("projects/" + id);
+  reset();
+}
+function btn(act, label, ic = "", cls = "", attrs = "") {
+  return (
+    '<button type="button" class="' +
+    cls +
+    '" data-act="' +
+    act +
+    '" ' +
+    attrs +
+    ">" +
+    (ic ? icon(ic) : "") +
+    label +
+    "</button>"
+  );
+}
+function field(label, html) {
+  return "<div><label>" + label + "</label>" + html + "</div>";
+}
+function choices(k, opts, obj = form) {
+  return (
+    '<select aria-label="' +
+    k +
+    '" data-k="' +
+    k +
+    '">' +
+    opts
+      .map(
+        (v) =>
+          "<option " +
+          (String(obj[k]) === String(v) ? "selected" : "") +
+          ">" +
+          esc(v) +
+          "</option>",
+      )
+      .join("") +
+    "</select>"
+  );
+}
+function number(k, obj, min, max) {
+  return (
+    '<input aria-label="' +
+    k +
+    '" type="number" min="' +
+    min +
+    '" max="' +
+    max +
+    '" data-k="' +
+    k +
+    '" value="' +
+    esc(obj[k]) +
+    '">'
+  );
+}
+function textArea(k, placeholder) {
+  return (
+    '<textarea aria-label="' +
+    k +
+    '" data-k="' +
+    k +
+    '" maxlength="2500" placeholder="' +
+    esc(placeholder) +
+    '">' +
+    esc(form[k]) +
+    "</textarea>"
+  );
+}
+const bar = (title, ic, end = "") =>
+  '<div class="bar"><h2>' + icon(ic) + title + "</h2>" + end + "</div>";
+const badge = (s) => '<span class="num">' + esc(s) + "</span>";
+const empty = (t, b = "") =>
+  '<div class="empty"><p>' + esc(t) + "</p>" + b + "</div>";
+function go(to) {
+  stop();
+  page = to;
+  draw();
+}
+function dialog(title, body) {
+  const d = $("#modal");
+  d.innerHTML =
+    bar(
+      esc(title),
+      "studio",
+      btn("close", "", "close", "ghost", 'aria-label="Close"'),
+    ) +
+    '<div class="form">' +
+    body +
+    "</div>";
+  if (!d.open) d.showModal();
+}
+function stop() {
+  clearInterval(playing);
+  playing = null;
+}
+const c = () => p.concepts[selected],
+  a = () => p.animations[ai];
+function shell(inner) {
+  const nav = Object.keys(pages)
+    .filter((n) => n !== "Settings")
+    .map((n) =>
+      btn(
+        "nav",
+        "<span>" + n + "</span>",
+        pages[n],
+        page === n ? "active" : "",
+        'data-page="' + n + '" title="' + n + '"',
+      ),
+    )
+    .join("");
+  return (
+    '<div class="shell"><aside><div class="brand"><span class="brandmark"><svg viewBox="0 0 24 24"><path d="M8 2h9v3h4v12h-3v4H6v-3H3V8h3V5h2zm1 7v4h3V9zm6 0v4h3V9z" fill-rule="evenodd"/></svg></span><span>2D Sprite Maker<em>.</em></span></div>' +
+    btn(
+      "projects",
+      "<span>" + esc(p.name) + "</span>",
+      "folder",
+      "projectnav",
+      'title="Switch project"',
+    ) +
+    '<div class="kicker">Workspace</div><div class="nav">' +
+    nav +
+    '</div><div class="sidebottom">' +
+    btn(
+      "nav",
+      "<span>Settings</span>",
+      "settings",
+      page === "Settings" ? "active" : "",
+      'data-page="Settings" title="Settings"',
+    ) +
+    '<div class="connection"><i class="led"></i>' +
+    esc(cfg.provider === "Mock" ? "Development mode" : "OpenAI provider") +
+    '</div></div></aside><main><div class="topbar"><span>' +
+    icon("folder") +
+    "Workspace " +
+    icon("chev") +
+    " <b>" +
+    esc(p.name) +
+    '</b></span><span><i class="led"></i> Local workspace <b class="avatar">SM</b></span></div><div class="content">' +
+    (job
+      ? '<div class="status between"><span>' +
+        esc(msg) +
+        "</span>" +
+        btn("cancel", "Cancel") +
+        "</div>"
+      : "") +
+    inner +
+    "</div></main></div>"
+  );
+}
+const title = (t, sub, action = "") =>
+  '<div class="title"><div><h1>' +
+  esc(t) +
+  "</h1><p>" +
+  esc(sub) +
+  "</p></div>" +
+  action +
+  "</div>";
+function viewer(anim = false) {
+  const d = c(),
+    clip = a(),
+    img = anim ? clip?.frames[fi] : d?.views[dir],
+    name = anim ? clip?.name : d?.name;
+  if (!img)
+    return (
+      '<section class="panel">' +
+      bar("Viewport", "frame") +
+      empty(
+        anim
+          ? "Generate an animation to preview its frames."
+          : "Generate concepts to open the character viewport.",
+      ) +
+      "</section>"
+    );
+  const dims = anim
+    ? clip.size
+    : [
+        ...(() => {
+          const s = d.size || d.source?.canvas;
+          return s || [form.size, form.size];
+        })(),
+      ];
+  return (
+    '<section class="panel">' +
+    bar(
+      anim ? "Animation viewport" : "Character viewport",
+      "frame",
+      '<span class="pill"><i class="led"></i> ' +
+        esc(anim ? clip.master.engine : p.engine) +
+        "</span>",
+    ) +
+    '<div class="viewer check ' +
+    (expanded ? "previewgrow" : "") +
+    '"><div class="viewinfo"><span>' +
+    esc(
+      anim
+        ? "FRAME " + String(fi + 1).padStart(2, "0")
+        : dirs[dir].toUpperCase(),
+    ) +
+    "</span><span>" +
+    esc(dims.join(" × ")) +
+    "</span></div>" +
+    btn("expand", "", "frame", "viewbutton", 'title="Expand viewport"') +
+    '<div class="artbox" style="width:' +
+    zoom * 48 +
+    "px;height:" +
+    zoom * 48 +
+    'px">' +
+    (anim && onion && clip.frames.length > 1
+      ? '<img style="opacity:.25" src="' +
+        clip.frames[(fi + clip.frames.length - 1) % clip.frames.length] +
+        '" alt="">'
+      : "") +
+    '<img id="stageimg" src="' +
+    img +
+    '" alt="' +
+    esc(name) +
+    ' sprite"></div></div><div class="viewerbar">' +
+    (anim
+      ? '<div class="row">' +
+        btn("prev", "‹") +
+        btn("play", playing ? "Pause" : "Play", playing ? "pause" : "play") +
+        btn("next", "›") +
+        "</div>"
+      : '<div class="seg">' +
+        dirs
+          .map((v, i) =>
+            btn("dir", v, "", i === dir ? "on" : "", 'data-i="' + i + '"'),
+          )
+          .join("") +
+        "</div>") +
+    '<div class="zoom">' +
+    btn("minus", "", "minus", "", 'aria-label="Zoom out"') +
+    zoom +
+    "×" +
+    btn("plus", "", "plus", "", 'aria-label="Zoom in"') +
+    '</div></div><div class="caption"><div><div class="small">' +
+    (anim
+      ? "Animation clip"
+      : "Concept " + String(selected + 1).padStart(2, "0")) +
+    "</div><strong>" +
+    esc(name) +
+    '</strong></div><div class="swatches">' +
+    (anim ? clip.master : d).palette
+      .slice(0, 8)
+      .map(
+        (col) =>
+          '<i title="' +
+          esc(col) +
+          '" style="background:' +
+          esc(col) +
+          '"></i>',
+      )
+      .join("") +
+    "</div></div></section>"
+  );
+}
+function resolution() {
+  return (
+    field("Canvas size", choices("size", sizes)) +
+    (form.size === "Custom"
+      ? '<div class="twocol">' +
+        field("Width", number("w", form, 16, 256)) +
+        field("Height", number("h", form, 16, 256)) +
+        "</div>"
+      : "")
+  );
+}
+function studio() {
+  const concepts = p.concepts
+    .map(
+      (d, i) =>
+        '<button class="card ' +
+        (i === selected ? "active" : "") +
+        '" data-act="concept" data-i="' +
+        i +
+        '"><div class="thumb"><img alt="" src="' +
+        d.views[0] +
+        '"></div><span class="num">' +
+        String(i + 1).padStart(2, "0") +
+        "</span><b>" +
+        esc(d.name) +
+        "</b></button>",
+    )
+    .join("");
+  return (
+    title(
+      "Character Studio",
+      "Design, compare, and refine your pixel characters.",
+      btn("lock", "Lock character", "lock", "primary", !c() ? "disabled" : ""),
+    ) +
+    '<div class="workspace"><div class="stack">' +
+    viewer() +
+    '<section class="panel">' +
+    bar("Concept lineup", "layers", badge(p.concepts.length + " concepts")) +
+    (concepts
+      ? '<div class="cards">' + concepts + "</div>"
+      : empty("Your five design sheets will appear here.")) +
+    '</section></div><div class="stack"><section class="panel">' +
+    bar("Design controls", "settings") +
+    '<div class="form">' +
+    field(
+      "Character description",
+      textArea("brief", "Describe your character, clothing and equipment…"),
+    ) +
+    field(
+      "Reference images",
+      '<label class="upload">' +
+        icon("upload") +
+        (refs.length
+          ? refs.length + " attached · replace"
+          : "Upload references") +
+        '<input id="refs" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>',
+    ) +
+    '<div class="line"></div>' +
+    field(
+      "Generation engine",
+      choices("engine", ["Rig engine", "Image engine"]),
+    ) +
+    '<div class="twocol">' +
+    field(
+      "Pixel style",
+      choices("style", [
+        "Adventure RPG",
+        "Retro 8-bit",
+        "Dark fantasy",
+        "Sci-fi",
+      ]),
+    ) +
+    resolution() +
+    "</div>" +
+    btn("design", "Generate concepts", "spark", "primary full") +
+    "</div></section>" +
+    (c()
+      ? '<section class="panel">' +
+        bar("Concept tools", "edit") +
+        '<div class="form"><div class="row">' +
+        btn("inspect", "Inspect", "code") +
+        btn("regen", "Regenerate", "redo") +
+        "</div></div></section>"
+      : "") +
+    "</div></div>"
+  );
+}
+function animations() {
+  const clip = a(),
+    master = p.master;
+  return (
+    title(
+      "Animation Studio",
+      master
+        ? "Master character · " + master.name
+        : "Lock a character to begin animating.",
+    ) +
+    '<div class="workspace"><div class="stack">' +
+    viewer(true) +
+    '<section class="panel">' +
+    bar(
+      "Timeline",
+      "animation",
+      badge((clip?.frames.length || 0) + " frames"),
+    ) +
+    (clip
+      ? '<div class="film">' +
+        clip.frames
+          .map((im, i) =>
+            btn(
+              "frame",
+              '<img src="' +
+                im +
+                '" alt=""><span>' +
+                String(i + 1).padStart(2, "0") +
+                "</span>",
+              "",
+              i === fi ? "active" : "",
+              'data-i="' + i + '"',
+            ),
+          )
+          .join("") +
+        '</div><div class="toolbar"><label><input type="checkbox" id="onion" ' +
+        (onion ? "checked" : "") +
+        "> Onion skin</label>" +
+        btn("regenframe", "Regenerate") +
+        btn("replace", "Replace") +
+        btn("delete", "Delete") +
+        btn("review", clip.review || "Review clip", "check") +
+        '<input hidden type="file" id="replacefile" accept="image/png,image/webp"></div>'
+      : empty("No frames yet.")) +
+    '</section></div><section class="panel">' +
+    bar("Animation controls", "settings") +
+    '<div class="form">' +
+    (p.animations.length
+      ? field(
+          "Saved clip",
+          '<select id="clip">' +
+            p.animations
+              .map(
+                (v, i) =>
+                  '<option value="' +
+                  i +
+                  '" ' +
+                  (i === ai ? "selected" : "") +
+                  ">" +
+                  esc(v.name) +
+                  " · " +
+                  (i + 1) +
+                  "</option>",
+              )
+              .join("") +
+            "</select>",
+        )
+      : "") +
+    field("Motion preset", choices("preset", [...home.presets, "Custom"])) +
+    field(
+      "Animation description",
+      textArea("motion", "Describe the movement…"),
+    ) +
+    '<div class="twocol">' +
+    field("Frames · 1–64", number("count", form, 1, 64)) +
+    field("FPS · 1–60", number("fps", form, 1, 60)) +
+    "</div>" +
+    resolution() +
+    field("Direction", choices("direction", dirs)) +
+    (master?.engine === "Image engine"
+      ? field(
+          "Palette limit · 0 keeps colors",
+          choices("colors", [0, 8, 16, 32]),
+        )
+      : "") +
+    field("Intensity", number("intensity", form, 0, 2)) +
+    field(
+      "Duration (seconds)",
+      '<input id="duration" type="number" step="any" min="0.016" max="64" value="' +
+        (+form.count / +form.fps).toFixed(3) +
+        '">',
+    ) +
+    '<label><input data-k="loop" type="checkbox" ' +
+    (form.loop ? "checked" : "") +
+    "> Loop animation</label>" +
+    btn(
+      "animate",
+      "Generate animation",
+      "spark",
+      "primary",
+      master ? "" : "disabled",
+    ) +
+    "</div></section></div>"
+  );
+}
+function others() {
+  if (page === "Projects")
+    return (
+      title(
+        page,
+        "Open a saved workspace or start a new project.",
+        btn("new", "New project", "plus", "primary"),
+      ) +
+      '<section class="panel detailpanel">' +
+      bar("Your projects", "folder") +
+      '<div class="list">' +
+      home.projects
+        .map(([id, n]) =>
+          btn("open", esc(n), "folder", "listitem", 'data-id="' + id + '"'),
+        )
+        .join("") +
+      "</div></section>"
+    );
+  if (page === "Settings")
+    return (
+      title(page, "Manage your generation provider and request budgets.") +
+      '<section class="panel detailpanel">' +
+      bar("Provider settings", "bolt") +
+      '<div class="form">' +
+      field("Provider", choices("provider", ["Mock", "OpenAI"], cfg)) +
+      "<p>Mock uses handcrafted development fixtures. OpenAI uses your key for character design, animation and image generation.</p>" +
+      field(
+        "OpenAI API key",
+        '<input type="password" id="secret" autocomplete="off" placeholder="' +
+          (keyReady ? "Key configured for this session" : "sk-…") +
+          '">',
+      ) +
+      '<div class="row">' +
+      btn("key", "Save key", "lock") +
+      btn("clearkey", "Clear key") +
+      '</div><div class="twocol">' +
+      field("Requests per job · 1–128", number("limit", cfg, 1, 128)) +
+      field("Visual critique passes · 0–2", number("iterations", cfg, 0, 2)) +
+      "</div>" +
+      field("Estimated job budget · USD", number("budget", cfg, 0.01, 100)) +
+      (p.last_job
+        ? "<p>Last job · " +
+          esc(p.last_job.provider) +
+          " · " +
+          p.last_job.requests +
+          " calls · " +
+          p.last_job.usage.reduce((n, v) => n + (v.total_tokens || 0), 0) +
+          " reported tokens</p>"
+        : "") +
+      "<p>Keys expire after one hour. Each image-engine animation frame uses one image request.</p></div></section>"
+    );
+  if (page === "Asset Library")
+    return (
+      title(page, "Saved characters and animation clips in " + p.name + ".") +
+      '<section class="panel detailpanel">' +
+      bar("Project assets", "library") +
+      '<div class="list">' +
+      (p.master
+        ? '<div class="row"><img class="libimg" src="' +
+          p.master.views[0] +
+          '"><div><b>' +
+          esc(p.master.name) +
+          "</b><p>Master character · " +
+          esc(p.master.engine) +
+          "</p></div></div>"
+        : "") +
+      p.animations
+        .map((v, i) =>
+          btn(
+            "asset",
+            "<span>" +
+              esc(v.name) +
+              " · " +
+              esc(v.master.name) +
+              "</span><small>" +
+              v.frames.length +
+              " frames · " +
+              esc(v.master.engine) +
+              " · " +
+              new Date(v.created * 1000).toLocaleDateString() +
+              "</small>",
+            "animation",
+            "listitem",
+            'data-i="' + i + '"',
+          ),
+        )
+        .join("") +
+      (!p.master
+        ? empty(
+            "Lock a character to add it to this library.",
+            btn(
+              "nav",
+              "Character Studio",
+              "studio",
+              "",
+              'data-page="Character Studio"',
+            ),
+          )
+        : "") +
+      "</div></section>"
+    );
+  return (
+    title("Export", "Package a saved animation for your game engine.") +
+    '<section class="panel detailpanel">' +
+    bar("Export assets", "export") +
+    (a()
+      ? '<div class="form">' +
+        field(
+          "Animation",
+          '<select id="clip">' +
+            p.animations
+              .map(
+                (v, i) =>
+                  '<option value="' +
+                  i +
+                  '" ' +
+                  (i === ai ? "selected" : "") +
+                  ">" +
+                  esc(v.name) +
+                  " · " +
+                  v.frames.length +
+                  " frames</option>",
+              )
+              .join("") +
+            "</select>",
+        ) +
+        field(
+          "Target",
+          choices("target", ["Sprite pack", "Unity", "Godot"], cfg),
+        ) +
+        field(
+          "Sheet layout",
+          choices("layout", ["Grid", "Horizontal", "Vertical"], cfg),
+        ) +
+        (cfg.layout === "Grid"
+          ? field("Columns", number("columns", cfg, 1, 64))
+          : "") +
+        '<p>Includes a transparent PNG sequence, packed sheet, GIF preview, metadata and available editable sources.</p><a class="download primary" href="/api/' +
+        route("export/" + ai) +
+        "?" +
+        new URLSearchParams({
+          layout: cfg.layout,
+          target: cfg.target,
+          columns: cfg.columns,
+        }) +
+        '">' +
+        icon("export") +
+        "Download ZIP</a></div>"
+      : empty(
+          "Generate an animation to export a sprite pack.",
+          btn(
+            "nav",
+            "Animation Studio",
+            "animation",
+            "",
+            'data-page="Animation Studio"',
+          ),
+        )) +
+    "</section>"
+  );
+}
+function draw() {
+  if (!p) return;
+  $("#app").innerHTML = shell(
+    page === "Character Studio"
+      ? studio()
+      : page === "Animation Studio"
+        ? animations()
+        : others(),
+  );
+}
+async function generate(action, index) {
+  if (job) throw Error("A generation job is already running.");
+  const size =
+      form.size === "Custom" ? [+form.w, +form.h] : [+form.size, +form.size],
+    design = action === "design";
+  if (design && !form.brief.trim())
+    throw Error("Describe your character first.");
+  if (!design && form.preset === "Custom" && !form.motion.trim())
+    throw Error("Describe the custom movement.");
+  const b = {
+    action,
+    index: index ?? null,
+    engine: form.engine,
+    provider: cfg.provider,
+    brief: design
+      ? form.brief + "\nPixel style: " + form.style
+      : form.motion || form.preset,
+    refs: design ? refs : [],
+    size,
+    preset: form.preset,
+    count: +form.count,
+    fps: +form.fps,
+    loop: form.loop,
+    intensity: +form.intensity,
+    direction: form.direction,
+    colors: +form.colors,
+    iterations: +cfg.iterations,
+    limit: +cfg.limit,
+    budget: +cfg.budget,
+    animation: ai,
+  };
+  const pid = p.id;
+  const res = await api(route("jobs"), b);
+  job = res.id;
+  msg = "Starting generation…";
+  draw();
+  try {
+    let j;
+    do {
+      await new Promise((r) => setTimeout(r, 350));
+      j = await api("jobs/" + job);
+      msg = j.progress;
+      draw();
+    } while (j.status === "running");
+    if (j.status !== "done") throw Error(j.error || "Generation cancelled.");
+    if (p.id === pid) {
+      p = await api("projects/" + pid);
+      if (action === "animate") {
+        ai = p.animations.length - 1;
+        fi = 0;
+      }
+      if (design) {
+        selected = index ?? 0;
+        dir = 0;
+      }
+    }
+    note("Saved · " + j.requests + " provider requests");
+  } finally {
+    job = null;
+    draw();
+  }
+}
+function fileURI(f) {
+  if (!f || f.size > 5_000_000) throw Error("Choose an image under 5 MB.");
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(Error("Could not read image"));
+    r.readAsDataURL(f);
+  });
+}
+function playback() {
+  if (playing) {
+    stop();
+    draw();
+    return;
+  }
+  if (fi === a().frames.length - 1) fi = 0;
+  playing = setInterval(() => {
+    if (!a().loop && fi >= a().frames.length - 1) {
+      stop();
+      draw();
+      return;
+    }
+    fi = (fi + 1) % a().frames.length;
+    $("#stageimg").src = a().frames[fi];
+    $(".viewinfo span").textContent =
+      "FRAME " + String(fi + 1).padStart(2, "0");
+    document
+      .querySelectorAll(".film button")
+      .forEach((el, i) => el.classList.toggle("active", i === fi));
+    const ghost = $(".artbox img:not(#stageimg)");
+    if (ghost)
+      ghost.src = a().frames[(fi + a().frames.length - 1) % a().frames.length];
+  }, 1000 / a().fps);
+  draw();
+}
+function geometryFields() {
+  const d = c().source;
+  if (!d) return "";
+  return (
+    field(
+      "Component",
+      '<select id="joint">' +
+        d.bones.map((b) => "<option>" + esc(b.id) + "</option>").join("") +
+        "</select>",
+    ) +
+    '<div id="bonefields"></div>' +
+    field(
+      "Palette",
+      '<div class="row" style="flex-wrap:wrap">' +
+        Object.entries(d.palette)
+          .map(
+            ([k, v]) =>
+              '<input style="width:28px;height:27px;padding:1px" type="color" title="Palette ' +
+              esc(k) +
+              '" data-color="' +
+              esc(k) +
+              '" value="' +
+              esc(v) +
+              '">',
+          )
+          .join("") +
+        "</div>",
+    ) +
+    '<details><summary>Character JSON</summary><textarea id="source" spellcheck="false">' +
+    esc(JSON.stringify(d, null, 2)) +
+    "</textarea></details>" +
+    btn("savegeometry", "Apply geometry", "check", "primary")
+  );
+}
+function boneFields() {
+  if (!$("#joint")) return;
+  const doc = JSON.parse($("#source").value),
+    b = doc.bones.find((row) => row.id === $("#joint").value);
+  $("#bonefields").innerHTML =
+    '<div class="twocol">' +
+    ["X", "Y", "Angle"]
+      .map((name, i) =>
+        field(
+          name,
+          '<input type="number" data-bone="' +
+            i +
+            '" value="' +
+            (i === 2 ? b.rotation : b.position[i]) +
+            '">',
+        ),
+      )
+      .join("") +
+    '<label><input type="checkbox" data-bone="visible" ' +
+    (b.visible ? "checked" : "") +
+    "> Visible</label></div>";
+}
+document.addEventListener("input", (e) => {
+  const k = e.target.dataset.k;
+  if (e.target.id === "duration") {
+    const duration = +e.target.value;
+    if (duration > 0) {
+      form.fps = Math.min(60, Math.max(1, form.count / duration));
+      $('[data-k="fps"]').value = form.fps;
+    }
+  }
+  if (!k) return;
+  const obj = Object.hasOwn(cfg, k) ? cfg : form;
+  obj[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  if (["count", "fps"].includes(k) && $("#duration"))
+    $("#duration").value = (form.count / form.fps).toFixed(3);
+  if (k === "columns" && $("a.download")) {
+    const url = new URL($("a.download").href);
+    url.searchParams.set("columns", cfg.columns);
+    $("a.download").href = url;
+  }
+});
+document.addEventListener("change", async (e) => {
+  try {
+    if (e.target.id === "joint") boneFields();
+    if (e.target.dataset.bone || e.target.dataset.color) {
+      const doc = JSON.parse($("#source").value);
+      if (e.target.dataset.color)
+        doc.palette[e.target.dataset.color] = e.target.value;
+      else {
+        const b = doc.bones.find((row) => row.id === $("#joint").value),
+          k = e.target.dataset.bone;
+        if (k === "visible") b.visible = e.target.checked;
+        else if (k === "2") b.rotation = +e.target.value;
+        else b.position[+k] = +e.target.value;
+      }
+      $("#source").value = JSON.stringify(doc, null, 2);
+    }
+    if (e.target.id === "refs") {
+      if (e.target.files.length > 3)
+        throw Error("Use up to three reference images.");
+      refs = await Promise.all([...e.target.files].map(fileURI));
+      draw();
+    }
+    if (e.target.id === "clip") {
+      stop();
+      ai = +e.target.value;
+      fi = 0;
+      draw();
+    }
+    if (e.target.id === "onion") {
+      onion = e.target.checked;
+      draw();
+    }
+    if (e.target.id === "replacefile") {
+      p = await api(route("frames/" + ai), {
+        frame: fi,
+        image: await fileURI(e.target.files[0]),
+      });
+      draw();
+    }
+    if (["layout", "target", "size", "provider"].includes(e.target.dataset.k))
+      draw();
+  } catch (err) {
+    note(err.message);
+  }
+});
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act,
+    i = +el.dataset.i;
+  try {
+    switch (act) {
+      case "nav":
+        go(el.dataset.page);
+        break;
+      case "projects":
+        go("Projects");
+        break;
+      case "new":
+        dialog(
+          "New project",
+          field(
+            "Project name",
+            '<input id="newname" maxlength="80" placeholder="Untitled project">',
+          ) + btn("create", "Create project", "plus", "primary"),
+        );
+        break;
+      case "create": {
+        const n = $("#newname").value.trim();
+        if (!n) throw Error("Enter a project name.");
+        p = await api("projects", { name: n });
+        home = await api("home");
+        reset();
+        $("#modal").close();
+        go("Character Studio");
+        break;
+      }
+      case "open":
+        await load(el.dataset.id);
+        go("Character Studio");
+        break;
+      case "close":
+        $("#modal").close();
+        break;
+      case "concept":
+        selected = i;
+        dir = 0;
+        break;
+      case "dir":
+        dir = i;
+        break;
+      case "plus":
+        zoom = Math.min(14, zoom + 1);
+        break;
+      case "minus":
+        zoom = Math.max(1, zoom - 1);
+        break;
+      case "expand":
+        expanded = !expanded;
+        break;
+      case "lock":
+        p = await api(route("lock"), { index: selected });
+        note(p.master.name + " locked as master character");
+        go("Animation Studio");
+        break;
+      case "design":
+        await generate("design");
+        break;
+      case "regen":
+        await generate("design", selected);
+        break;
+      case "animate":
+        stop();
+        await generate("animate");
+        break;
+      case "review":
+        dialog(
+          "Review animation",
+          "<p>" +
+            esc(a().name) +
+            " · " +
+            a().frames.length +
+            " frames</p>" +
+            (a().critique || []).map((v) => "<p>" + esc(v) + "</p>").join("") +
+            '<div class="row">' +
+            btn("approve", "Approve", "check", "primary") +
+            btn("reject", "Reject") +
+            "</div>",
+        );
+        break;
+      case "approve":
+      case "reject":
+        p = await api(route("review/" + ai), {
+          status: act === "approve" ? "Approved" : "Rejected",
+        });
+        $("#modal").close();
+        break;
+      case "regenframe":
+        stop();
+        await generate("regenerate", fi);
+        break;
+      case "cancel":
+        await api("jobs/" + job + "/cancel", {});
+        break;
+      case "frame":
+        stop();
+        fi = i;
+        break;
+      case "prev":
+      case "next":
+        stop();
+        fi =
+          (fi + (act === "prev" ? -1 : 1) + a().frames.length) %
+          a().frames.length;
+        break;
+      case "play":
+        playback();
+        break;
+      case "replace":
+        stop();
+        $("#replacefile").click();
+        break;
+      case "delete":
+        stop();
+        p = await api(route("frames/" + ai), { frame: fi });
+        fi = Math.min(fi, a().frames.length - 1);
+        break;
+      case "inspect":
+        dialog(
+          c().name,
+          '<div class="galleryviews">' +
+            c()
+              .views.map(
+                (im, i) => '<img src="' + im + '" alt="' + dirs[i] + '">',
+              )
+              .join("") +
+            '<img src="' +
+            c().portrait +
+            '" alt="Portrait"></div>' +
+            (c().critique || []).map((n) => "<p>" + esc(n) + "</p>").join("") +
+            geometryFields(),
+        );
+        boneFields();
+        break;
+      case "savegeometry":
+        p = await api(route("edit"), {
+          index: selected,
+          source: JSON.parse($("#source").value),
+        });
+        $("#modal").close();
+        note("Concept updated");
+        break;
+      case "asset":
+        ai = i;
+        fi = 0;
+        go("Animation Studio");
+        break;
+      case "key":
+      case "clearkey": {
+        const k = act === "key" ? $("#secret").value : "";
+        const result = await api("key", { key: k });
+        keyReady = result.configured;
+        cfg.provider = keyReady ? "OpenAI" : "Mock";
+        note(keyReady ? "Key saved for this session" : "Key cleared");
+        break;
+      }
+    }
+    draw();
+  } catch (err) {
+    note(err.message);
+  }
+});
+(async () => {
+  try {
+    home = await api("home");
+    keyReady = home.key;
+    if (keyReady) cfg.provider = "OpenAI";
+    await load(home.projects[0][0]);
+    draw();
+  } catch (e) {
+    $("#app").textContent = e.message;
+  }
+})();

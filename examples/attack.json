@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "name": "Attack",
+  "tracks": {
+    "root": [
+      {
+        "t": 0.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": -1.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "cape": [
+      {
+        "t": 0.0,
+        "angle": -3.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 5.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": -3.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "right_arm": [
+      {
+        "t": 0.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.25,
+        "angle": -35.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 105.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.75,
+        "angle": 65.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "torso": [
+      {
+        "t": 0.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.3333333333333333,
+        "angle": -9.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.6666666666666666,
+        "angle": 12.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ]
+  },
+  "reaches": [],
+  "interpolation": "linear"
+}

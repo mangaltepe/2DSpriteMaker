@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "name": "Walk",
+  "tracks": {
+    "root": [
+      {
+        "t": 0.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.25,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": -2.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.75,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": -2.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "cape": [
+      {
+        "t": 0.0,
+        "angle": -3.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 5.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": -3.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "right_arm": [
+      {
+        "t": 0.0,
+        "angle": 28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.25,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": -28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.75,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": 28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "left_thigh": [
+      {
+        "t": 0.0,
+        "angle": 28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.25,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": -28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.75,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": 28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "right_thigh": [
+      {
+        "t": 0.0,
+        "angle": -28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.25,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.75,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": -28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ],
+    "left_arm": [
+      {
+        "t": 0.0,
+        "angle": -28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.25,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.5,
+        "angle": 28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 0.75,
+        "angle": 0.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      },
+      {
+        "t": 1.0,
+        "angle": -28.0,
+        "dx": 0.0,
+        "dy": 0.0,
+        "visible": true,
+        "z": 0,
+        "view": null
+      }
+    ]
+  },
+  "reaches": [],
+  "interpolation": "linear"
+}
