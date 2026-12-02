@@ -288,7 +288,9 @@ const title = (t, sub, action = "") =>
 function viewer(anim = false) {
   const d = c(),
     clip = a(),
-    img = anim ? clip?.frames[fi] : d?.views[dir],
+    img = anim
+      ? (showLegacy && currentDebug()?.frames[fi]?.legacy) || clip?.frames[fi]
+      : d?.views[dir],
     name = anim ? clip?.name : d?.name;
   if (!img)
     return (
@@ -344,7 +346,9 @@ function viewer(anim = false) {
     img +
     '" alt="' +
     esc(name) +
-    ' sprite"></div></div><div class="viewerbar">' +
+    ' sprite">' +
+    (anim ? skeletonOverlay() : "") +
+    '</div></div><div class="viewerbar">' +
     (anim
       ? '<div class="row">' +
         btn("prev", "‹") +
@@ -473,6 +477,182 @@ function studio() {
     "</div></div>"
   );
 }
+let motionDebug = null,
+  scoreDraft = null,
+  playbackRate = 1,
+  showLegacy = false;
+const organic = () => a()?.motion?.version === "organic/1";
+function selectClip(index) {
+  ai = index;
+  fi = 0;
+  showLegacy = false;
+  motionDebug = null;
+  const clip = a();
+  form.motionSettings = clip?.motion?.controls
+    ? { ...clip.motion.controls }
+    : null;
+  if (!clip?.master?.dna) return;
+  Object.assign(form, {
+    count: clip.count,
+    fps: clip.fps,
+    loop: clip.loop,
+    intensity: clip.intensity,
+    direction: clip.direction,
+    cameraYaw: clip.camera_yaw ?? "",
+    preset: [...home.organic_presets, ...home.presets].includes(
+      clip.motion.action,
+    )
+      ? clip.motion.action
+      : "Custom",
+    motion: clip.brief,
+  });
+  const [w, h] = clip.size;
+  form.size =
+    w === h && [32, 48, 64, 96, 128, 256].includes(w) ? String(w) : "Custom";
+  form.w = w;
+  form.h = h;
+}
+function currentDebug() {
+  return motionDebug?.clip === a() ? motionDebug.data : null;
+}
+function skeletonOverlay() {
+  const data = currentDebug(),
+    f = data?.frames[fi];
+  if (!f || f.edited || showLegacy) return "";
+  const line = (arr, color) =>
+    '<polyline points="' +
+    arr.map((p) => p.join(",")).join(" ") +
+    '" fill="none" stroke="' +
+    color +
+    '" stroke-width=".65"/>';
+  let svg = data.links
+    .map(([a, b]) => line([f.joints[a], f.joints[b]], "#6fe5e1"))
+    .join("");
+  for (const [k, color] of [
+    ["com", "#ffd464"],
+    ["weapon", "#ff83bf"],
+    ["root", "#a3ef84"],
+  ]) {
+    const pts = data.frames.map((x) => (k === "root" ? x.joints.root : x[k]));
+    svg += line(pts, color);
+    svg +=
+      '<circle cx="' +
+      pts[fi][0] +
+      '" cy="' +
+      pts[fi][1] +
+      '" r="1.6" fill="' +
+      color +
+      '"/>';
+  }
+  for (const side of f.planted) {
+    const p = f.soles[side];
+    svg +=
+      '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.2" fill="#94f788"/>';
+  }
+  return (
+    '<svg class="motion-overlay" viewBox="0 0 ' +
+    data.size.join(" ") +
+    '" aria-label="Skeleton, support, centre of mass, root and weapon paths">' +
+    svg +
+    "</svg>"
+  );
+}
+function motionControls() {
+  const c = form.motionSettings || {};
+  const range = (key, label, start, min, max) =>
+    field(
+      label,
+      '<input type="number" step=".05" min="' +
+        min +
+        '" max="' +
+        max +
+        '" value="' +
+        (c[key] ?? start) +
+        '" data-motion="' +
+        key +
+        '">',
+    );
+  return (
+    '<details><summary>Performance direction</summary><div class="form">' +
+    field(
+      "Personality",
+      '<select data-motion="personality">' +
+        ["Natural", "Confident", "Heavy", "Tired", "Alert", "Agile"]
+          .map(
+            (v) =>
+              "<option " +
+              (c.personality === v ? "selected" : "") +
+              ">" +
+              v +
+              "</option>",
+          )
+          .join("") +
+        "</select>",
+    ) +
+    '<div class="twocol">' +
+    range("weight", "Weight", 1, 0.5, 1.6) +
+    range("anticipation", "Anticipation", 1, 0.5, 1.5) +
+    range("follow_through", "Follow-through", 1, 0, 1.5) +
+    range("secondary", "Secondary motion", 1, 0, 1.8) +
+    range("grounding", "Grounding", 1, 0, 1) +
+    "</div></div></details>"
+  );
+}
+function poseFields(index) {
+  const k = scoreDraft.beats[index];
+  const times = scoreDraft.beats.map((b) => b.t);
+  const values = scoreDraft.beats.map((b) => b.root[1]);
+  const slopes = values.map((v, i) => {
+    if (scoreDraft.beats[i].tangents?.root)
+      return scoreDraft.beats[i].tangents.root[1];
+    let deriv = 0;
+    if (i > 0 && i < values.length - 1)
+      deriv = (values[i + 1] - values[i - 1]) / (times[i + 1] - times[i - 1]);
+    else if (scoreDraft.periodic)
+      deriv = (values[1] - values.at(-2)) / (1 + times[1] - times.at(-2));
+    return deriv * (1 - scoreDraft.beats[i].tension);
+  });
+  const pts = [];
+  for (let i = 0; i < values.length - 1; i++)
+    for (let j = 0; j <= 15; j++) {
+      const u = j / 15,
+        dt = times[i + 1] - times[i];
+      const y =
+        (2 * u ** 3 - 3 * u * u + 1) * values[i] +
+        (u ** 3 - 2 * u * u + u) * dt * slopes[i] +
+        (-2 * u ** 3 + 3 * u * u) * values[i + 1] +
+        (u ** 3 - u * u) * dt * slopes[i + 1];
+      pts.push([(times[i] + dt * u) * 300, 45 - y * 0.7]);
+    }
+  const input = (key, v, min, max, step) =>
+    '<input type="number" data-pose="' +
+    key +
+    '" value="' +
+    v +
+    '" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    step +
+    '">';
+  return (
+    '<div class="hint">Pelvis height over normalized time</div><svg class="pose-curve" viewBox="0 0 300 100"><polyline fill="none" stroke="#c2f477" stroke-width="2" points="' +
+    pts.map((p) => p.join(",")).join(" ") +
+    '"/></svg><div class="twocol">' +
+    field("Pose time", input("t", k.t, 0, 1, 0.01)) +
+    field("Tangent tension", input("tension", k.tension, 0, 1, 0.05)) +
+    field(
+      "Pelvis Y tangent (auto if empty)",
+      input("rootTangent", k.tangents?.root?.[1] ?? "", -800, 800, 0.1),
+    ) +
+    field("Pelvis height (cm)", input("root.1", k.root[1], -80, 60, 1)) +
+    field("Torso twist (°)", input("torso.1", k.torso[1], -120, 120, 1)) +
+    field("Lead hand height (cm)", input("right.1", k.right[1], -50, 50, 1)) +
+    field("Support (L − / R +)", input("support", k.support, -1, 1, 0.05)) +
+    "</div>"
+  );
+}
 function animations() {
   const clip = a(),
     master = p.master;
@@ -515,6 +695,40 @@ function animations() {
         btn("replace", "Replace") +
         btn("delete", "Delete") +
         btn("review", clip.review || "Review clip", "check") +
+        (organic()
+          ? btn(
+              "inspectmotion",
+              currentDebug() ? "Hide diagnostics" : "Inspect motion",
+              "eye",
+            ) + btn("editpose", "Edit key poses", "edit")
+          : "") +
+        (currentDebug()?.frames[fi]?.legacy
+          ? btn("legacy", showLegacy ? "Show organic" : "Show legacy")
+          : "") +
+        field(
+          "Playback speed",
+          '<select id="playrate">' +
+            [0.25, 0.5, 1, 1.5, 2]
+              .map(
+                (v) =>
+                  '<option value="' +
+                  v +
+                  '" ' +
+                  (v === playbackRate ? "selected" : "") +
+                  ">" +
+                  v +
+                  "×</option>",
+              )
+              .join("") +
+            "</select>",
+        ) +
+        (currentDebug()
+          ? '<span class="hint" id="phase-label">' +
+            esc(currentDebug().frames[fi].phase) +
+            " · support " +
+            esc(currentDebug().frames[fi].planted.join("+") || "air") +
+            "</span>"
+          : "") +
         '<input hidden type="file" id="replacefile" accept="image/png,image/webp"></div>'
       : empty("No frames yet.")) +
     '</section></div><section class="panel">' +
@@ -541,7 +755,17 @@ function animations() {
             "</select>",
         )
       : "") +
-    field("Motion preset", choices("preset", [...home.presets, "Custom"])) +
+    field(
+      "Motion preset",
+      choices("preset", [
+        ...new Set([
+          ...(master?.dna ? home.organic_presets : []),
+          ...home.presets,
+        ]),
+        "Custom",
+      ]),
+    ) +
+    (master?.dna ? motionControls() : "") +
     field(
       "Animation description",
       textArea("motion", "Describe the movement…"),
@@ -766,7 +990,7 @@ function draw() {
         : others(),
   );
 }
-async function generate(action, index) {
+async function generate(action, index, score = null) {
   if (job) throw Error("A generation job is already running.");
   const size =
       form.size === "Custom" ? [+form.w, +form.h] : [+form.size, +form.size],
@@ -805,6 +1029,8 @@ async function generate(action, index) {
     profile: form.profile,
     camera_yaw: form.cameraYaw === "" ? null : +form.cameraYaw,
     animation: ai,
+    score,
+    motion_controls: form.motionSettings || null,
   };
   const pid = p.id;
   const res = await api(route("jobs"), b);
@@ -823,8 +1049,7 @@ async function generate(action, index) {
     if (p.id === pid) {
       p = await api("projects/" + pid);
       if (action === "animate" || action === "resample") {
-        ai = p.animations.length - 1;
-        fi = 0;
+        selectClip(p.animations.length - 1);
       }
       if (design) {
         selected = index ?? 0;
@@ -853,23 +1078,35 @@ function playback() {
     return;
   }
   if (fi === a().frames.length - 1) fi = 0;
-  playing = setInterval(() => {
-    if (!a().loop && fi >= a().frames.length - 1) {
-      stop();
-      draw();
-      return;
-    }
-    fi = (fi + 1) % a().frames.length;
-    $("#stageimg").src = a().frames[fi];
-    $(".viewinfo span").textContent =
-      "FRAME " + String(fi + 1).padStart(2, "0");
-    document
-      .querySelectorAll(".film button")
-      .forEach((el, i) => el.classList.toggle("active", i === fi));
-    const ghost = $(".artbox img:not(#stageimg)");
-    if (ghost)
-      ghost.src = a().frames[(fi + a().frames.length - 1) % a().frames.length];
-  }, 1000 / a().fps);
+  playing = setInterval(
+    () => {
+      if (!a().loop && fi >= a().frames.length - 1) {
+        stop();
+        draw();
+        return;
+      }
+      fi = (fi + 1) % a().frames.length;
+      $("#stageimg").src =
+        (showLegacy && currentDebug()?.frames[fi]?.legacy) || a().frames[fi];
+      $(".motion-overlay")?.remove();
+      $(".artbox").insertAdjacentHTML("beforeend", skeletonOverlay());
+      if ($("#phase-label") && currentDebug())
+        $("#phase-label").textContent =
+          currentDebug().frames[fi].phase +
+          " · support " +
+          (currentDebug().frames[fi].planted.join("+") || "air");
+      $(".viewinfo span").textContent =
+        "FRAME " + String(fi + 1).padStart(2, "0");
+      document
+        .querySelectorAll(".film button")
+        .forEach((el, i) => el.classList.toggle("active", i === fi));
+      const ghost = $(".artbox img:not(#stageimg)");
+      if (ghost)
+        ghost.src =
+          a().frames[(fi + a().frames.length - 1) % a().frames.length];
+    },
+    1000 / (a().fps * playbackRate),
+  );
   draw();
 }
 const volumeProfiles = [
@@ -1078,6 +1315,20 @@ document.addEventListener("input", (e) => {
   if (!k) return;
   const obj = Object.hasOwn(cfg, k) ? cfg : form;
   obj[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  if (k === "preset" && p?.master?.dna && form.preset !== "Custom") {
+    form.loop = [
+      "Idle",
+      "Idle breathing",
+      "Walk",
+      "Relaxed walk",
+      "Confident walk",
+      "Heavy armored walk",
+      "Run",
+      "Sprint",
+    ].includes(form.preset);
+    const toggle = $('[data-k="loop"]');
+    if (toggle) toggle.checked = form.loop;
+  }
   if (["count", "fps"].includes(k) && $("#duration"))
     $("#duration").value = (form.count / form.fps).toFixed(3);
   if (["columns", "modular"].includes(k) && $("a.download")) {
@@ -1088,6 +1339,46 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   try {
+    if (e.target.dataset.motion) {
+      form.motionSettings ??= {};
+      form.motionSettings[e.target.dataset.motion] =
+        e.target.type === "number" ? +e.target.value : e.target.value;
+    }
+    if (e.target.id === "playrate") {
+      stop();
+      playbackRate = +e.target.value;
+      draw();
+    }
+    if (e.target.id === "pose-index")
+      $("#pose-fields").innerHTML = poseFields(+e.target.value);
+    if (e.target.dataset.pose) {
+      const i = +$("#pose-index").value,
+        [k, j] = e.target.dataset.pose.split("."),
+        v = +e.target.value;
+      const indices =
+        scoreDraft.periodic &&
+        (i === 0 || i === scoreDraft.beats.length - 1) &&
+        k !== "t"
+          ? [0, scoreDraft.beats.length - 1]
+          : [i];
+      for (const idx of indices) {
+        if (k === "rootTangent") {
+          const beat = scoreDraft.beats[idx];
+          beat.tangents ??= {};
+          if (e.target.value === "") delete beat.tangents.root;
+          else
+            beat.tangents.root = [
+              beat.tangents.root?.[0] ?? 0,
+              v,
+              beat.tangents.root?.[2] ?? 0,
+            ];
+        } else if (j !== undefined) scoreDraft.beats[idx][k][+j] = v;
+        else scoreDraft.beats[idx][k] = v;
+      }
+      const preview = document.createElement("div");
+      preview.innerHTML = poseFields(i);
+      $(".pose-curve").replaceWith(preview.querySelector(".pose-curve"));
+    }
     if (e.target.id === "material-select") surfaceControls();
     if (e.target.dataset.finish) {
       const el = $("#material-select"),
@@ -1122,8 +1413,7 @@ document.addEventListener("change", async (e) => {
     }
     if (e.target.id === "clip") {
       stop();
-      ai = +e.target.value;
-      fi = 0;
+      selectClip(+e.target.value);
       draw();
     }
     if (e.target.id === "onion") {
@@ -1220,6 +1510,52 @@ document.addEventListener("click", async (e) => {
       case "resample":
         stop();
         await generate("resample");
+        break;
+      case "inspectmotion": {
+        stop();
+        const clip = a();
+        if (currentDebug()) motionDebug = null;
+        else {
+          const data = await api(route("inspection/" + ai));
+          if (a() === clip) motionDebug = { clip, data };
+        }
+        showLegacy = false;
+        break;
+      }
+      case "legacy":
+        showLegacy = !showLegacy;
+        break;
+      case "editpose":
+        stop();
+        scoreDraft = structuredClone(a().motion);
+        dialog(
+          "Motion key poses",
+          field(
+            "Phase",
+            '<select id="pose-index">' +
+              scoreDraft.beats
+                .map(
+                  (k, i) =>
+                    '<option value="' +
+                    i +
+                    '">' +
+                    esc(k.phase) +
+                    " · " +
+                    k.t +
+                    "</option>",
+                )
+                .join("") +
+              "</select>",
+          ) +
+            '<div id="pose-fields">' +
+            poseFields(0) +
+            "</div>" +
+            btn("applypose", "Render as new clip", "check", "primary"),
+        );
+        break;
+      case "applypose":
+        await generate("resample", null, scoreDraft);
+        $("#modal").close();
         break;
       case "review":
         dialog(
@@ -1318,8 +1654,7 @@ document.addEventListener("click", async (e) => {
         note("Concept updated");
         break;
       case "asset":
-        ai = i;
-        fi = 0;
+        selectClip(i);
         go("Animation Studio");
         break;
       case "key":

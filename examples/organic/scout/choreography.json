@@ -1,0 +1,241 @@
+{
+  "version": "organic/1",
+  "action": "Dodge",
+  "duration": 0.76,
+  "periodic": false,
+  "controls": {
+    "personality": "Agile",
+    "weight": 1.0,
+    "anticipation": 1.0,
+    "follow_through": 1.0,
+    "secondary": 1.0,
+    "grounding": 1.0
+  },
+  "limits": {
+    "knee": [
+      2.0,
+      153.0
+    ],
+    "elbow": [
+      8.0,
+      148.0
+    ]
+  },
+  "beats": [
+    {
+      "t": 0.0,
+      "phase": "settle",
+      "root": [
+        0.0,
+        -5.0,
+        0.0
+      ],
+      "support": 0.0,
+      "torso": [
+        4.0,
+        0.0,
+        0.0
+      ],
+      "gaze": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "right": [
+        8.0,
+        -37.0,
+        10.0
+      ],
+      "left": [
+        -8.0,
+        -35.0,
+        12.0
+      ],
+      "wrist": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tension": 0.16,
+      "tangents": null,
+      "impact": 0.0
+    },
+    {
+      "t": 0.19,
+      "phase": "load",
+      "root": [
+        -7.0,
+        -22.0,
+        0.0
+      ],
+      "support": -1.0,
+      "torso": [
+        18.0,
+        15.0,
+        -17.0
+      ],
+      "gaze": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "right": [
+        8.0,
+        -37.0,
+        10.0
+      ],
+      "left": [
+        -8.0,
+        -35.0,
+        12.0
+      ],
+      "wrist": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tension": 0.16,
+      "tangents": null,
+      "impact": 0.0
+    },
+    {
+      "t": 0.47,
+      "phase": "evade",
+      "root": [
+        18.0,
+        -30.0,
+        3.0
+      ],
+      "support": 0.6,
+      "torso": [
+        35.0,
+        -37.0,
+        -30.0
+      ],
+      "gaze": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "right": [
+        8.0,
+        -15.0,
+        23.0
+      ],
+      "left": [
+        -22.0,
+        -23.0,
+        -5.0
+      ],
+      "wrist": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tension": 0.16,
+      "tangents": null,
+      "impact": 0.0
+    },
+    {
+      "t": 0.69,
+      "phase": "catch",
+      "root": [
+        16.0,
+        -21.0,
+        4.0
+      ],
+      "support": 1.0,
+      "torso": [
+        9.0,
+        -20.0,
+        17.0
+      ],
+      "gaze": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "right": [
+        8.0,
+        -37.0,
+        10.0
+      ],
+      "left": [
+        -8.0,
+        -35.0,
+        12.0
+      ],
+      "wrist": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tension": 0.16,
+      "tangents": null,
+      "impact": 0.5
+    },
+    {
+      "t": 1.0,
+      "phase": "recover",
+      "root": [
+        0.0,
+        -5.0,
+        0.0
+      ],
+      "support": 0.0,
+      "torso": [
+        4.0,
+        0.0,
+        0.0
+      ],
+      "gaze": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "right": [
+        8.0,
+        -37.0,
+        10.0
+      ],
+      "left": [
+        -8.0,
+        -35.0,
+        12.0
+      ],
+      "wrist": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tension": 0.16,
+      "tangents": null,
+      "impact": 0.0
+    }
+  ],
+  "gait": null,
+  "steps": [
+    {
+      "side": "R",
+      "start": 0.18,
+      "end": 0.6,
+      "offset": [
+        21.0,
+        0.0,
+        5.0
+      ],
+      "lift": 12.0
+    },
+    {
+      "side": "R",
+      "start": 0.75,
+      "end": 1.0,
+      "offset": [
+        -21.0,
+        0.0,
+        -5.0
+      ],
+      "lift": 8.0
+    }
+  ]
+}

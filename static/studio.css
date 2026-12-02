@@ -888,3 +888,22 @@ dialog #bonefields .twocol {
   font-size: 11px;
   color: var(--muted);
 }
+.motion-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pose-curve {
+  width: 100%;
+  background: #101315;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.toolbar select {
+  width: auto;
+}
+.toolbar label {
+  font-size: 11px;
+}

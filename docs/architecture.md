@@ -21,6 +21,8 @@ PixelFX's README, MIT license and rig organization informed the choice to animat
 
 ## Volumetric extension
 
-The registry exposes a third adapter. The character architect returns versioned DNA and the motion planner returns intentions with optional keyed joint rotations. A backend factory compiles a trusted anatomical model into packed triangle buffers. The CPU backend samples the pose and orthographic camera for each frame, resolves depth and maps surface lighting into a sequence-wide palette. Rendered views and character DNA share the project snapshot; clips retain their master, motion and camera. Optional GLB and visible-layer exports are assembled from the locked master. A separate trusted Blender CLI can inspect the exported geometry on CPU.
+The registry exposes a third adapter. The character architect returns versioned DNA and the motion director returns versioned full-body choreography. A backend factory compiles a trusted anatomical model into packed triangle buffers. The CPU backend samples the pose and orthographic camera for each frame, resolves depth and maps surface lighting into a sequence-wide palette. Rendered views and character DNA share the project snapshot; clips retain their master, motion and camera. Optional GLB and visible-layer exports are assembled from the locked master. A separate trusted Blender CLI can inspect the exported geometry on CPU.
 
 Implementation, source formats, reference analysis, deployment choices and measured results are documented in the [volumetric engine guide](volumetric.md).
+
+The CPU backend dispatches each saved motion by version. The organic sampler separates authored curves, limb constraints, deterministic spring compilation and mesh deformation. The Animation Studio inspection route uses the saved clip snapshot and its edited timeline. [Organic motion design and measurements](organic-motion.md)

@@ -10,3 +10,5 @@ OpenAI requests were tested with injected responses and failures. This environme
 
 
 The volumetric extension passed the expanded 21-test suite. Its benchmark includes 324 sampled frames at three resolutions, comparison sheets, optional GLB inspection in Blender, Chromium workflow verification and a non-root Docker render. [Detailed results](volumetric.md)
+
+The organic animation extension passed 31 tests. Its benchmark compares both volumetric samplers at 72 settings and records stance, reach, mass and equipment trajectories. Chromium exercised pose editing, diagnostics, source comparison, resampling and export. Godot opened the edited clip. [Technical report](organic-motion.md)

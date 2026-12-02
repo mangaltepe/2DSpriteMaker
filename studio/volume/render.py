@@ -4,6 +4,9 @@ from typing import Protocol
 import numpy as np
 from PIL import Image
 from .model import Model
+from .motion.plan import Choreography
+from .motion.skin import Bindings
+from .motion.solver import Performer
 from .rig import matrices
 from .spec import DNA, Intent
 
@@ -34,7 +37,7 @@ LEVELS = {
 class Backend(Protocol):
     def frame(
         self,
-        motion: Intent,
+        motion: Intent | Choreography,
         t: float,
         size: tuple[int, int],
         yaw: float,
@@ -138,6 +141,8 @@ class PixelBackend:
             finish.append((f.roughness, f.specular, f.emission) if f else defaults)
         self.finish = np.array(finish)
         self.model = Model(dna)
+        self.bindings = Bindings()
+        self.performer = None
         self.d = dna
         self.ramps = ramps(dna)
         self.layer_names = []
@@ -165,6 +170,7 @@ class PixelBackend:
                 v = v[f].reshape(-1, 3)
                 f = np.arange(len(v)).reshape(-1, 3)
                 n = np.repeat(unit(cross), 3, axis=0)
+            self.bindings.bind(mesh, v, offset, self.model.rig)
             if mesh.layer not in self.layer_names:
                 self.layer_names.append(mesh.layer)
             layers.extend([self.layer_names.index(mesh.layer)] * len(f))
@@ -196,8 +202,19 @@ class PixelBackend:
         if len(size) != 2 or min(size) < 16 or max(size) > 256:
             raise ValueError("Canvas outside render limits")
         w, h = size
-        world = matrices(self.model.rig, motion, t, intensity)
-        transforms = np.stack(list(world.values()))[self.ids]
+        pose = None
+        if isinstance(motion, Choreography):
+            if (
+                self.performer is None
+                or self.performer.plan is not motion
+                or self.performer.amp != intensity
+            ):
+                self.performer = Performer(self.d, self.model.rig, motion, intensity)
+            pose = self.performer.sample(t)
+            world = pose.world
+        else:
+            world = matrices(self.model.rig, motion, t, intensity)
+        transforms = np.stack([world[name] for name in self.model.rig])[self.ids]
         verts = (
             np.einsum("nij,nj->ni", transforms[:, :3, :3], self.verts)
             + transforms[:, :3, 3]
@@ -217,6 +234,8 @@ class PixelBackend:
             normals[idx] += weight * (
                 self.normals[idx] @ matrix[:3, :3].T - normals[idx]
             )
+        if pose:
+            self.bindings.deform(verts, normals, self.normals, pose)
         verts[:, 1] *= self.d.height
         points, cam = project(verts, size, yaw)
         pixel, face, z, weight = fragments(points, self.faces, w, h)

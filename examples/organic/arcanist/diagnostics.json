@@ -1,0 +1,10 @@
+{
+  "max_stance_drift_cm": 0.0,
+  "max_ground_penetration_cm": 0.0,
+  "max_stance_ik_error_cm": 0.0,
+  "com_range_cm": [
+    14.191,
+    8.993,
+    2.036
+  ]
+}

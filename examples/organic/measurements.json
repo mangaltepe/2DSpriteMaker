@@ -1,0 +1,722 @@
+[
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 64,
+    "frames": 8,
+    "legacy_ms": 5.26,
+    "organic_ms": 20.1,
+    "peak_rss_mib": 75.9,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 64,
+    "frames": 12,
+    "legacy_ms": 4.85,
+    "organic_ms": 14.46,
+    "peak_rss_mib": 76.3,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 64,
+    "frames": 16,
+    "legacy_ms": 4.69,
+    "organic_ms": 12.17,
+    "peak_rss_mib": 76.8,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 64,
+    "frames": 24,
+    "legacy_ms": 4.64,
+    "organic_ms": 9.61,
+    "peak_rss_mib": 77.5,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 64,
+    "frames": 32,
+    "legacy_ms": 4.52,
+    "organic_ms": 8.45,
+    "peak_rss_mib": 78.5,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 64,
+    "frames": 64,
+    "legacy_ms": 4.54,
+    "organic_ms": 6.8,
+    "peak_rss_mib": 82.2,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 96,
+    "frames": 8,
+    "legacy_ms": 5.53,
+    "organic_ms": 6.23,
+    "peak_rss_mib": 82.2,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 96,
+    "frames": 12,
+    "legacy_ms": 5.56,
+    "organic_ms": 6.17,
+    "peak_rss_mib": 82.2,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 96,
+    "frames": 16,
+    "legacy_ms": 5.79,
+    "organic_ms": 6.67,
+    "peak_rss_mib": 82.2,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 96,
+    "frames": 24,
+    "legacy_ms": 5.66,
+    "organic_ms": 6.39,
+    "peak_rss_mib": 82.3,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 96,
+    "frames": 32,
+    "legacy_ms": 5.87,
+    "organic_ms": 6.66,
+    "peak_rss_mib": 84.4,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 96,
+    "frames": 64,
+    "legacy_ms": 6.54,
+    "organic_ms": 7.57,
+    "peak_rss_mib": 88.8,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 128,
+    "frames": 8,
+    "legacy_ms": 7.52,
+    "organic_ms": 8.72,
+    "peak_rss_mib": 88.8,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 128,
+    "frames": 12,
+    "legacy_ms": 7.59,
+    "organic_ms": 8.41,
+    "peak_rss_mib": 88.8,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 128,
+    "frames": 16,
+    "legacy_ms": 7.46,
+    "organic_ms": 8.26,
+    "peak_rss_mib": 88.8,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 128,
+    "frames": 24,
+    "legacy_ms": 7.64,
+    "organic_ms": 8.71,
+    "peak_rss_mib": 89.3,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 128,
+    "frames": 32,
+    "legacy_ms": 7.35,
+    "organic_ms": 8.65,
+    "peak_rss_mib": 92.9,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 128,
+    "frames": 64,
+    "legacy_ms": 7.35,
+    "organic_ms": 8.49,
+    "peak_rss_mib": 106.4,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 256,
+    "frames": 8,
+    "legacy_ms": 20.77,
+    "organic_ms": 25.75,
+    "peak_rss_mib": 114.0,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 256,
+    "frames": 12,
+    "legacy_ms": 21.63,
+    "organic_ms": 24.06,
+    "peak_rss_mib": 114.0,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 256,
+    "frames": 16,
+    "legacy_ms": 22.46,
+    "organic_ms": 25.05,
+    "peak_rss_mib": 116.7,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 256,
+    "frames": 24,
+    "legacy_ms": 23.95,
+    "organic_ms": 26.77,
+    "peak_rss_mib": 126.7,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 256,
+    "frames": 32,
+    "legacy_ms": 21.36,
+    "organic_ms": 24.55,
+    "peak_rss_mib": 140.3,
+    "api_calls": 0
+  },
+  {
+    "build": "sentinel",
+    "action": "Heavy sword attack",
+    "size": 256,
+    "frames": 64,
+    "legacy_ms": 21.56,
+    "organic_ms": 25.71,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 64,
+    "frames": 8,
+    "legacy_ms": 4.89,
+    "organic_ms": 18.37,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 64,
+    "frames": 12,
+    "legacy_ms": 4.95,
+    "organic_ms": 13.97,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 64,
+    "frames": 16,
+    "legacy_ms": 5.81,
+    "organic_ms": 12.56,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 64,
+    "frames": 24,
+    "legacy_ms": 4.92,
+    "organic_ms": 9.72,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 64,
+    "frames": 32,
+    "legacy_ms": 5.66,
+    "organic_ms": 9.55,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 64,
+    "frames": 64,
+    "legacy_ms": 5.38,
+    "organic_ms": 7.66,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 96,
+    "frames": 8,
+    "legacy_ms": 6.33,
+    "organic_ms": 6.68,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 96,
+    "frames": 12,
+    "legacy_ms": 6.35,
+    "organic_ms": 6.83,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 96,
+    "frames": 16,
+    "legacy_ms": 6.55,
+    "organic_ms": 6.78,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 96,
+    "frames": 24,
+    "legacy_ms": 6.31,
+    "organic_ms": 6.9,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 96,
+    "frames": 32,
+    "legacy_ms": 6.68,
+    "organic_ms": 7.04,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 96,
+    "frames": 64,
+    "legacy_ms": 6.53,
+    "organic_ms": 7.13,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 128,
+    "frames": 8,
+    "legacy_ms": 8.09,
+    "organic_ms": 8.54,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 128,
+    "frames": 12,
+    "legacy_ms": 8.09,
+    "organic_ms": 8.46,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 128,
+    "frames": 16,
+    "legacy_ms": 8.12,
+    "organic_ms": 8.48,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 128,
+    "frames": 24,
+    "legacy_ms": 8.01,
+    "organic_ms": 8.49,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 128,
+    "frames": 32,
+    "legacy_ms": 8.05,
+    "organic_ms": 8.39,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 128,
+    "frames": 64,
+    "legacy_ms": 8.02,
+    "organic_ms": 8.39,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 256,
+    "frames": 8,
+    "legacy_ms": 21.99,
+    "organic_ms": 21.9,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 256,
+    "frames": 12,
+    "legacy_ms": 21.91,
+    "organic_ms": 22.2,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 256,
+    "frames": 16,
+    "legacy_ms": 22.26,
+    "organic_ms": 22.14,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 256,
+    "frames": 24,
+    "legacy_ms": 22.56,
+    "organic_ms": 23.83,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 256,
+    "frames": 32,
+    "legacy_ms": 22.86,
+    "organic_ms": 22.92,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "arcanist",
+    "action": "Relaxed walk",
+    "size": 256,
+    "frames": 64,
+    "legacy_ms": 23.02,
+    "organic_ms": 23.3,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 64,
+    "frames": 8,
+    "legacy_ms": 4.89,
+    "organic_ms": 14.9,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 64,
+    "frames": 12,
+    "legacy_ms": 4.41,
+    "organic_ms": 11.76,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 64,
+    "frames": 16,
+    "legacy_ms": 4.4,
+    "organic_ms": 9.76,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 64,
+    "frames": 24,
+    "legacy_ms": 4.1,
+    "organic_ms": 7.72,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 64,
+    "frames": 32,
+    "legacy_ms": 4.12,
+    "organic_ms": 8.57,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 64,
+    "frames": 64,
+    "legacy_ms": 4.11,
+    "organic_ms": 5.79,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 96,
+    "frames": 8,
+    "legacy_ms": 5.39,
+    "organic_ms": 6.32,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 96,
+    "frames": 12,
+    "legacy_ms": 5.86,
+    "organic_ms": 6.58,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 96,
+    "frames": 16,
+    "legacy_ms": 5.63,
+    "organic_ms": 6.07,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 96,
+    "frames": 24,
+    "legacy_ms": 5.57,
+    "organic_ms": 6.0,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 96,
+    "frames": 32,
+    "legacy_ms": 5.25,
+    "organic_ms": 5.7,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 96,
+    "frames": 64,
+    "legacy_ms": 5.85,
+    "organic_ms": 6.09,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 128,
+    "frames": 8,
+    "legacy_ms": 8.18,
+    "organic_ms": 9.08,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 128,
+    "frames": 12,
+    "legacy_ms": 7.4,
+    "organic_ms": 7.85,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 128,
+    "frames": 16,
+    "legacy_ms": 7.22,
+    "organic_ms": 7.79,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 128,
+    "frames": 24,
+    "legacy_ms": 7.24,
+    "organic_ms": 7.6,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 128,
+    "frames": 32,
+    "legacy_ms": 7.08,
+    "organic_ms": 7.5,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 128,
+    "frames": 64,
+    "legacy_ms": 7.64,
+    "organic_ms": 7.96,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 256,
+    "frames": 8,
+    "legacy_ms": 17.93,
+    "organic_ms": 18.54,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 256,
+    "frames": 12,
+    "legacy_ms": 18.13,
+    "organic_ms": 18.56,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 256,
+    "frames": 16,
+    "legacy_ms": 18.34,
+    "organic_ms": 18.51,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 256,
+    "frames": 24,
+    "legacy_ms": 17.06,
+    "organic_ms": 17.25,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 256,
+    "frames": 32,
+    "legacy_ms": 19.49,
+    "organic_ms": 19.58,
+    "peak_rss_mib": 181.6,
+    "api_calls": 0
+  },
+  {
+    "build": "scout",
+    "action": "Dodge",
+    "size": 256,
+    "frames": 64,
+    "legacy_ms": 18.32,
+    "organic_ms": 18.17,
+    "peak_rss_mib": 185.1,
+    "api_calls": 0
+  }
+]

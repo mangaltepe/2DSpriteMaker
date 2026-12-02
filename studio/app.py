@@ -153,7 +153,12 @@ async def dashboard(req: Request):
     if not rows:
         p = new_project(owner, "Woodland Chronicles", True)
         rows = [(p["id"], p["name"])]
-    return dict(projects=rows, key=bool(session_key(owner)), presets=PRESETS)
+    return dict(
+        projects=rows,
+        key=bool(session_key(owner)),
+        presets=PRESETS,
+        organic_presets=ORGANIC_PRESETS,
+    )
 
 
 @app.post("/api/projects")
@@ -205,6 +210,8 @@ Dimension = Annotated[int, Field(ge=16, le=256)]
 
 from .volume.engine import design_sheet
 from .volume.spec import DNA, Profile
+from .volume.motion.plan import Choreography, Controls
+from .volume.motion.presets import PRESETS as ORGANIC_PRESETS
 
 
 class Generation(Model):
@@ -221,6 +228,8 @@ class Generation(Model):
     count: int = Field(default=8, ge=1, le=64)
     direction: Direction = "Front"
     camera_yaw: float | None = Field(default=None, ge=-180, le=180)
+    score: Choreography | None = None
+    motion_controls: Controls | None = None
     profile: Profile = "Stylized RPG"
     intensity: float = Field(default=1, ge=0, le=2)
     loop: bool = True
@@ -270,6 +279,8 @@ async def generate(req: Request, pid: str, b: Generation):
 
     async def run():
         s = b.model_dump()
+        if b.motion_controls is not None:
+            s["motion_controls"] = b.motion_controls.model_dump(exclude_unset=True)
         try:
             if b.action == "design":
                 engine = ENGINES[b.engine]
@@ -534,3 +545,22 @@ async def edit_volume(req: Request, pid: str, b: VolumeEdit):
     concept.update(design_sheet(b.dna, tuple(concept["size"])))
     save(req.state.owner, p)
     return p
+
+
+inspection_slots = asyncio.Semaphore(max(1, int(os.getenv("SPRITE_JOBS", "3"))))
+
+
+@app.get("/api/projects/{pid}/inspection/{idx}")
+async def inspection(req: Request, pid: str, idx: int):
+    from .volume.motion.inspection import inspect_clip
+
+    project = get(req.state.owner, pid)
+    if not 0 <= idx < len(project["animations"]):
+        raise HTTPException(404, "Clip not found")
+    clip = project["animations"][idx]
+    if (clip.get("motion") or {}).get("version") != "organic/1":
+        raise HTTPException(400, "Select an organic clip")
+    if inspection_slots.locked():
+        raise HTTPException(429, "Motion inspection is busy. Try again shortly.")
+    async with inspection_slots:
+        return await asyncio.to_thread(inspect_clip, clip)

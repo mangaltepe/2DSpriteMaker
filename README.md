@@ -34,6 +34,10 @@ Open the studio on port 3000 in a browser. On Windows, use `.venv\Scripts\activa
 5. Use **Asset Library** to reopen a clip. In **Export**, select the target and layout. Download the ZIP. Every pack includes the PNG sequence, sprite sheet, JSON and GIF. Rig exports also include the editable definition, motion, skeleton, palette, layers and timeline. Uploaded replacement pixels are in the PNG sequence.
 6. For **Godot 4**, extract the pack inside a project and assign `animation.tres` to an AnimatedSprite2D. For **Unity 2022.3 LTS**, extract into an Assets subfolder, select `animation.json`, and choose **Assets → Import Sprite Maker Animation**. Keep one copy of the Editor script in the project. Each engine ZIP includes its import instructions.
 
+## Organic animation
+
+In Animation Studio, try a 12-frame **Heavy sword attack**, **Relaxed walk** or **Dodge** with a locked volumetric character. **Inspect motion** shows support, skeleton and trajectories. **Edit key poses** adjusts timing and pose curves. **Resample saved motion** renders a new variation locally. [Old/new visual comparison](examples/organic/comparison.png) · [Technical report and benchmarks](docs/organic-motion.md)
+
 ## Development and verification
 
 ```sh
@@ -61,6 +65,6 @@ Use `SPRITE_HTTPS=1` behind TLS. For local HTTP testing use its default value of
 
 The editor accepts 1–64 frames, 1–60 FPS, 16–256 pixels per dimension, and up to three concurrent jobs by default. It caps image uploads, geometry, request counts, visual feedback iterations and estimated cost per job. Each provider call reserves the configurable amount in `.env.example` against the job budget. These are local estimates. Actual charges depend on provider pricing, and a cancelled request can still incur charges.
 
-Mock mode demonstrates rendering, editing and export with fixed designs and preset motions. Custom prompt interpretation requires the real provider. AI artwork and turnaround accuracy depend on model output. Use the view controls, visual critique, source editor and frame replacement to inspect results. The 2D Rig engine uses articulated 2D geometry. The Volumetric engine uses a shared 3D humanoid rig and a sagittal leg solver. The image engine preserves a shared canvas and aligns grounded poses, but cannot guarantee consistent anatomy across model calls. This MVP uses browser ownership rather than cross-device accounts. See the verification record for the integrations exercised in this environment.
+Mock mode demonstrates rendering, editing and export with fixed designs and preset motions. Custom prompt interpretation requires the real provider. AI artwork and turnaround accuracy depend on model output. Use the view controls, visual critique, source editor and frame replacement to inspect results. The 2D Rig engine uses articulated 2D geometry. The Volumetric engine solves full-body humanoid choreography, planted steps and inertial secondary motion on CPU. The image engine preserves a shared canvas and aligns grounded poses, but cannot guarantee consistent anatomy across model calls. This MVP uses browser ownership rather than cross-device accounts. See the verification record for the integrations exercised in this environment.
 
 For a managed build proxy with a private CA, supply the trusted bundle as a BuildKit secret, for example `docker build --secret id=build_ca,src=/etc/ssl/certs/ca-certificates.crt -t sprite-maker .`. The certificate mount exists only during dependency installation.
