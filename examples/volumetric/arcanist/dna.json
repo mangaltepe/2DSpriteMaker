@@ -1,0 +1,24 @@
+{
+  "version": "volume/1",
+  "name": "Meridian Seer",
+  "seed": 212,
+  "build": "arcanist",
+  "headwear": "hat",
+  "weapon": "staff",
+  "height": 1.0,
+  "breadth": 0.94,
+  "face_width": 1.0,
+  "hair": "silver beard",
+  "cloak": "mantle",
+  "profile": "Stylized RPG",
+  "colors": {
+    "cloth": "#42519b",
+    "lining": "#308d91",
+    "hair": "#ddd1bb"
+  },
+  "finishes": {},
+  "hidden": [],
+  "light_yaw": -38.0,
+  "rim": 0.32,
+  "outline": 0.76
+}

@@ -1,0 +1,24 @@
+{
+  "version": "volume/1",
+  "name": "Thorn Courier",
+  "seed": 285,
+  "build": "scout",
+  "headwear": "hood",
+  "weapon": "dagger",
+  "height": 1.0,
+  "breadth": 0.84,
+  "face_width": 1.0,
+  "hair": "braided",
+  "cloak": "split",
+  "profile": "Stylized RPG",
+  "colors": {
+    "cloth": "#298575",
+    "lining": "#993f46",
+    "leather": "#995733"
+  },
+  "finishes": {},
+  "hidden": [],
+  "light_yaw": -38.0,
+  "rim": 0.32,
+  "outline": 0.76
+}

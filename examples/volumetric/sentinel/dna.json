@@ -1,0 +1,23 @@
+{
+  "version": "volume/1",
+  "name": "Cinder Vow",
+  "seed": 139,
+  "build": "sentinel",
+  "headwear": "visor",
+  "weapon": "sword",
+  "height": 1.0,
+  "breadth": 1.12,
+  "face_width": 1.0,
+  "hair": "swept",
+  "cloak": "split",
+  "profile": "Stylized RPG",
+  "colors": {
+    "cloth": "#963b4c",
+    "lining": "#63283f"
+  },
+  "finishes": {},
+  "hidden": [],
+  "light_yaw": -38.0,
+  "rim": 0.32,
+  "outline": 0.76
+}

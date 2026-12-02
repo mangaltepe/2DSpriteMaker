@@ -76,6 +76,7 @@ const cfg = {
   target: "Sprite pack",
   layout: "Grid",
   columns: 4,
+  modular: false,
 };
 let form = {};
 function reset() {
@@ -87,6 +88,8 @@ function reset() {
   form = {
     brief: p.brief,
     engine: p.engine,
+    profile: "Stylized RPG",
+    cameraYaw: "",
     size: "48",
     w: 48,
     h: 48,
@@ -441,17 +444,19 @@ function studio() {
     '<div class="line"></div>' +
     field(
       "Generation engine",
-      choices("engine", ["Rig engine", "Image engine"]),
+      choices("engine", ["Rig engine", "Image engine", "Volumetric engine"]),
     ) +
     '<div class="twocol">' +
     field(
       "Pixel style",
-      choices("style", [
-        "Adventure RPG",
-        "Retro 8-bit",
-        "Dark fantasy",
-        "Sci-fi",
-      ]),
+      form.engine === "Volumetric engine"
+        ? choices("profile", volumeProfiles)
+        : choices("style", [
+            "Adventure RPG",
+            "Retro 8-bit",
+            "Dark fantasy",
+            "Sci-fi",
+          ]),
     ) +
     resolution() +
     "</div>" +
@@ -547,6 +552,14 @@ function animations() {
     "</div>" +
     resolution() +
     field("Direction", choices("direction", dirs)) +
+    (master?.dna
+      ? field(
+          "Custom camera yaw (degrees)",
+          '<input aria-label="Custom camera yaw" type="number" min="-180" max="180" placeholder="Use selected direction" data-k="cameraYaw" value="' +
+            esc(form.cameraYaw) +
+            '">',
+        )
+      : "") +
     (master?.engine === "Image engine"
       ? field(
           "Palette limit · 0 keeps colors",
@@ -570,6 +583,9 @@ function animations() {
       "primary",
       master ? "" : "disabled",
     ) +
+    (clip?.master.dna
+      ? btn("resample", "Resample saved motion", "animation")
+      : "") +
     "</div></section></div>"
   );
 }
@@ -710,6 +726,11 @@ function others() {
         (cfg.layout === "Grid"
           ? field("Columns", number("columns", cfg, 1, 64))
           : "") +
+        (a().master.dna
+          ? '<label><input type="checkbox" data-k="modular" ' +
+            (cfg.modular ? "checked" : "") +
+            "> Include GLB model and turnaround layers</label>"
+          : "") +
         '<p>Includes a transparent PNG sequence, packed sheet, GIF preview, metadata and available editable sources.</p><a class="download primary" href="/api/' +
         route("export/" + ai) +
         "?" +
@@ -717,6 +738,7 @@ function others() {
           layout: cfg.layout,
           target: cfg.target,
           columns: cfg.columns,
+          modular: Boolean(cfg.modular),
         }) +
         '">' +
         icon("export") +
@@ -751,7 +773,12 @@ async function generate(action, index) {
     design = action === "design";
   if (design && !form.brief.trim())
     throw Error("Describe your character first.");
-  if (!design && form.preset === "Custom" && !form.motion.trim())
+  if (
+    !design &&
+    action !== "resample" &&
+    form.preset === "Custom" &&
+    !form.motion.trim()
+  )
     throw Error("Describe the custom movement.");
   const b = {
     action,
@@ -759,7 +786,9 @@ async function generate(action, index) {
     engine: form.engine,
     provider: cfg.provider,
     brief: design
-      ? form.brief + "\nPixel style: " + form.style
+      ? form.brief +
+        "\nPixel style: " +
+        (form.engine === "Volumetric engine" ? form.profile : form.style)
       : form.motion || form.preset,
     refs: design ? refs : [],
     size,
@@ -773,6 +802,8 @@ async function generate(action, index) {
     iterations: +cfg.iterations,
     limit: +cfg.limit,
     budget: +cfg.budget,
+    profile: form.profile,
+    camera_yaw: form.cameraYaw === "" ? null : +form.cameraYaw,
     animation: ai,
   };
   const pid = p.id;
@@ -791,7 +822,7 @@ async function generate(action, index) {
     if (j.status !== "done") throw Error(j.error || "Generation cancelled.");
     if (p.id === pid) {
       p = await api("projects/" + pid);
-      if (action === "animate") {
+      if (action === "animate" || action === "resample") {
         ai = p.animations.length - 1;
         fi = 0;
       }
@@ -841,7 +872,145 @@ function playback() {
   }, 1000 / a().fps);
   draw();
 }
+const volumeProfiles = [
+  "Dark fantasy",
+  "Cinematic",
+  "Stylized RPG",
+  "Retro",
+  "High detail",
+  "Minimalist",
+];
+const volumeLayers = [
+  "anatomy",
+  "face",
+  "hair",
+  "clothes",
+  "armor",
+  "cape",
+  "equipment",
+  "ornament",
+];
+const volumeColors = {
+  skin: "#be8467",
+  hair: "#49374a",
+  cloth: "#72506c",
+  lining: "#464360",
+  leather: "#775043",
+  steel: "#76889e",
+  gold: "#d5a554",
+  wood: "#996d49",
+  crystal: "#65eee3",
+  ink: "#302d40",
+  bone: "#f3d7a7",
+};
+function volumeFields(d) {
+  const scalar = (key, min, max, step) =>
+    '<input data-volume="' +
+    key +
+    '" type="number" step="' +
+    step +
+    '" min="' +
+    min +
+    '" max="' +
+    max +
+    '" value="' +
+    d[key] +
+    '">';
+  const select = (key, items) =>
+    '<select data-volume="' +
+    key +
+    '">' +
+    items
+      .map(
+        (v) =>
+          "<option " + (v === d[key] ? "selected" : "") + ">" + v + "</option>",
+      )
+      .join("") +
+    "</select>";
+  const materialSelect =
+    '<select id="material-select">' +
+    Object.keys(volumeColors)
+      .map((k) => "<option>" + k + "</option>")
+      .join("") +
+    "</select>";
+  return (
+    '<div class="volume-compare"><figure><img src="' +
+    c().clay +
+    '"><figcaption>Unpainted mesh</figcaption></figure><figure><img src="' +
+    c().views[3] +
+    '"><figcaption>Pixel render</figcaption></figure></div>' +
+    field("Pixel profile", select("profile", volumeProfiles)) +
+    '<details><summary>Character construction</summary><div class="twocol">' +
+    field("Build", select("build", ["sentinel", "arcanist", "scout"])) +
+    field("Headwear", select("headwear", ["visor", "hat", "hood", "bare"])) +
+    field("Height", scalar("height", 0.88, 1.07, 0.01)) +
+    field("Breadth", scalar("breadth", 0.78, 1.22, 0.01)) +
+    field("Cloak", select("cloak", ["split", "mantle", "none"])) +
+    field("Equipment", select("weapon", ["sword", "staff", "dagger"])) +
+    "</div></details>" +
+    '<details open><summary>Visible layers</summary><div class="twocol">' +
+    volumeLayers
+      .map(
+        (l) =>
+          '<label><input type="checkbox" data-layer="' +
+          l +
+          '" ' +
+          (!d.hidden.includes(l) ? "checked" : "") +
+          "> " +
+          l +
+          "</label>",
+      )
+      .join("") +
+    "</div></details>" +
+    '<details><summary>Materials and lighting</summary><div class="twocol">' +
+    Object.entries({ ...volumeColors, ...d.colors })
+      .map(([k, v]) =>
+        field(
+          k,
+          '<input type="color" data-pigment="' +
+            k +
+            '" value="' +
+            esc(v) +
+            '">',
+        ),
+      )
+      .join("") +
+    field("Surface", materialSelect) +
+    '<div id="surface-controls"></div>' +
+    field("Light yaw", scalar("light_yaw", -180, 180, 1)) +
+    field("Rim strength", scalar("rim", 0, 1, 0.05)) +
+    field("Outline", scalar("outline", 0, 1, 0.05)) +
+    "</div></details>" +
+    btn("savevolume", "Render changes", "check", "primary")
+  );
+}
+function surfaceControls() {
+  const el = $("#material-select");
+  if (!el) return;
+  const d = c().dna,
+    name = el.value,
+    metal = ["steel", "gold"].includes(name);
+  const f = JSON.parse(el.dataset.edits || "{}")[name] ||
+    d.finishes?.[name] || {
+      roughness: metal ? 0.3 : 0.68,
+      specular: metal ? 0.58 : 0.12,
+      emission: name === "crystal" ? 0.78 : 0,
+    };
+  $("#surface-controls").innerHTML = Object.entries(f)
+    .map(([k, v]) =>
+      field(
+        k,
+        '<input data-finish="' +
+          k +
+          '" type="number" min="0" max="1" step=".01" value="' +
+          v +
+          '">',
+      ),
+    )
+    .join("");
+}
 function geometryFields() {
+  if (c().dna) return volumeFields(c().dna);
   const d = c().source;
   if (!d) return "";
   return (
@@ -911,14 +1080,26 @@ document.addEventListener("input", (e) => {
   obj[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
   if (["count", "fps"].includes(k) && $("#duration"))
     $("#duration").value = (form.count / form.fps).toFixed(3);
-  if (k === "columns" && $("a.download")) {
+  if (["columns", "modular"].includes(k) && $("a.download")) {
     const url = new URL($("a.download").href);
-    url.searchParams.set("columns", cfg.columns);
+    url.searchParams.set(k, cfg[k]);
     $("a.download").href = url;
   }
 });
 document.addEventListener("change", async (e) => {
   try {
+    if (e.target.id === "material-select") surfaceControls();
+    if (e.target.dataset.finish) {
+      const el = $("#material-select"),
+        edits = JSON.parse(el.dataset.edits || "{}");
+      edits[el.value] = Object.fromEntries(
+        [...document.querySelectorAll("[data-finish]")].map((f) => [
+          f.dataset.finish,
+          +f.value,
+        ]),
+      );
+      el.dataset.edits = JSON.stringify(edits);
+    }
     if (e.target.id === "joint") boneFields();
     if (e.target.dataset.bone || e.target.dataset.color) {
       const doc = JSON.parse($("#source").value);
@@ -956,7 +1137,11 @@ document.addEventListener("change", async (e) => {
       });
       draw();
     }
-    if (["layout", "target", "size", "provider"].includes(e.target.dataset.k))
+    if (
+      ["layout", "target", "size", "provider", "engine"].includes(
+        e.target.dataset.k,
+      )
+    )
       draw();
   } catch (err) {
     note(err.message);
@@ -1032,6 +1217,10 @@ document.addEventListener("click", async (e) => {
         stop();
         await generate("animate");
         break;
+      case "resample":
+        stop();
+        await generate("resample");
+        break;
       case "review":
         dialog(
           "Review animation",
@@ -1100,7 +1289,26 @@ document.addEventListener("click", async (e) => {
             geometryFields(),
         );
         boneFields();
+        surfaceControls();
         break;
+      case "savevolume": {
+        const dna = structuredClone(c().dna);
+        for (const el of document.querySelectorAll("[data-volume]"))
+          dna[el.dataset.volume] = el.type === "number" ? +el.value : el.value;
+        for (const el of document.querySelectorAll("[data-pigment]"))
+          dna.colors[el.dataset.pigment] = el.value;
+        dna.finishes = {
+          ...dna.finishes,
+          ...JSON.parse($("#material-select").dataset.edits || "{}"),
+        };
+        dna.hidden = [
+          ...document.querySelectorAll("[data-layer]:not(:checked)"),
+        ].map((el) => el.dataset.layer);
+        p = await api(route("volume"), { index: selected, dna });
+        $("#modal").close();
+        note("Volumetric concept updated");
+        break;
+      }
       case "savegeometry":
         p = await api(route("edit"), {
           index: selected,

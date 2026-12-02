@@ -233,8 +233,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.wait(jid), "cancelled")
         self.assertEqual(self.client.get(self.base).json(), before)
 
-    def test_both_engines(self):
-        for engine in ("Rig engine", "Image engine"):
+    def test_generation_engines(self):
+        for engine in ("Rig engine", "Image engine", "Volumetric engine"):
             jid = self.post(
                 self.base + "/jobs",
                 dict(action="design", engine=engine, brief="Forest"),
@@ -262,6 +262,48 @@ class Workflow(unittest.TestCase):
                 ),
                 10,
             )
+
+    def test_volume_cancel_edit_and_export(self):
+        initial = self.client.get(self.base).json()
+
+        def start(**options):
+            return self.post(
+                self.base + "/jobs",
+                dict(brief="knight", engine="Volumetric engine", **options),
+            ).json()["id"]
+
+        jid = start(action="design")
+        self.post("/api/jobs/" + jid + "/cancel", {})
+        self.assertEqual(self.wait(jid), "cancelled")
+        self.assertEqual(self.client.get(self.base).json(), initial)
+        self.assertEqual(self.wait(start(action="design")), "done")
+        master = self.post(self.base + "/lock", {"index": 0}).json()["master"]
+        original = master["dna"]
+        draft = original | {"hidden": ["equipment"]}
+        edited = self.post(self.base + "/volume", {"index": 0, "dna": draft}).json()
+        self.assertEqual(edited["master"]["dna"], original)
+        self.assertEqual(edited["concepts"][0]["dna"]["hidden"], ["equipment"])
+        self.assertEqual(
+            self.wait(start(action="animate", camera_yaw=61, count=7)), "done"
+        )
+        with zipfile.ZipFile(
+            io.BytesIO(self.client.get(self.base + "/export/0?modular=true").content)
+        ) as z:
+            self.assertEqual(json.loads(z.read("source/character-dna.json")), original)
+            meta = json.loads(z.read("animation.json"))
+            self.assertEqual((meta["frame_count"], meta["camera_yaw"]), (7, 61))
+            self.assertEqual(z.read("model/character.glb")[:4], b"glTF")
+            self.assertIn("layers/turnaround-armor.png", z.namelist())
+        self.assertEqual(
+            self.wait(start(action="resample", provider="OpenAI", count=32)), "done"
+        )
+        updated = self.client.get(self.base).json()
+        self.assertEqual(len(updated["animations"][1]["frames"]), 32)
+        self.assertEqual(
+            updated["animations"][0]["motion"], updated["animations"][1]["motion"]
+        )
+        self.assertEqual(updated["last_job"]["requests"], 0)
+        self.assertEqual(self.wait(start(action="regenerate", index=2)), "done")
 
     def test_privacy(self):
         self.assertEqual(

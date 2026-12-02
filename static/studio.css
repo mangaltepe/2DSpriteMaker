@@ -868,3 +868,23 @@ dialog summary {
 dialog #bonefields .twocol {
   align-items: center;
 }
+.volume-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.volume-compare figure {
+  margin: 0;
+  background: #25272b;
+  border-radius: 5px;
+  text-align: center;
+  padding: 6px;
+}
+.volume-compare img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.volume-compare figcaption {
+  font-size: 11px;
+  color: var(--muted);
+}

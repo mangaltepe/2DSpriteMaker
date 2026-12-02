@@ -4,7 +4,7 @@ A single FastAPI process serves the editor and owns generation jobs. The browser
 
 ## Generation
 
-The two engines in `studio/engines.py` implement asynchronous design and animation operations. Both produce the same four ordered views, portrait, palette and normalized frame sequence. The OpenAI adapter in `studio/providers.py` handles JSON-mode chat completions, image input for vision, transparent image generation and reference-conditioned image edits. It tracks requests and response usage and maps remote failures to sanitized messages. Keys stay in server memory and never enter the project documents. Mock mode supplies deterministic local fixtures and is identified in Settings and the workspace sidebar.
+The engine adapters registered in `studio/engines.py` implement asynchronous design and animation operations. All three produce the same four ordered views, portrait, palette and normalized frame sequence. The OpenAI adapter in `studio/providers.py` handles JSON-mode chat completions, image input for vision, transparent image generation and reference-conditioned image edits. It tracks requests and response usage and maps remote failures to sanitized messages. Keys stay in server memory and never enter the project documents. Mock mode supplies deterministic local fixtures and is identified in Settings and the workspace sidebar.
 
 The procedural designer receives a character brief, references, schema and names of prior concepts. It returns data validated by Pydantic. The renderer interprets supported shapes and poses. The animation planner receives a snapshot of the full master plus the motion schema. The designer and planner can each use a bounded vision loop. The critic receives a rendered turnaround or a sampled contact sheet and can propose a replacement definition. Each revision passes validation before rendering.
 
@@ -17,3 +17,10 @@ The job manager serializes mutations for each project, caps active generations, 
 `studio/geometry.py` validates local geometry, compiles component rasters once per renderer, evaluates keyframes and composes world transforms. `studio/pixels.py` handles common image operations. `studio/exporting.py` packs the edited sequence and computes top-left frame rectangles and ground pivots from that exact layout. It builds Godot AtlasTexture subresources and packages a Unity Editor importer. Export names are sanitized and archive paths are generated internally.
 
 PixelFX's README, MIT license and rig organization informed the choice to animate reusable components and render poses for inspection. The renderer, patches, characters and animations in this repository are original implementations. [PixelFX](https://github.com/patch-gg/pixelfx)
+
+
+## Volumetric extension
+
+The registry exposes a third adapter. The character architect returns versioned DNA and the motion planner returns intentions with optional keyed joint rotations. A backend factory compiles a trusted anatomical model into packed triangle buffers. The CPU backend samples the pose and orthographic camera for each frame, resolves depth and maps surface lighting into a sequence-wide palette. Rendered views and character DNA share the project snapshot; clips retain their master, motion and camera. Optional GLB and visible-layer exports are assembled from the locked master. A separate trusted Blender CLI can inspect the exported geometry on CPU.
+
+Implementation, source formats, reference analysis, deployment choices and measured results are documented in the [volumetric engine guide](volumetric.md).

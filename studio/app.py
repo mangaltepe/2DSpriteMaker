@@ -203,9 +203,13 @@ async def auth(req: Request, b: Cred):
 Dimension = Annotated[int, Field(ge=16, le=256)]
 
 
+from .volume.engine import design_sheet
+from .volume.spec import DNA, Profile
+
+
 class Generation(Model):
-    action: Literal["design", "animate", "regenerate"]
-    engine: Literal["Rig engine", "Image engine"] = "Rig engine"
+    action: Literal["design", "animate", "regenerate", "resample"]
+    engine: Literal["Rig engine", "Image engine", "Volumetric engine"] = "Rig engine"
     provider: Literal["Mock", "OpenAI"] = "Mock"
     brief: str = Field(min_length=1, max_length=2500)
     refs: list[str] = Field(default_factory=list, max_length=3)
@@ -216,6 +220,8 @@ class Generation(Model):
     fps: float = Field(default=12, ge=1, le=60)
     count: int = Field(default=8, ge=1, le=64)
     direction: Direction = "Front"
+    camera_yaw: float | None = Field(default=None, ge=-180, le=180)
+    profile: Profile = "Stylized RPG"
     intensity: float = Field(default=1, ge=0, le=2)
     loop: bool = True
     budget: float = Field(default=10, ge=0.01, le=100)
@@ -230,11 +236,18 @@ async def generate(req: Request, pid: str, b: Generation):
     p = writable(req, pid)
     if len(active) >= int(os.getenv("SPRITE_JOBS", "3")):
         raise HTTPException(429, "Studio is busy. Try again shortly.")
-    if b.provider == "OpenAI" and not session_key(owner):
+    original = None
+    if b.action == "resample":
+        if b.animation >= len(p["animations"]) or not p["animations"][b.animation][
+            "master"
+        ].get("dna"):
+            raise HTTPException(400, "Select a volumetric clip to resample")
+        original = p["animations"][b.animation]
+    if not original and b.provider == "OpenAI" and not session_key(owner):
         raise HTTPException(400, "Add your API key in Settings first.")
     provider = (
         Mock()
-        if b.provider == "Mock"
+        if original or b.provider == "Mock"
         else OpenAI(session_key(owner), b.limit, b.budget)
     )
     refs = [uri(normalized(decode(v), (512, 512))) for v in b.refs]
@@ -285,23 +298,33 @@ async def generate(req: Request, pid: str, b: Generation):
                     engine=b.engine,
                     provider=b.provider,
                 )
-            elif b.action == "animate":
+            elif b.action in ("animate", "resample"):
                 master = p["master"]
                 job["progress"] = "Rendering animation"
-                frames, m, notes = await ENGINES[master["engine"]].animate(
-                    provider, master, b.brief, s
-                )
+                if original:
+                    master = original["master"]
+                    frames, m, notes = await ENGINES["Volumetric engine"].resample(
+                        original, s
+                    )
+                else:
+                    frames, m, notes = await ENGINES[master["engine"]].animate(
+                        provider, master, b.brief, s
+                    )
                 if len(frames) != b.count or any(not f.getbbox() for f in frames):
                     raise ValueError("Frame validation failed")
                 p["animations"].append(
                     dict(
-                        name=b.preset if b.preset != "Custom" else b.brief[:50],
-                        brief=b.brief,
+                        name=original["name"]
+                        if original
+                        else b.preset
+                        if b.preset != "Custom"
+                        else b.brief[:50],
+                        brief=original["brief"] if original else b.brief,
                         frames=[uri(f) for f in frames],
                         motion=m,
                         master=master,
                         critique=notes,
-                        provider=b.provider,
+                        provider=original["provider"] if original else b.provider,
                         created=time.time(),
                         timeline=list(range(b.count)),
                         **{
@@ -310,6 +333,7 @@ async def generate(req: Request, pid: str, b: Generation):
                                 "fps",
                                 "loop",
                                 "direction",
+                                "camera_yaw",
                                 "size",
                                 "intensity",
                                 "count",
@@ -337,13 +361,14 @@ async def generate(req: Request, pid: str, b: Generation):
                         )
                     }
                 )
+                s["camera_yaw"] = a.get("camera_yaw")
                 at = a["timeline"][idx]
                 if master["engine"] == "Image engine":
                     frame = await ENGINES["Image engine"].frame(
                         provider, master, b.brief, s, at
                     )
                 else:
-                    frames, m, _ = await ENGINES["Rig engine"].animate(
+                    frames, m, _ = await ENGINES[master["engine"]].animate(
                         provider, master, b.brief, s
                     )
                     frame = frames[at]
@@ -351,7 +376,7 @@ async def generate(req: Request, pid: str, b: Generation):
                 a["review"] = "Draft"
                 a["frames"][idx] = uri(frame)
             p["last_job"] = {
-                "provider": b.provider,
+                "provider": "Local resample" if original else b.provider,
                 "requests": provider.calls,
                 "usage": provider.usage,
                 "reserved_usd": getattr(provider, "reserved", 0),
@@ -467,6 +492,7 @@ async def export(
     idx: int,
     layout: Literal["Horizontal", "Vertical", "Grid"] = "Grid",
     columns: int = 4,
+    modular: bool = False,
     target: Literal["Sprite pack", "Unity", "Godot"] = "Sprite pack",
 ):
     p = get(req.state.owner, pid)
@@ -474,7 +500,7 @@ async def export(
         raise HTTPException(404, "Animation not found")
     a = p["animations"][idx]
     return Response(
-        bundle(a, a["master"], layout, columns, target),
+        bundle(a, a["master"], layout, columns, target, modular),
         media_type="application/zip",
         headers={"Content-Disposition": 'attachment; filename="sprite-maker.zip"'},
     )
@@ -490,5 +516,21 @@ async def review(req: Request, pid: str, idx: int, b: Review):
     if not 0 <= idx < len(p["animations"]):
         raise HTTPException(404, "Animation not found")
     p["animations"][idx]["review"] = b.status
+    save(req.state.owner, p)
+    return p
+
+
+class VolumeEdit(Model):
+    index: int = Field(ge=0, le=4)
+    dna: DNA
+
+
+@app.post("/api/projects/{pid}/volume")
+async def edit_volume(req: Request, pid: str, b: VolumeEdit):
+    p = writable(req, pid)
+    if p["engine"] != "Volumetric engine" or b.index >= len(p["concepts"]):
+        raise HTTPException(400, "Select a volumetric concept")
+    concept = p["concepts"][b.index]
+    concept.update(design_sheet(b.dna, tuple(concept["size"])))
     save(req.state.owner, p)
     return p

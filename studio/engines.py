@@ -6,6 +6,7 @@ from .designs import character, motion
 from .geometry import Character, Motion, Renderer
 from .pixels import align_sequence, DIRS, pack, uri, decode, palette, normalized
 from .providers import Mock
+from .volume.engine import Volumetric
 
 
 def sheet(name, views, source=None):
@@ -223,4 +224,8 @@ class Generative:
         )
 
 
-ENGINES = {"Rig engine": Procedural(), "Image engine": Generative()}
+ENGINES = {
+    "Rig engine": Procedural(),
+    "Image engine": Generative(),
+    "Volumetric engine": Volumetric(),
+}

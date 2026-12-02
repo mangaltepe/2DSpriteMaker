@@ -7,7 +7,7 @@ from PIL import GifImagePlugin
 from .pixels import decode, pack, png
 
 
-def bundle(anim, master, layout="Grid", columns=4, target="Sprite pack"):
+def bundle(anim, master, layout="Grid", columns=4, target="Sprite pack", modular=False):
     frames = [decode(f) for f in anim["frames"]]
     n = len(frames)
     w, h = frames[0].size
@@ -37,6 +37,9 @@ def bundle(anim, master, layout="Grid", columns=4, target="Sprite pack"):
             for i, im in enumerate(frames)
         ],
     )
+    if master.get("dna"):
+        meta["camera_yaw"] = anim.get("camera_yaw")
+        meta["engine"] = "Volumetric engine"
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("animation.json", json.dumps(meta, indent=2))
@@ -44,6 +47,26 @@ def bundle(anim, master, layout="Grid", columns=4, target="Sprite pack"):
         for i, im in enumerate(frames):
             z.writestr(f"frames/{name}_{i:03}.png", png(im))
         z.writestr("preview.gif", animated_gif(frames, fps, loop))
+        if master.get("dna"):
+            if modular:
+                from .volume.assets import modular_assets
+
+                modular_assets(z, master["dna"], (w, h))
+            for file, obj in [
+                ("character-dna", master["dna"]),
+                ("motion", anim["motion"]),
+                (
+                    "sampling",
+                    {
+                        "frame_count": anim.get("count", n),
+                        "timeline": anim.get("timeline", list(range(n))),
+                        "intensity": anim.get("intensity", 1),
+                        "overrides": anim.get("overrides", {}),
+                        "replacements": anim.get("replacements", []),
+                    },
+                ),
+            ]:
+                z.writestr("source/" + file + ".json", json.dumps(obj, indent=2))
         if master["source"]:
             for file, obj in [
                 ("character", master["source"]),
