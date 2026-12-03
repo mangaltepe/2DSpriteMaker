@@ -181,3 +181,11 @@ def fixture(i, profile="Stylized RPG"):
         colors=colors,
         profile=profile,
     )
+
+
+def read_dna(data):
+    if data.get("version") == "character-dna/2":
+        from .design.spec import DesignDNA
+
+        return DesignDNA.model_validate(data)
+    return DNA.model_validate(data)

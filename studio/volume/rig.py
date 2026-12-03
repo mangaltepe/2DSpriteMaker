@@ -169,3 +169,12 @@ def matrices(rig, motion: Intent, t, intensity=1):
         mat[:3, :3] = quaternion_matrix(rot)
         worlds[k] = worlds[parent] @ mat if parent else mat
     return worlds
+
+
+def rest_matrices(rig):
+    world = {}
+    for name, (parent, offset) in rig.items():
+        local = np.eye(4)
+        local[:3, 3] = offset
+        world[name] = world[parent] @ local if parent else local
+    return world

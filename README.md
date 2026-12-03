@@ -2,6 +2,19 @@
 
 Tarayıcıda bir oyun karakteri tasarla, hareketini düzenle ve şeffaf sprite’lar olarak dışa aktar. **Volumetric Engine**, karakteri bir kez 3B olarak kurar. Pozu, kamerayı veya kare sayısını değiştirdiğinde aynı karakteri CPU üzerinde yeniden piksel sanatı olarak çizer. Hazır karakterleri ve hareketleri API anahtarı olmadan deneyebilirsin.
 
+## V5 ile bir karakteri taslaktan animasyona taşı
+
+![Beş farklı V5 karakterinin aynı 12 karelik yürüyüşü](examples/generative/walk.gif)
+
+Soldan sağa **Lumen Moth**, **Kiln Cantor**, **Reed Pilot**, **Meridian Reader** ve **Coral Herald** aynı yürüyüşü yapıyor. Kanatlar, çan, geniş kenarlı şapka, uzun cübbe ve mercan dalları karakterlerin kendi 3B geometrisinde tanımlı. Her karakterin dört görünümü ve yürüyüşü aynı kayıtlı DNA’dan çizildi. [Dört yönden karşılaştır](examples/generative/turnarounds.png) · [32 px](examples/generative/native-32.png) · [96 px](examples/generative/native-96.png) · [256 px](examples/generative/native-256.png)
+
+1. **Character Studio → Volumetric engine → Character design → Progressive V5** seç. **Mock** ile beş yerel tasarımı anahtarsız deneyebilir, **OpenAI** ile kendi tarifini ve isteğe bağlı referans görsellerini kullanabilirsin.
+2. Beş taslaktan birini seç. **Develop** sıradaki aşamayı işler. **Finish selected design** kalan aşamaları sırayla tamamlar. Her aşama kaydedilir.
+3. **Inspect** içinde bir parçayı gizle, kilitle, geometrisini düzenle veya yalnız o parçaya bir değişiklik tarifi ver. **Saved stages and revision history** ile eski bir aşamayı aç. **Download character design** DNA, dört görünüm, portre, kil modeli önizlemesi ve GLB içeren ZIP dosyasını indirir.
+4. İnsansı tasarımını **Lock character** ile sabitle. **Animation Studio** içinde aynı karakterle V3 veya V4 klibi üret. Kamerayı ve kare sayısını yeniden örneklemek için yeni bir karakter üretmeye gerek yok. [Aşama aşama örnek](examples/generative/progression.png) · [V5 teknik rehberi ve sınırlar](docs/generative-design.md)
+
+## V4 ile hareket ve efekt örnekleri
+
 | Cinder Vow · Ağır kılıç darbesi | Meridian Seer · Ateş büyüsü | Thorn Courier · Kaçış |
 | :---: | :---: | :---: |
 | <img src="examples/artistic/heavy-strike/performance.gif" width="192" alt="Şövalye savuruştan önce kılıcı kaldırıyor, altın yay darbenin yönünü gösteriyor"> | <img src="examples/artistic/fire-release/performance.gif" width="192" alt="Büyücünün kitabının üstünde toplanan ateş ileri fırlıyor"> | <img src="examples/artistic/dodge/performance.gif" width="192" alt="Haydut dengesini alçaltıp yana çekiliyor"> |
@@ -75,4 +88,4 @@ Projeler SQLite’ta saklanır. Tarayıcının sahiplik çerezi projelere erişi
 python -m unittest discover -s tests -v
 ```
 
-40 otomatik test, hareketin farklı kare sayılarında aynı pozu vermesini, ayak temasını, karakter kimliğini ve dışa aktarılan kareleri de kapsar. V4 karşılaştırmalarını yeniden üretmek için `python -m examples.benchmark_artistic` çalıştır. V3 tanı grafiklerini yeniden üretmek için Matplotlib kurup `python -m examples.benchmark_motion` çalıştır. Godot’un düzenlenmiş bir klibi içe aktardığı doğrulandı. Unity paketi dosya düzeyinde, OpenAI akışı ise kontrollü sağlayıcı yanıtlarıyla test edildi. [Doğrulama kaydı](docs/verification.md) · [Mimari](docs/architecture.md) · [MIT lisansı](LICENSE)
+50 otomatik test, aşamadan devam etmeyi, kilitli parçaları, geometri bütçesini, yüzeye bağlı ayrıntıları, hareketin farklı kare sayılarında aynı pozu vermesini, ayak temasını, karakter kimliğini ve dışa aktarılan kareleri de kapsar. Beş V5 tasarımını ve yürüyüş GIF’ini yeniden üretmek için `python -m examples.benchmark_design` çalıştır. V4 karşılaştırmalarını yeniden üretmek için `python -m examples.benchmark_artistic` çalıştır. V3 tanı grafiklerini yeniden üretmek için Matplotlib kurup `python -m examples.benchmark_motion` çalıştır. Godot’un düzenlenmiş bir klibi içe aktardığı doğrulandı. Unity paketi dosya düzeyinde, OpenAI akışı ise kontrollü sağlayıcı yanıtlarıyla test edildi. [Doğrulama kaydı](docs/verification.md) · [Mimari](docs/architecture.md) · [MIT lisansı](LICENSE)

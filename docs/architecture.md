@@ -30,3 +30,7 @@ The CPU backend dispatches each saved motion by version. The organic sampler sep
 ## Artistic motion
 
 The optional artistic score embeds the original organic choreography. Camera-dependent staging and the exposure clock feed the organic solver, then a surface hook adjusts flexible meshes and discrete lighting. Analytic emitters and swept ribbons share the character camera and depth buffer. The editor and export service replay the same saved plan. The pass manifest specifies how to reconstruct the final RGBA sprite. [V4 architecture and measurements](artistic-motion.md)
+
+## Progressive character design
+
+Character Studio selects V5 within the existing volumetric adapter. Projects persist a cheap five-concept lineup, then commit validated patches to the selected concept after each stage. Humanoid assets share the CPU renderer, organic sampler, artistic passes and export paths with earlier volumetric assets. Standalone skeletons can render and export independently of a clip. A version dispatcher reads both character formats. The renderer takes compiled meshes, attachment data and materials from either source. [V5 authoring, locking and rendering contract](generative-design.md)

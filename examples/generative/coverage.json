@@ -1,0 +1,202 @@
+[
+  {
+    "name": "Lumen Moth",
+    "size": 32,
+    "triangles": 3038,
+    "submitted_triangles": 2926,
+    "visible_components": 38,
+    "covered_pixels": 159
+  },
+  {
+    "name": "Lumen Moth",
+    "size": 64,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 42,
+    "covered_pixels": 632
+  },
+  {
+    "name": "Lumen Moth",
+    "size": 96,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 45,
+    "covered_pixels": 1418
+  },
+  {
+    "name": "Lumen Moth",
+    "size": 128,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 46,
+    "covered_pixels": 2529
+  },
+  {
+    "name": "Lumen Moth",
+    "size": 256,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 47,
+    "covered_pixels": 10129
+  },
+  {
+    "name": "Kiln Cantor",
+    "size": 32,
+    "triangles": 3038,
+    "submitted_triangles": 2926,
+    "visible_components": 30,
+    "covered_pixels": 138
+  },
+  {
+    "name": "Kiln Cantor",
+    "size": 64,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 38,
+    "covered_pixels": 528
+  },
+  {
+    "name": "Kiln Cantor",
+    "size": 96,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 41,
+    "covered_pixels": 1188
+  },
+  {
+    "name": "Kiln Cantor",
+    "size": 128,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 41,
+    "covered_pixels": 2092
+  },
+  {
+    "name": "Kiln Cantor",
+    "size": 256,
+    "triangles": 3038,
+    "submitted_triangles": 3038,
+    "visible_components": 41,
+    "covered_pixels": 8395
+  },
+  {
+    "name": "Reed Pilot",
+    "size": 32,
+    "triangles": 3188,
+    "submitted_triangles": 3076,
+    "visible_components": 31,
+    "covered_pixels": 133
+  },
+  {
+    "name": "Reed Pilot",
+    "size": 64,
+    "triangles": 3188,
+    "submitted_triangles": 3188,
+    "visible_components": 38,
+    "covered_pixels": 544
+  },
+  {
+    "name": "Reed Pilot",
+    "size": 96,
+    "triangles": 3188,
+    "submitted_triangles": 3188,
+    "visible_components": 40,
+    "covered_pixels": 1235
+  },
+  {
+    "name": "Reed Pilot",
+    "size": 128,
+    "triangles": 3188,
+    "submitted_triangles": 3188,
+    "visible_components": 40,
+    "covered_pixels": 2202
+  },
+  {
+    "name": "Reed Pilot",
+    "size": 256,
+    "triangles": 3188,
+    "submitted_triangles": 3188,
+    "visible_components": 42,
+    "covered_pixels": 8761
+  },
+  {
+    "name": "Meridian Reader",
+    "size": 32,
+    "triangles": 3820,
+    "submitted_triangles": 3464,
+    "visible_components": 33,
+    "covered_pixels": 129
+  },
+  {
+    "name": "Meridian Reader",
+    "size": 64,
+    "triangles": 3820,
+    "submitted_triangles": 3576,
+    "visible_components": 39,
+    "covered_pixels": 535
+  },
+  {
+    "name": "Meridian Reader",
+    "size": 96,
+    "triangles": 3820,
+    "submitted_triangles": 3820,
+    "visible_components": 43,
+    "covered_pixels": 1216
+  },
+  {
+    "name": "Meridian Reader",
+    "size": 128,
+    "triangles": 3820,
+    "submitted_triangles": 3820,
+    "visible_components": 42,
+    "covered_pixels": 2160
+  },
+  {
+    "name": "Meridian Reader",
+    "size": 256,
+    "triangles": 3820,
+    "submitted_triangles": 3820,
+    "visible_components": 44,
+    "covered_pixels": 8659
+  },
+  {
+    "name": "Coral Herald",
+    "size": 32,
+    "triangles": 3244,
+    "submitted_triangles": 3132,
+    "visible_components": 32,
+    "covered_pixels": 141
+  },
+  {
+    "name": "Coral Herald",
+    "size": 64,
+    "triangles": 3244,
+    "submitted_triangles": 3244,
+    "visible_components": 45,
+    "covered_pixels": 570
+  },
+  {
+    "name": "Coral Herald",
+    "size": 96,
+    "triangles": 3244,
+    "submitted_triangles": 3244,
+    "visible_components": 45,
+    "covered_pixels": 1290
+  },
+  {
+    "name": "Coral Herald",
+    "size": 128,
+    "triangles": 3244,
+    "submitted_triangles": 3244,
+    "visible_components": 45,
+    "covered_pixels": 2277
+  },
+  {
+    "name": "Coral Herald",
+    "size": 256,
+    "triangles": 3244,
+    "submitted_triangles": 3244,
+    "visible_components": 45,
+    "covered_pixels": 9145
+  }
+]

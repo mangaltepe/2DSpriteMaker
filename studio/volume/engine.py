@@ -5,7 +5,7 @@ from PIL import Image
 from pydantic import Field
 from collections.abc import Callable
 from .render import Backend, PixelBackend, VIEWS
-from .spec import DNA, Intent, Spec, Tone, Material, fixture
+from .spec import read_dna, DNA, Intent, Spec, Tone, Material, fixture
 from ..pixels import uri, pack, palette
 from ..providers import Mock
 from .motion.plan import Choreography, Direction, Controls, Beat, playback_plan
@@ -51,13 +51,21 @@ def revised(d, patch):
 def design_sheet(d, size, backend=PixelBackend):
     renderer = backend(d)
     rest = Intent(action="Idle")
-    views = [renderer.frame(rest, 0, size, a) for a in VIEWS.values()]
+    coverage = []
+    if d.version == "character-dna/2" and isinstance(renderer, PixelBackend):
+        views = []
+        for yaw in VIEWS.values():
+            counts = {}
+            views.append(renderer.frame(rest, 0, size, yaw, coverage=counts))
+            coverage.append(counts)
+    else:
+        views = [renderer.frame(rest, 0, size, a) for a in VIEWS.values()]
     bbox = views[0].getbbox()
     if not bbox or not all(im.getbbox() for im in views):
         raise ValueError("Empty character view")
     left, top, right, bottom = bbox
     portrait = views[0].crop((left, top, right, top + max(1, (bottom - top) // 3)))
-    return dict(
+    result = dict(
         name=d.name,
         size=list(size),
         views=list(map(uri, views)),
@@ -67,6 +75,24 @@ def design_sheet(d, size, backend=PixelBackend):
         dna=d.model_dump(mode="json"),
         clay=uri(renderer.frame(rest, 0, size, 32, clay=True)),
     )
+
+    if coverage:
+        result["pixel_review"] = dict(
+            size=size,
+            visible_pixels=coverage,
+            touches_frame=[
+                any(a == b for a, b in zip(view.getbbox(), (0, 0, *size)))
+                for view in views
+            ],
+            unresolved=[
+                c.id
+                for c in d.components
+                if c.visible
+                and c.minimum_pixels <= min(size)
+                and max(row.get(c.id, 0) for row in coverage) <= 1
+            ],
+        )
+    return result
 
 
 def local_dna(index, brief, profile):
@@ -168,7 +194,9 @@ class Volumetric:
         return result
 
     async def resample(self, clip, s):
-        dna = DNA.model_validate(clip["master"]["dna"])
+        dna = read_dna(clip["master"]["dna"])
+        if getattr(dna, "rig_type", None) == "static":
+            raise ValueError("This skeleton supports static views only")
         saved = clip["motion"]
         original = (
             Performance.model_validate(saved)
@@ -205,7 +233,9 @@ class Volumetric:
         )
 
     async def animate(self, p, master, brief, s):
-        d = DNA.model_validate(master["dna"])
+        d = read_dna(master["dna"])
+        if getattr(d, "rig_type", None) == "static":
+            raise ValueError("This skeleton supports static views only")
         preset = s["preset"]
         controls = Controls.model_validate(s.get("motion_controls") or {})
         artistic = (

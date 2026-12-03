@@ -5,14 +5,14 @@ from PIL import Image
 from typing import get_args
 from ...pixels import decode, png
 from ..render import PixelBackend, VIEWS
-from ..spec import DNA, Intent, Layer
+from ..spec import read_dna, Intent, Layer
 from .plan import Performance, playback
 from .render import composite, ORDER
 from ..motion.presets import ALIASES
 
 
 def plates(clip, baseline=None):
-    dna = DNA.model_validate(clip["master"]["dna"])
+    dna = read_dna(clip["master"]["dna"])
     backend = PixelBackend(dna)
     size = tuple(clip["size"])
     yaw = clip.get("camera_yaw")

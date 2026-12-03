@@ -169,3 +169,33 @@ def animated_gif(frames, fps, loop):
         )
     result.write(b";")
     return result.getvalue()
+
+
+def design_bundle(concept):
+    """Export a single saved V5 design, including static rigs and unfinished stages."""
+    from .volume.assets import glb
+    from .volume.design.spec import DesignDNA
+
+    dna = DesignDNA.model_validate(concept["dna"])
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("source/character-dna.json", dna.model_dump_json(indent=2))
+        z.writestr("model/character.glb", glb(dna))
+        for name, view in zip(
+            ("front", "side", "back", "three-quarter"), concept["views"]
+        ):
+            z.writestr("views/" + name + ".png", png(decode(view)))
+        z.writestr("views/clay.png", png(decode(concept["clay"])))
+        z.writestr("views/portrait.png", png(decode(concept["portrait"])))
+        z.writestr(
+            "design.json",
+            json.dumps(
+                {
+                    key: concept[key]
+                    for key in ("size", "stage", "revision", "pixel_review")
+                    if key in concept
+                },
+                indent=2,
+            ),
+        )
+    return buf.getvalue()

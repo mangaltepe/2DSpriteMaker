@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from ..render import project
 from ..rig import joints
-from ..model import WEAPON_TIPS
+from ..model import weapon_tip
 from .solver import Performer
 
 LINKS = [
@@ -29,7 +29,12 @@ for s in "LR":
 
 
 def analyze(dna, plan, times, intensity=1):
-    solver = Performer(dna, joints(dna), plan, intensity)
+    solver = Performer(
+        dna,
+        dna.hierarchy() if dna.version == "character-dna/2" else joints(dna),
+        plan,
+        intensity,
+    )
     rows = []
     for value in times:
         t = float(value)
@@ -39,7 +44,7 @@ def analyze(dna, plan, times, intensity=1):
         def point(v):
             return np.round(v, 4).tolist()
 
-        tip = [*WEAPON_TIPS[dna.weapon], 1]
+        tip = [*weapon_tip(dna), 1]
         feet = {}
         for side, (target, _, planted, pivot) in pose.contacts.items():
             actual = (w[side + "foot"] @ [*pivot, 1])[:3]

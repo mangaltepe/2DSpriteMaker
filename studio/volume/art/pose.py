@@ -1,7 +1,7 @@
 """Camera-aware staging of task-space targets, followed by the original organic IK."""
 
 import numpy as np
-from ..model import WEAPON_TIPS
+from ..model import weapon_tip
 from ..motion.curves import rotation, Curve
 from ..motion.solver import Performer, choreography_time
 from .plan import PROFILES
@@ -93,7 +93,7 @@ def enhance(r, plan, size, yaw, amp):
         wrist = np.array(b.wrist, dtype=float)
         if force > 0.2:
             hand = world["Rhand"][:3, 3]
-            tip = np.array(WEAPON_TIPS[r.d.weapon])
+            tip = np.array(weapon_tip(r.d))
 
             def merit(delta):
                 ray = rotation(*(wrist + delta)) @ tip

@@ -1,0 +1,2838 @@
+{
+  "version": "character-dna/2",
+  "name": "Reed Pilot",
+  "seed": 1078781521,
+  "blueprint": {
+    "brief": "marsh navigator",
+    "silhouette": "wide reed brim and leaning feather mast",
+    "personality": "quick",
+    "signature": "patinated verdigris",
+    "palette": [
+      "#53465a",
+      "#52877d",
+      "#edb567"
+    ],
+    "age": "adult",
+    "style": "Cinematic",
+    "target": 96,
+    "cut": {
+      "hem_flare": 1.0,
+      "collar_rise": 1.0,
+      "cuff_width": 1.0,
+      "fasteners": 3
+    }
+  },
+  "height": 1.05,
+  "breadth": 0.8,
+  "arm_length": 1.08,
+  "leg_length": 1.06,
+  "profile": "Cinematic",
+  "rig_type": "humanoid",
+  "roles": {},
+  "joints": [],
+  "sockets": {
+    "weapon_tip": {
+      "joint": "Rhand",
+      "offset": [
+        27.0,
+        65.0,
+        4.0
+      ]
+    }
+  },
+  "movement": "Agile",
+  "materials": {
+    "textile": {
+      "roughness": 0.9,
+      "specular": 0.12,
+      "emission": 0.0,
+      "color": "#53465a",
+      "ramp": null,
+      "pattern": null
+    },
+    "hem": {
+      "roughness": 0.7,
+      "specular": 0.17,
+      "emission": 0.0,
+      "color": "#52877d",
+      "ramp": null,
+      "pattern": {
+        "tile": [
+          "1001",
+          "0110",
+          "0110",
+          "1001"
+        ],
+        "pitch": 6.7,
+        "angle": 30.0,
+        "axes": "xy",
+        "contrast": 1,
+        "minimum_pixels": 64
+      }
+    },
+    "enamel": {
+      "roughness": 0.35,
+      "specular": 0.5,
+      "emission": 0.0,
+      "color": "#edb567",
+      "ramp": null,
+      "pattern": null
+    },
+    "brass": {
+      "roughness": 0.36,
+      "specular": 0.55,
+      "emission": 0.0,
+      "color": "#e0af69",
+      "ramp": null,
+      "pattern": null
+    },
+    "skin": {
+      "roughness": 0.65,
+      "specular": 0.22,
+      "emission": 0.0,
+      "color": "#c48b64",
+      "ramp": [
+        "#634951",
+        "#c48b64",
+        "#f3c6a0"
+      ],
+      "pattern": null
+    },
+    "mane": {
+      "roughness": 0.65,
+      "specular": 0.22,
+      "emission": 0.0,
+      "color": "#4b4641",
+      "ramp": null,
+      "pattern": null
+    },
+    "sole": {
+      "roughness": 0.78,
+      "specular": 0.15,
+      "emission": 0.0,
+      "color": "#493742",
+      "ramp": null,
+      "pattern": null
+    },
+    "glint": {
+      "roughness": 0.47,
+      "specular": 0.25,
+      "emission": 0.0,
+      "color": "#eaddbc",
+      "ramp": null,
+      "pattern": null
+    },
+    "pupil": {
+      "roughness": 0.75,
+      "specular": 0.08,
+      "emission": 0.0,
+      "color": "#302b3c",
+      "ramp": null,
+      "pattern": null
+    }
+  },
+  "components": [
+    {
+      "id": "bodice",
+      "parent": null,
+      "attachment": "spine",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -6.0,
+            9.600000000000001,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            7.0,
+            12.0,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            22.0,
+            10.4,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            37.0,
+            16.8,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            45.0,
+            13.600000000000001,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            49.0,
+            6.0,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "pelvis-shell",
+      "parent": null,
+      "attachment": "root",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -10.0,
+            8.8,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -3.0,
+            12.8,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            11.200000000000001,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "jaw",
+      "parent": null,
+      "attachment": "head",
+      "layer": "face",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -4.0,
+            3.24,
+            4.0,
+            0.0,
+            2.0,
+            0.0
+          ],
+          [
+            0.0,
+            7.02,
+            7.0,
+            0.0,
+            2.0,
+            0.0
+          ],
+          [
+            6.0,
+            9.0,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            15.0,
+            9.54,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            21.0,
+            7.2,
+            7.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            23.0,
+            2.7,
+            4.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          5.0,
+          -4.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "skin",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "hairline",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "hair",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            12.0,
+            9.54,
+            8.8,
+            0.0,
+            -0.7,
+            0.0
+          ],
+          [
+            19.0,
+            9.9,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            24.0,
+            7.5600000000000005,
+            7.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            25.0,
+            4.0,
+            4.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "mane",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "Lsleeve",
+      "parent": null,
+      "attachment": "Larm",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -26.0,
+            4.0,
+            4.0,
+            -4.0,
+            1.0,
+            0.0
+          ],
+          [
+            -19.0,
+            5.0,
+            5.0,
+            -3.0,
+            0.0,
+            0.0
+          ],
+          [
+            -6.0,
+            6.16,
+            7.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            5.04,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Lbracer",
+      "parent": null,
+      "attachment": "Lelbow",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -21.0,
+            3.2,
+            3.4,
+            -3.0,
+            4.0,
+            0.0
+          ],
+          [
+            -10.0,
+            5.3,
+            5.0,
+            -1.4,
+            2.0,
+            0.0
+          ],
+          [
+            1.0,
+            4.8,
+            4.7,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Lpalm",
+      "parent": null,
+      "attachment": "Lhand",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -9.0,
+            2.1,
+            2.3,
+            -2.0,
+            2.0,
+            0.0
+          ],
+          [
+            -5.0,
+            4.0,
+            3.6,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            3.0,
+            3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "skin",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Lthigh",
+      "parent": null,
+      "attachment": "Lhip",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -39.0,
+            4.0,
+            5.0,
+            -2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -23.0,
+            6.0,
+            6.5,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -5.0,
+            6.640000000000001,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            7.0,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Lboot",
+      "parent": null,
+      "attachment": "Lknee",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -37.0,
+            4.1,
+            5.0,
+            -2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -20.0,
+            5.8,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -7.0,
+            5.2,
+            5.8,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            4.5,
+            5.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Lshoe",
+      "parent": null,
+      "attachment": "Lfoot",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -5.0,
+            5.5,
+            10.5,
+            0.0,
+            3.0,
+            0.0
+          ],
+          [
+            -2.0,
+            6.0,
+            11.0,
+            0.0,
+            4.0,
+            0.0
+          ],
+          [
+            2.0,
+            4.5,
+            6.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Rsleeve",
+      "parent": null,
+      "attachment": "Rarm",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -26.0,
+            4.0,
+            4.0,
+            4.0,
+            1.0,
+            0.0
+          ],
+          [
+            -19.0,
+            5.0,
+            5.0,
+            3.0,
+            0.0,
+            0.0
+          ],
+          [
+            -6.0,
+            6.16,
+            7.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            5.04,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Rbracer",
+      "parent": null,
+      "attachment": "Relbow",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -21.0,
+            3.2,
+            3.4,
+            3.0,
+            4.0,
+            0.0
+          ],
+          [
+            -10.0,
+            5.3,
+            5.0,
+            1.4,
+            2.0,
+            0.0
+          ],
+          [
+            1.0,
+            4.8,
+            4.7,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Rpalm",
+      "parent": null,
+      "attachment": "Rhand",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -9.0,
+            2.1,
+            2.3,
+            2.0,
+            2.0,
+            0.0
+          ],
+          [
+            -5.0,
+            4.0,
+            3.6,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            3.0,
+            3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "skin",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Rthigh",
+      "parent": null,
+      "attachment": "Rhip",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -39.0,
+            4.0,
+            5.0,
+            2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -23.0,
+            6.0,
+            6.5,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -5.0,
+            6.640000000000001,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            7.0,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Rboot",
+      "parent": null,
+      "attachment": "Rknee",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -37.0,
+            4.1,
+            5.0,
+            2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -20.0,
+            5.8,
+            6.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -7.0,
+            5.2,
+            5.8,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            4.5,
+            5.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "Rshoe",
+      "parent": null,
+      "attachment": "Rfoot",
+      "layer": "anatomy",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -5.0,
+            5.5,
+            10.5,
+            0.0,
+            3.0,
+            0.0
+          ],
+          [
+            -2.0,
+            6.0,
+            11.0,
+            0.0,
+            4.0,
+            0.0
+          ],
+          [
+            2.0,
+            4.5,
+            6.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "reed-brim",
+      "parent": null,
+      "attachment": "head",
+      "layer": "ornament",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            13.0,
+            26.0,
+            18.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            15.0,
+            28.0,
+            19.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            18.0,
+            19.0,
+            14.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            20.0,
+            12.0,
+            10.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            28.0,
+            4.0,
+            4.0,
+            -4.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 16
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          3.0,
+          0.0,
+          -9.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "sail-plume",
+      "parent": null,
+      "attachment": "head",
+      "layer": "ornament",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            1.0,
+            21.0,
+            -2.0
+          ],
+          [
+            6.0,
+            38.0,
+            -4.0
+          ],
+          [
+            20.0,
+            51.0,
+            -9.0
+          ],
+          [
+            28.0,
+            49.0,
+            -12.0
+          ]
+        ],
+        "radii": [
+          4.3,
+          0.5
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "enamel",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "outer-skirt",
+      "parent": null,
+      "attachment": "root",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -14.0,
+            15.600000000000001,
+            13.2,
+            -2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -11.0,
+            16.4,
+            14.2,
+            -2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -9.0,
+            13.600000000000001,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            10.4,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 14
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "waist-sash",
+      "parent": null,
+      "attachment": "root",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -3.0,
+            12.0,
+            10.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            12.8,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            5.0,
+            12.0,
+            10.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "collar",
+      "parent": null,
+      "attachment": "spine",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            33.0,
+            14.4,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            38.0,
+            15.200000000000001,
+            12.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            44.0,
+            11.200000000000001,
+            11.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            50.0,
+            9.0,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "coat-panel-0",
+      "parent": null,
+      "attachment": "spine",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            -3.0,
+            37.0
+          ],
+          [
+            -12.0,
+            37.0
+          ],
+          [
+            -10.4,
+            8.0
+          ],
+          [
+            -7.0,
+            -19.0
+          ],
+          [
+            -3.0,
+            1.0
+          ]
+        ],
+        "depth": 2.0,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "coat-panel-1",
+      "parent": null,
+      "attachment": "spine",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            3.0,
+            37.0
+          ],
+          [
+            12.0,
+            37.0
+          ],
+          [
+            10.4,
+            8.0
+          ],
+          [
+            7.0,
+            -19.0
+          ],
+          [
+            3.0,
+            1.0
+          ]
+        ],
+        "depth": 2.0,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "textile",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "L-breeches",
+      "parent": null,
+      "attachment": "Lhip",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -34.0,
+            5.0,
+            5.0,
+            -2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -27.0,
+            8.0,
+            7.0,
+            -2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -13.0,
+            9.0,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            6.0,
+            7.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "L-binding",
+      "parent": null,
+      "attachment": "Lknee",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -30.0,
+            5.0,
+            5.3,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -27.0,
+            5.2,
+            5.5,
+            -1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "R-breeches",
+      "parent": null,
+      "attachment": "Rhip",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -34.0,
+            5.0,
+            5.0,
+            2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -27.0,
+            8.0,
+            7.0,
+            2.0,
+            0.0,
+            0.0
+          ],
+          [
+            -13.0,
+            9.0,
+            9.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            6.0,
+            7.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "R-binding",
+      "parent": null,
+      "attachment": "Rknee",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -30.0,
+            5.0,
+            5.3,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -27.0,
+            5.2,
+            5.5,
+            1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 10
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "hem",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "dispatch-bag",
+      "parent": null,
+      "attachment": "root",
+      "layer": "equipment",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            -12.0,
+            4.0,
+            3.0,
+            -18.0,
+            3.0,
+            0.0
+          ],
+          [
+            -10.0,
+            8.0,
+            5.0,
+            -18.0,
+            3.0,
+            0.0
+          ],
+          [
+            2.0,
+            8.0,
+            6.0,
+            -17.0,
+            3.0,
+            0.0
+          ],
+          [
+            5.0,
+            5.0,
+            4.0,
+            -17.0,
+            3.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 8
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "crossbelt",
+      "parent": null,
+      "attachment": "spine",
+      "layer": "clothes",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            -16.0,
+            0.0,
+            9.0
+          ],
+          [
+            -9.0,
+            13.0,
+            14.0
+          ],
+          [
+            3.0,
+            25.0,
+            14.0
+          ],
+          [
+            16.0,
+            40.0,
+            6.0
+          ]
+        ],
+        "radii": [
+          2.6,
+          2.2
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "brass",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "grip",
+      "parent": null,
+      "attachment": "Rhand",
+      "layer": "equipment",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            0.0,
+            -16.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            2.0
+          ],
+          [
+            11.0,
+            44.8,
+            3.0
+          ],
+          [
+            14.0,
+            64.0,
+            4.0
+          ]
+        ],
+        "radii": [
+          2.1,
+          1.6
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "sole",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "crook",
+      "parent": null,
+      "attachment": "Rhand",
+      "layer": "equipment",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            14.0,
+            61.0,
+            4.0
+          ],
+          [
+            23.0,
+            77.0,
+            4.0
+          ],
+          [
+            31.0,
+            74.0,
+            4.0
+          ],
+          [
+            27.0,
+            65.0,
+            4.0
+          ]
+        ],
+        "radii": [
+          3.0,
+          1.2
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "enamel",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "eye-0",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "face",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            -2.0,
+            0.0
+          ],
+          [
+            1.8,
+            -0.3
+          ],
+          [
+            2.1,
+            1.7
+          ],
+          [
+            -1.0,
+            2.1
+          ]
+        ],
+        "depth": 1.0,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          -4.0,
+          8.0,
+          8.7
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.22,
+          1.28,
+          1.0
+        ]
+      },
+      "material": "pupil",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "brow-0",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "face",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            -1.8,
+            12.0,
+            8.0
+          ],
+          [
+            -3.5,
+            13.0,
+            9.0
+          ],
+          [
+            -6.0,
+            12.7,
+            8.0
+          ],
+          [
+            -8.0,
+            11.7,
+            6.0
+          ]
+        ],
+        "radii": [
+          1.2,
+          0.7
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "mane",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "tress-0",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "hair",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            -8.0,
+            17.0,
+            2.0
+          ],
+          [
+            -12.0,
+            10.0,
+            2.0
+          ],
+          [
+            -9.0,
+            1.0,
+            -3.0
+          ],
+          [
+            -13.0,
+            -9.0,
+            -3.0
+          ]
+        ],
+        "radii": [
+          3.8,
+          1.0
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "mane",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "eye-1",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "face",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            -2.0,
+            0.0
+          ],
+          [
+            1.8,
+            -0.3
+          ],
+          [
+            2.1,
+            1.7
+          ],
+          [
+            -1.0,
+            2.1
+          ]
+        ],
+        "depth": 1.0,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          4.0,
+          8.0,
+          8.7
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.22,
+          1.28,
+          1.0
+        ]
+      },
+      "material": "pupil",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "brow-1",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "face",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            1.8,
+            12.0,
+            8.0
+          ],
+          [
+            3.5,
+            13.0,
+            9.0
+          ],
+          [
+            6.0,
+            12.7,
+            8.0
+          ],
+          [
+            8.0,
+            11.7,
+            6.0
+          ]
+        ],
+        "radii": [
+          1.2,
+          0.7
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "mane",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "tress-1",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "hair",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "bezier",
+        "path": [
+          [
+            8.0,
+            17.0,
+            2.0
+          ],
+          [
+            12.0,
+            10.0,
+            2.0
+          ],
+          [
+            9.0,
+            1.0,
+            -3.0
+          ],
+          [
+            13.0,
+            -9.0,
+            -3.0
+          ]
+        ],
+        "radii": [
+          3.8,
+          1.0
+        ],
+        "steps": 8,
+        "sides": 7
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "mane",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "organic"
+    },
+    {
+      "id": "nose",
+      "parent": "jaw",
+      "attachment": null,
+      "layer": "face",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "loft",
+        "rings": [
+          [
+            4.0,
+            1.7,
+            2.0,
+            0.0,
+            9.0,
+            0.0
+          ],
+          [
+            6.0,
+            2.4,
+            2.4,
+            0.0,
+            10.0,
+            0.0
+          ],
+          [
+            11.0,
+            1.4,
+            0.9,
+            0.0,
+            8.0,
+            0.0
+          ]
+        ],
+        "profile": null,
+        "sides": 6
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "skin",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 16,
+      "deformation": "rigid"
+    },
+    {
+      "id": "collar-seal",
+      "parent": "collar",
+      "attachment": null,
+      "layer": "ornament",
+      "anchor": {
+        "face": 6,
+        "weights": [
+          0.25,
+          0.25,
+          0.5
+        ]
+      },
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            -2.0,
+            0.0
+          ],
+          [
+            0.0,
+            -3.0
+          ],
+          [
+            2.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "depth": 1.0,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "brass",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 64,
+      "deformation": "rigid"
+    },
+    {
+      "id": "clasp-0",
+      "parent": "coat-panel-0",
+      "attachment": null,
+      "layer": "ornament",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            0.0,
+            2.0
+          ],
+          [
+            2.2,
+            0.0
+          ],
+          [
+            0.0,
+            -2.0
+          ],
+          [
+            -2.2,
+            0.0
+          ]
+        ],
+        "depth": 1.2,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          -5.0,
+          26.0,
+          2.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "brass",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 64,
+      "deformation": "rigid"
+    },
+    {
+      "id": "clasp-1",
+      "parent": "coat-panel-0",
+      "attachment": null,
+      "layer": "ornament",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            0.0,
+            2.0
+          ],
+          [
+            2.2,
+            0.0
+          ],
+          [
+            0.0,
+            -2.0
+          ],
+          [
+            -2.2,
+            0.0
+          ]
+        ],
+        "depth": 1.2,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          -5.65,
+          18.0,
+          2.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "brass",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 64,
+      "deformation": "rigid"
+    },
+    {
+      "id": "clasp-2",
+      "parent": "coat-panel-0",
+      "attachment": null,
+      "layer": "ornament",
+      "anchor": null,
+      "skin": null,
+      "geometry": {
+        "op": "extrude",
+        "profile": [
+          [
+            0.0,
+            2.0
+          ],
+          [
+            2.2,
+            0.0
+          ],
+          [
+            0.0,
+            -2.0
+          ],
+          [
+            -2.2,
+            0.0
+          ]
+        ],
+        "depth": 1.2,
+        "bevel": 0.12
+      },
+      "transform": {
+        "translate": [
+          -6.3,
+          10.0,
+          2.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material": "brass",
+      "visible": true,
+      "locked": false,
+      "smooth": true,
+      "minimum_pixels": 64,
+      "deformation": "rigid"
+    }
+  ],
+  "light_yaw": -38.0,
+  "rim": 0.32,
+  "outline": 0.76
+}

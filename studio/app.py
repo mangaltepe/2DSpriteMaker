@@ -18,6 +18,8 @@ from .engines import ENGINES, design_from_source
 from .providers import OpenAI, Mock
 from .pixels import decode, uri, normalized
 from .exporting import bundle
+from .volume.design import workflow as atelier
+from .volume.design.spec import DesignDNA, Component, Pigment, Name as ComponentName
 from .volume.engine import design_sheet
 from .volume.spec import DNA, Profile
 from .volume.motion.plan import Choreography, Controls
@@ -214,7 +216,19 @@ Dimension = Annotated[int, Field(ge=16, le=256)]
 
 
 class Generation(Model):
-    action: Literal["design", "animate", "regenerate", "resample"]
+    action: Literal[
+        "design",
+        "animate",
+        "regenerate",
+        "resample",
+        "advance",
+        "complete",
+        "component",
+    ]
+    generative_design: bool = False
+    revision: int | None = Field(default=None, ge=0)
+    component_id: ComponentName | None = None
+    instruction: str = Field(default="", max_length=1200)
     engine: Literal["Rig engine", "Image engine", "Volumetric engine"] = "Rig engine"
     provider: Literal["Mock", "OpenAI"] = "Mock"
     brief: str = Field(min_length=1, max_length=2500)
@@ -267,8 +281,47 @@ async def generate(req: Request, pid: str, b: Generation):
         and (b.index >= len(p["concepts"]) or b.engine != p["engine"])
     ):
         raise HTTPException(400, "Select a design from this engine first.")
-    if b.action != "design" and not p["master"]:
-        raise HTTPException(400, "Lock a master character in Character Studio first.")
+    if b.action == "design" and b.index is not None:
+        selected = p["concepts"][b.index]
+        if any(
+            part.get("locked")
+            for part in (selected.get("dna") or {}).get("components", [])
+        ):
+            raise HTTPException(
+                409, "Unlock this concept's components before replacing it"
+            )
+    developing = b.action in ("advance", "complete", "component")
+    if developing:
+        if (
+            b.index is None
+            or b.index >= len(p["concepts"])
+            or "history" not in p["concepts"][b.index]
+        ):
+            raise HTTPException(400, "Select a V5 concept")
+        concept = p["concepts"][b.index]
+        if b.revision != concept["revision"]:
+            raise HTTPException(409, "Reload the current design revision")
+        if b.action == "component" and not b.component_id:
+            raise HTTPException(400, "Select a component")
+        if b.action != "component" and concept["stage"] >= len(atelier.STAGES):
+            raise HTTPException(400, "Design stages are complete")
+    elif b.action != "design":
+        if not p["master"]:
+            raise HTTPException(
+                400, "Lock a master character in Character Studio first."
+            )
+        source_master = (
+            original["master"]
+            if original
+            else p["animations"][b.animation]["master"]
+            if b.action == "regenerate" and b.animation < len(p["animations"])
+            else p["master"]
+        )
+        if (source_master.get("dna") or {}).get("rig_type") == "static":
+            raise HTTPException(
+                400,
+                "This skeleton supports static views only. Organic actions require humanoid joint roles.",
+            )
     jid = secrets.token_hex(12)
     for old in list(jobs):
         if jobs[old]["status"] != "running" and jobs[old]["at"] < time.time() - 3600:
@@ -285,7 +338,106 @@ async def generate(req: Request, pid: str, b: Generation):
         if b.motion_controls is not None:
             s["motion_controls"] = b.motion_controls.model_dump(exclude_unset=True)
         try:
-            if b.action == "design":
+            if developing:
+                concept = p["concepts"][b.index]
+                remaining = (
+                    len(atelier.STAGES) - concept["stage"]
+                    if b.action == "complete"
+                    else 1
+                )
+                for _ in range(remaining):
+                    step = (
+                        "component"
+                        if b.action == "component"
+                        else atelier.STAGES[concept["stage"]]
+                    )
+                    job["progress"] = "Designing " + step
+                    concept = await atelier.advance(
+                        provider,
+                        concept,
+                        concept["provenance"]["brief"],
+                        [
+                            p["design_images"][key]
+                            for key in concept.get("references", [])
+                        ],
+                        b.component_id if b.action == "component" else None,
+                        b.instruction,
+                        b.iterations,
+                    )
+                    p["concepts"][b.index] = concept
+                    p["last_job"] = {
+                        "provider": b.provider,
+                        "requests": provider.calls,
+                        "usage": provider.usage,
+                        "reserved_usd": getattr(provider, "reserved", 0),
+                    }
+                    save(owner, p)
+            elif (
+                b.action == "design"
+                and b.engine == "Volumetric engine"
+                and (
+                    b.generative_design
+                    or b.index is not None
+                    and "history" in p["concepts"][b.index]
+                )
+            ):
+                job["progress"] = "Directing concept silhouettes"
+                previous = p["concepts"]
+                revision = (
+                    previous[b.index].get("generation", 0) + 1
+                    if b.index is not None
+                    else 0
+                )
+                images = refs or (
+                    [
+                        p["design_images"][key]
+                        for key in previous[b.index].get("references", [])
+                    ]
+                    if b.index is not None
+                    else []
+                )
+                context_images = images + (
+                    [previous[b.index]["views"][0]] if b.index is not None else []
+                )
+                fresh = await atelier.concepts(
+                    provider,
+                    b.brief,
+                    context_images,
+                    b.size,
+                    b.profile,
+                    b.index,
+                    [c["name"] for c in previous],
+                    revision,
+                )
+                if b.index is not None:
+                    atelier.check_silhouettes(
+                        [v for i, v in enumerate(previous) if i != b.index] + fresh
+                    )
+                reference_store = p.setdefault("design_images", {})
+                image_ids = []
+                for image in images:
+                    digest = hashlib.sha256(image.encode()).hexdigest()
+                    reference_store[digest] = image
+                    image_ids.append(digest)
+                for c in fresh:
+                    c.update(
+                        revision=time.time_ns() // 1000,
+                        generation=revision,
+                        references=image_ids,
+                        provenance={"provider": b.provider, "brief": b.brief},
+                    )
+                if b.index is None:
+                    p["concepts"] = fresh
+                else:
+                    p["concepts"][b.index] = fresh[0]
+                used = {
+                    key
+                    for concept in p["concepts"]
+                    for key in concept.get("references", [])
+                }
+                p["design_images"] = {k: reference_store[k] for k in used}
+                p.update(engine=b.engine, brief=b.brief, provider=b.provider)
+            elif b.action == "design":
                 engine = ENGINES[b.engine]
                 designs = p["concepts"][:] if b.index is not None else []
                 for i in [b.index] if b.index is not None else range(5):
@@ -306,6 +458,8 @@ async def generate(req: Request, pid: str, b: Generation):
                         designs.append(concept)
                     else:
                         designs[i] = concept
+                if b.index is None:
+                    p.pop("design_images", None)
                 p.update(
                     concepts=designs,
                     brief=b.brief,
@@ -448,7 +602,11 @@ async def lock(req: Request, pid: str, b: Select):
     if b.index >= len(p["concepts"]):
         raise HTTPException(400, "Design unavailable")
     p["master"] = dict(
-        **p["concepts"][b.index],
+        **{
+            key: value
+            for key, value in p["concepts"][b.index].items()
+            if key not in ("history", "checkpoints", "references")
+        },
         engine=p["engine"],
         provider=p["concepts"][b.index].get("provenance", p)["provider"],
         brief=p["concepts"][b.index].get("provenance", p)["brief"],
@@ -554,6 +712,8 @@ async def edit_volume(req: Request, pid: str, b: VolumeEdit):
     if p["engine"] != "Volumetric engine" or b.index >= len(p["concepts"]):
         raise HTTPException(400, "Select a volumetric concept")
     concept = p["concepts"][b.index]
+    if "history" in concept:
+        raise HTTPException(400, "Use the V5 component editor")
     concept.update(design_sheet(b.dna, tuple(concept["size"])))
     save(req.state.owner, p)
     return p
@@ -632,3 +792,120 @@ async def art_pass(
             return await asyncio.to_thread(preview)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+
+
+class DesignEdit(Select):
+    revision: int = Field(ge=0)
+    action: Literal[
+        "add",
+        "remove",
+        "pigment",
+        "replace",
+        "visibility",
+        "lock",
+        "undo",
+        "redo",
+        "checkpoint",
+    ]
+    component_id: ComponentName | None = None
+    component: Component | None = None
+    pigment: Pigment | None = None
+    checkpoint: int | None = Field(default=None, ge=0, le=len(atelier.STAGES))
+
+
+@app.post("/api/projects/{pid}/design-edit")
+async def edit_design(req: Request, pid: str, b: DesignEdit):
+    p = writable(req, pid)
+    if b.index >= len(p["concepts"]) or "history" not in p["concepts"][b.index]:
+        raise HTTPException(400, "Select a V5 concept")
+    c = p["concepts"][b.index]
+    if c["revision"] != b.revision:
+        raise HTTPException(409, "Reload the current design revision")
+    try:
+        if b.action in ("undo", "redo"):
+            c = atelier.restore(c, -1 if b.action == "undo" else 1)
+        elif b.action == "checkpoint":
+            state = c["checkpoints"].get(str(b.checkpoint))
+            if state is None:
+                raise ValueError("Unavailable stage checkpoint")
+            c = atelier.revise(
+                c,
+                DesignDNA.model_validate(state["dna"]),
+                state["stage"],
+                "Editor",
+                "Restored stage " + str(state["stage"]),
+                state.get("size", c["target_size"]),
+                record_stage=False,
+            )
+        else:
+            d = DesignDNA.model_validate(c["dna"])
+            item = next(
+                (part for part in d.components if part.id == b.component_id), None
+            )
+            if b.action == "add":
+                if not b.component or any(c.id == b.component.id for c in d.components):
+                    raise ValueError("Give the new component a unique ID")
+                d = atelier.apply_patch(d, atelier.Patch(upsert=[b.component]))
+            elif b.action == "pigment":
+                if not b.pigment or not b.component_id:
+                    raise ValueError("Supply the pigment definition and name")
+                d = atelier.apply_patch(
+                    d, atelier.Patch(materials={b.component_id: b.pigment})
+                )
+            elif not item:
+                raise ValueError("Unknown component")
+            elif b.action == "remove":
+                d = atelier.apply_patch(d, atelier.Patch(remove=[item.id]))
+            elif b.action == "lock":
+                if item.id in atelier.protected(d) and not item.locked:
+                    raise ValueError("A related component is locked")
+                parts = [
+                    part
+                    if part.id != item.id
+                    else item.model_copy(update={"locked": not item.locked})
+                    for part in d.components
+                ]
+                d = DesignDNA.model_validate(d.model_dump() | {"components": parts})
+            else:
+                replacement = (
+                    item.model_copy(update={"visible": not item.visible})
+                    if b.action == "visibility"
+                    else b.component
+                )
+                if not replacement:
+                    raise ValueError("Supply component geometry")
+                d = atelier.apply_patch(d, atelier.Patch(upsert=[replacement]), item.id)
+            c = atelier.revise(
+                c,
+                d,
+                c["stage"],
+                "Editor",
+                b.action + " " + (b.component_id or b.component.id),
+                c["target_size"],
+            )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)[:400]) from exc
+    p["concepts"][b.index] = c
+    save(req.state.owner, p)
+    return p
+
+
+@app.get("/api/projects/{pid}/design/{idx}/export")
+async def export_design(req: Request, pid: str, idx: int):
+    from .exporting import design_bundle
+
+    project = get(req.state.owner, pid)
+    if (
+        not 0 <= idx < len(project["concepts"])
+        or "history" not in project["concepts"][idx]
+    ):
+        raise HTTPException(404, "Design not found")
+    if inspection_slots.locked():
+        raise HTTPException(429, "Render slots are busy")
+    async with inspection_slots:
+        archive = await asyncio.to_thread(design_bundle, project["concepts"][idx])
+    return Response(
+        archive,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="character-design.zip"'},
+    )

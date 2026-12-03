@@ -89,6 +89,9 @@ function reset() {
   form = {
     brief: p.brief,
     engine: p.engine,
+    designMode: p.concepts?.some((v) => v.dna?.version === "character-dna/2")
+      ? "Progressive V5"
+      : "Classic",
     profile: "Stylized RPG",
     cameraYaw: "",
     size: "48",
@@ -464,6 +467,12 @@ function studio() {
     ) +
     resolution() +
     "</div>" +
+    (form.engine === "Volumetric engine"
+      ? field(
+          "Character design",
+          choices("designMode", ["Classic", "Progressive V5"]),
+        )
+      : "") +
     btn("design", "Generate concepts", "spark", "primary full") +
     "</div></section>" +
     (c()
@@ -472,6 +481,7 @@ function studio() {
         '<div class="form"><div class="row">' +
         btn("inspect", "Inspect", "code") +
         btn("regen", "Regenerate", "redo") +
+        (c().history ? designStageTools() : "") +
         "</div></div></section>"
       : "") +
     "</div></div>"
@@ -1233,15 +1243,23 @@ function draw() {
         : others(),
   );
 }
-async function generate(action, index, score = null) {
+async function generate(
+  action,
+  index,
+  score = null,
+  target = null,
+  instruction = "",
+) {
   if (job) throw Error("A generation job is already running.");
   const size =
       form.size === "Custom" ? [+form.w, +form.h] : [+form.size, +form.size],
-    design = action === "design";
+    design = action === "design",
+    developing = ["advance", "complete", "component"].includes(action);
   if (design && !form.brief.trim())
     throw Error("Describe your character first.");
   if (
     !design &&
+    !developing &&
     action !== "resample" &&
     form.preset === "Custom" &&
     !form.motion.trim()
@@ -1249,6 +1267,10 @@ async function generate(action, index, score = null) {
     throw Error("Describe the custom movement.");
   const b = {
     action,
+    generative_design: form.designMode === "Progressive V5",
+    revision: developing ? c().revision : null,
+    component_id: target,
+    instruction,
     index: index ?? null,
     engine: form.engine,
     provider: cfg.provider,
@@ -1290,7 +1312,10 @@ async function generate(action, index, score = null) {
       msg = j.progress;
       draw();
     } while (j.status === "running");
-    if (j.status !== "done") throw Error(j.error || "Generation cancelled.");
+    if (j.status !== "done") {
+      if (developing && p.id === pid) p = await api("projects/" + pid);
+      throw Error(j.error || "Generation cancelled.");
+    }
     if (p.id === pid) {
       p = await api("projects/" + pid);
       if (action === "animate" || action === "resample") {
@@ -1490,7 +1515,115 @@ function surfaceControls() {
     )
     .join("");
 }
+const designStages = [
+  "Anatomy",
+  "Wardrobe",
+  "Equipment",
+  "Face and hair",
+  "Surface details",
+  "Materials",
+  "Native pixel review",
+  "Final review",
+];
+function designStageTools() {
+  const cpt = c(),
+    n = cpt.stage;
+  return (
+    "</div><p>" +
+    esc(cpt.dna.blueprint.silhouette) +
+    "</p><p>" +
+    n +
+    " / " +
+    designStages.length +
+    ' stages</p><div class="row">' +
+    (n < designStages.length
+      ? btn("advdesign", "Develop · " + designStages[n], "plus") +
+        btn("finishdesign", "Finish selected design", "spark")
+      : "") +
+    btn("undodesign", "Undo", "", "", cpt.cursor === 0 ? "disabled" : "") +
+    btn(
+      "redodesign",
+      "Redo",
+      "",
+      "",
+      cpt.cursor + 1 >= cpt.history.length ? "disabled" : "",
+    )
+  );
+}
+function editGenerated(id) {
+  const item = c().dna.components.find((v) => v.id === id);
+  $("#v5-source").value = JSON.stringify(item, null, 2);
+  $("#v5-pigment-name").value = item.material;
+  $("#v5-pigment").value = JSON.stringify(
+    c().dna.materials[item.material],
+    null,
+    2,
+  );
+  $("#v5-visible").textContent = item.visible ? "Hide" : "Show";
+  $("#v5-lock").textContent = item.locked ? "Unlock" : "Lock";
+}
+function generatedFields() {
+  const d = c().dna,
+    options = d.components
+      .map(
+        (v) =>
+          '<option value="' +
+          esc(v.id) +
+          '">' +
+          esc(v.layer + " / " + (v.parent ? v.parent + " / " : "") + v.id) +
+          "</option>",
+      )
+      .join("");
+  return (
+    '<img class="design-clay" src="' +
+    c().clay +
+    '" alt="Clay preview">' +
+    '<a class="download" href="/api/' +
+    route("design/" + selected + "/export") +
+    '" download>Download character design</a>' +
+    field("Design component", '<select id="v5-part">' + options + "</select>") +
+    '<div class="row"><button id="v5-visible" data-act="v5visibility">Hide</button><button id="v5-lock" data-act="v5lock">Lock</button></div>' +
+    field(
+      "Revision instruction",
+      '<input id="v5-instruction" maxlength="1200" placeholder="Describe the change to this component">',
+    ) +
+    btn("redesignpart", "Regenerate component", "redo") +
+    '<details><summary>Component geometry and material</summary><textarea id="v5-source" spellcheck="false"></textarea>' +
+    btn("v5replace", "Apply component", "check") +
+    btn("v5add", "Add as new component", "plus") +
+    btn("v5remove", "Remove component", "minus") +
+    "</details>" +
+    "<details><summary>Material and pattern</summary>" +
+    field("Material name", '<input id="v5-pigment-name" maxlength="48">') +
+    '<textarea id="v5-pigment" spellcheck="false"></textarea>' +
+    btn("v5pigment", "Save material", "check") +
+    "</details>" +
+    "<details><summary>Saved stages and revision history</summary>" +
+    field(
+      "Stage snapshot",
+      '<select id="v5-checkpoint">' +
+        Object.keys(c().checkpoints)
+          .map(
+            (k) =>
+              '<option value="' +
+              Number(k) +
+              '">' +
+              esc(k === "0" ? "Foundation" : designStages[Number(k) - 1]) +
+              "</option>",
+          )
+          .join("") +
+        "</select>",
+    ) +
+    btn("v5checkpoint", "Restore stage", "redo") +
+    "<ol>" +
+    c()
+      .history.map((v) => "<li>" + esc(v.provider + " · " + v.note) + "</li>")
+      .join("") +
+    "</ol></details>"
+  );
+}
 function geometryFields() {
+  if (c().history) return generatedFields();
   if (c().dna) return volumeFields(c().dna);
   const d = c().source;
   if (!d) return "";
@@ -1587,6 +1720,7 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   try {
+    if (e.target.id === "v5-part") editGenerated(e.target.value);
     if (e.target.id === "art-enabled") {
       form.artOn = e.target.checked;
       draw();
@@ -1963,7 +2097,60 @@ document.addEventListener("click", async (e) => {
         );
         boneFields();
         surfaceControls();
+        if ($("#v5-part")) editGenerated($("#v5-part").value);
         break;
+      case "advdesign":
+      case "finishdesign":
+        await generate(act === "advdesign" ? "advance" : "complete", selected);
+        break;
+      case "redesignpart": {
+        const id = $("#v5-part").value,
+          instruction = $("#v5-instruction").value;
+        $("#modal").close();
+        await generate("component", selected, null, id, instruction);
+        break;
+      }
+      case "undodesign":
+      case "redodesign":
+      case "v5replace":
+      case "v5visibility":
+      case "v5lock":
+      case "v5add":
+      case "v5remove":
+      case "v5checkpoint":
+      case "v5pigment": {
+        const action = {
+          undodesign: "undo",
+          redodesign: "redo",
+          v5replace: "replace",
+          v5visibility: "visibility",
+          v5lock: "lock",
+          v5add: "add",
+          v5remove: "remove",
+          v5pigment: "pigment",
+          v5checkpoint: "checkpoint",
+        }[act];
+        p = await api(route("design-edit"), {
+          index: selected,
+          revision: c().revision,
+          action,
+          checkpoint:
+            action === "checkpoint" ? Number($("#v5-checkpoint").value) : null,
+          component_id:
+            action === "pigment"
+              ? $("#v5-pigment-name").value
+              : action === "add"
+                ? null
+                : $("#v5-part")?.value || null,
+          pigment:
+            action === "pigment" ? JSON.parse($("#v5-pigment").value) : null,
+          component: ["replace", "add"].includes(action)
+            ? JSON.parse($("#v5-source").value)
+            : null,
+        });
+        $("#modal").close();
+        break;
+      }
       case "savevolume": {
         const dna = structuredClone(c().dna);
         for (const el of document.querySelectorAll("[data-volume]"))

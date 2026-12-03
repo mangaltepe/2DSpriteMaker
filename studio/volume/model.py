@@ -17,11 +17,20 @@ class Mesh:
     vertices: np.ndarray
     faces: np.ndarray
     smooth: bool
+    component: str = ""
+    minimum_pixels: int = 16
+    organic: bool = True
+    anchor: tuple | None = None
+    skin: object | None = None
 
 
 class Model:
     def __init__(self, d):
         self.d = d
+        if d.version == "character-dna/2":
+            self.rig = d.hierarchy()
+            self.meshes = d.meshes()
+            return
         self.rig = joints(d)
         self.meshes = []
         self.rng = np.random.default_rng(d.seed)
@@ -873,3 +882,7 @@ class Model:
                 ],
                 1.7,
             )
+
+
+def weapon_tip(dna):
+    return dna.tip if dna.version == "character-dna/2" else WEAPON_TIPS[dna.weapon]

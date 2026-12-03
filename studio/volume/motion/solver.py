@@ -48,9 +48,12 @@ class Performer:
         self.amp = intensity
         self.person = plan.controls.personality
         if self.person == "Natural":
-            self.person = {"arcanist": "Tired", "sentinel": "Heavy", "scout": "Agile"}[
-                dna.build
-            ]
+            self.person = (
+                getattr(dna, "movement", None)
+                or {"arcanist": "Tired", "sentinel": "Heavy", "scout": "Agile"}[
+                    dna.build
+                ]
+            )
         self.mass = plan.controls.weight * {
             "Heavy": 1.18,
             "Agile": 0.82,
@@ -198,7 +201,7 @@ class Performer:
 
     def _pose(self, t, spring):
         v = self.channels(t)
-        pos = v[:3] + [0, 84, 0]
+        pos = v[:3] + self.rig["root"][1]
         pos[1] = max(pos[1], 20.0)
         ground = feet(self.plan, t, self.amp, self.d.breadth, self.travel_scale)
         control = self.plan.controls
@@ -336,6 +339,8 @@ class Performer:
             world[side + "knee"] = knee
             world[side + "foot"] = transform(footrot, tip)
             add(side + "toe", side + "foot", (0, -6, 13), np.eye(3))
+        if self.d.version == "character-dna/2":
+            self.d.extend_pose(world, self.rig)
         com = centre_of_mass({j: m[:3, 3] for j, m in world.items()})
         phase = self.plan.beats[
             min(

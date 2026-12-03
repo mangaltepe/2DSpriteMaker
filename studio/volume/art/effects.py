@@ -3,7 +3,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 from ..render import project, fragments
-from ..model import WEAPON_TIPS
+from ..model import weapon_tip
 
 SOCKET = {
     "weapon_tip": "Rhand",
@@ -49,7 +49,7 @@ class Stage:
         w = self.scene.sample(t).world[SOCKET[cue.attachment]]
         local = np.array(cue.offset, dtype=float)
         if cue.attachment == "weapon_tip":
-            local += WEAPON_TIPS[self.scene.renderer.d.weapon]
+            local += weapon_tip(self.scene.renderer.d)
         if cue.attachment.endswith("_foot"):
             local[1] -= 5
         p = (w @ [*local, 1])[:3]

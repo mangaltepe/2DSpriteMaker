@@ -5,13 +5,13 @@ from .analysis import analyze, LINKS
 from .plan import Choreography, playback_plan
 from .presets import ALIASES
 from ..render import VIEWS, PixelBackend, project
-from ..spec import DNA, Intent
+from ..spec import read_dna, Intent
 from ...pixels import uri
 import numpy as np
 
 
 def inspect_clip(clip):
-    dna = DNA.model_validate(clip["master"]["dna"])
+    dna = read_dna(clip["master"]["dna"])
     plan = Choreography.model_validate(clip["motion"])
     yaw = clip.get("camera_yaw")
     if yaw is None:

@@ -51,16 +51,20 @@ def unit(x):
     return x / np.maximum(1e-9, np.linalg.norm(x, axis=-1, keepdims=True))
 
 
+def pigments(d):
+    return BASE | (d.colors if d.version == "character-dna/2" else {})
+
+
 def ramps(d):
     levels = LEVELS[d.profile]
     rgb = np.array(
-        [list(bytes.fromhex(d.colors.get(k, v)[1:])) for k, v in BASE.items()]
+        [list(bytes.fromhex(d.colors.get(k, v)[1:])) for k, v in pigments(d).items()]
     )
     stops = np.linspace(0, 1, levels)[None, :, None]
     shadow = np.array([24, 22, 43]) if d.profile != "Retro" else np.array([36, 29, 50])
     dark = rgb * 0.22 + shadow * 0.78
     peak = np.minimum(255, rgb * 0.74 + np.array([90, 81, 64]))
-    return np.uint8(
+    result = np.uint8(
         np.clip(
             np.where(
                 stops < 0.64,
@@ -71,6 +75,16 @@ def ramps(d):
             255,
         )
     )
+
+    if d.version == "character-dna/2":
+        for i, name in enumerate(pigments(d)):
+            paint = d.materials.get(name)
+            if paint and paint.ramp:
+                stops = np.array([list(bytes.fromhex(tone[1:])) for tone in paint.ramp])
+                result[i] = stops[
+                    np.rint(np.linspace(0, len(stops) - 1, levels)).astype(int)
+                ]
+    return result
 
 
 def project(vertices, size, yaw):
@@ -91,7 +105,7 @@ def project(vertices, size, yaw):
     return v, camera
 
 
-def fragments(points, faces, w, h):
+def fragments(points, faces, w, h, budget=None):
     tri = points[faces]
     lo = np.maximum(np.ceil(tri[:, :, :2].min(axis=1) - 0.5).astype(int), 0)
     hi = np.minimum(
@@ -99,6 +113,8 @@ def fragments(points, faces, w, h):
     )
     wh = np.maximum(hi - lo + 1, 0)
     count = wh.prod(axis=1)
+    if budget is not None and count.sum() > budget:
+        raise ValueError("Projected triangle coverage exceeds CPU render budget")
     face = np.repeat(np.arange(len(faces)), count)
     offset = np.arange(len(face)) - np.repeat(np.cumsum(count) - count, count)
     x = lo[face, 0] + offset % wh[face, 0]
@@ -132,7 +148,9 @@ def fragments(points, faces, w, h):
 class PixelBackend:
     def __init__(self, dna: DNA):
         finish = []
-        for name in BASE:
+        self.generated = dna.version == "character-dna/2"
+        self.pigments = list(pigments(dna))
+        for name in self.pigments:
             f = dna.finishes.get(name)
             defaults = (
                 (0.30, 0.58, 0)
@@ -157,7 +175,17 @@ class PixelBackend:
         norms = []
         faces = []
         bones_at = []
+        self.anchors = []
+        self.skin_bands = []
+        if self.generated:
+            from .rig import rest_matrices
+
+            bind = dna.extend_pose(rest_matrices(self.model.rig), self.model.rig)
+        component_faces = {}
         mats = []
+        lod = []
+        self.component_names = []
+        component_ids = []
         offset = 0
         for mesh in self.model.meshes:
             if mesh.layer in dna.hidden:
@@ -175,7 +203,11 @@ class PixelBackend:
                 f = np.arange(len(v)).reshape(-1, 3)
                 n = np.repeat(unit(cross), 3, axis=0)
             if (
-                mesh.material in ("skin", "cloth", "lining", "hair", "leather")
+                mesh.organic
+                and (
+                    self.generated
+                    or mesh.material in ("skin", "cloth", "lining", "hair", "leather")
+                )
                 and mesh.layer in ("anatomy", "clothes", "cape", "hair")
                 and np.ptp(v[:, 1]) > 9
             ):
@@ -188,7 +220,8 @@ class PixelBackend:
                 )
             if mesh.layer == "face" and mesh.material in ("ink", "bone"):
                 self.eyes.append(np.arange(offset, offset + len(v)))
-            self.bindings.bind(mesh, v, offset, self.model.rig)
+            if mesh.organic and getattr(dna, "rig_type", "humanoid") == "humanoid":
+                self.bindings.bind(mesh, v, offset, self.model.rig)
             if mesh.layer not in self.layer_names:
                 self.layer_names.append(mesh.layer)
             layers.extend([self.layer_names.index(mesh.layer)] * len(f))
@@ -198,19 +231,71 @@ class PixelBackend:
                 and mesh.layer in ("clothes", "ornament")
             ):
                 skinned.extend((offset + j) for j in np.flatnonzero(v[:, 1] < -5))
+            if mesh.skin:
+                band = mesh.skin
+                secondary = dna.role(band.joint)
+                relative = np.linalg.solve(bind[secondary], bind[mesh.joint])
+                weight = np.clip(
+                    (v[:, "xyz".index(band.axis)] - band.start)
+                    / (band.end - band.start),
+                    0,
+                    1,
+                )
+                weight = (weight**2 * (3 - 2 * weight) * band.influence)[:, None]
+                self.skin_bands.append(
+                    (
+                        np.arange(offset, offset + len(v)),
+                        secondary,
+                        v @ relative[:3, :3].T + relative[:3, 3],
+                        n @ relative[:3, :3].T,
+                        weight,
+                    )
+                )
+            if mesh.component:
+                component_ids.extend([len(self.component_names)] * len(f))
+                self.component_names.append(mesh.component)
+                component_faces[mesh.component] = f + offset
+                if mesh.anchor:
+                    parent, key, weights = mesh.anchor
+                    self.anchors.append(
+                        (
+                            np.arange(offset, offset + len(v)),
+                            component_faces[parent][key],
+                            weights,
+                        )
+                    )
             faces.append(f + offset)
             verts.append(v)
             norms.append(n)
             bones_at.extend([bones.index(mesh.joint)] * len(v))
-            mats.extend([list(BASE).index(mesh.material)] * len(f))
+            mats.extend([self.pigments.index(mesh.material)] * len(f))
+            lod.extend([mesh.minimum_pixels] * len(f))
             offset += len(v)
         if not verts:
             raise ValueError("Enable a visible layer")
         self.verts = np.concatenate(verts)
         self.normals = np.concatenate(norms)
+        if self.anchors:
+            from .design.geometry import surface_frame
+
+            bindings = []
+            for idx, tri, weights in self.anchors:
+                point, basis = surface_frame(self.verts[tri], weights)
+                bindings.append(
+                    (
+                        idx,
+                        tri,
+                        weights,
+                        (self.verts[idx] - point) @ basis,
+                        self.normals[idx] @ basis,
+                    )
+                )
+            self.anchors = bindings
         self.faces = np.concatenate(faces)
         self.ids = np.array(bones_at)
         self.mats = np.array(mats)
+        self.lod = np.array(lod)
+        self.component_ids = np.asarray(component_ids, dtype=int)
         self.layers = np.array(layers)
         self.skinned = np.array(skinned, dtype=int)
         if len(self.faces) > 30000:
@@ -226,9 +311,13 @@ class PixelBackend:
         clay=False,
         layer_maps=None,
         surface=None,
+        coverage=None,
     ):
         if len(size) != 2 or min(size) < 16 or max(size) > 256:
             raise ValueError("Canvas outside render limits")
+        static = getattr(self.d, "rig_type", None) == "static"
+        if static and (not isinstance(motion, Intent) or motion.action != "Idle"):
+            raise ValueError("This skeleton supports static views only")
         if isinstance(motion, Performance):
             from .art.render import Scene
 
@@ -242,7 +331,11 @@ class PixelBackend:
             return self.scene.render(t, layer_maps)
         w, h = size
         pose = None
-        if surface is not None:
+        if static:
+            from .rig import rest_matrices
+
+            world = rest_matrices(self.model.rig)
+        elif surface is not None:
             pose = surface.pose
             world = pose.world
         elif isinstance(motion, Choreography):
@@ -256,6 +349,8 @@ class PixelBackend:
             world = pose.world
         else:
             world = matrices(self.model.rig, motion, t, intensity)
+        if self.generated and not pose:
+            self.d.extend_pose(world, self.model.rig)
         transforms = np.stack([world[name] for name in self.model.rig])[self.ids]
         verts = (
             np.einsum("nij,nj->ni", transforms[:, :3, :3], self.verts)
@@ -276,13 +371,33 @@ class PixelBackend:
             normals[idx] += weight * (
                 self.normals[idx] @ matrix[:3, :3].T - normals[idx]
             )
+        for idx, target, local, norm, weight in self.skin_bands:
+            m = world[target]
+            verts[idx] += weight * (local @ m[:3, :3].T + m[:3, 3] - verts[idx])
+            normals[idx] += weight * (norm @ m[:3, :3].T - normals[idx])
         if pose:
             self.bindings.deform(verts, normals, self.normals, pose)
         if surface is not None:
             surface.deform(verts, normals)
+        if self.anchors:
+            from .design.geometry import surface_frame
+
+            for idx, tri, weights, local, norm in self.anchors:
+                point, basis = surface_frame(verts[tri], weights)
+                verts[idx] = point + local @ basis.T
+                normals[idx] = norm @ basis.T
         verts[:, 1] *= self.d.height
         points, cam = project(verts, size, yaw)
-        pixel, face, z, weight = fragments(points, self.faces, w, h)
+        if self.generated:
+            from .design.spec import limit
+
+            selected = np.flatnonzero(self.lod <= min(size))
+            pixel, face, z, weight = fragments(
+                points, self.faces[selected], w, h, limit("SAMPLES", 700000)
+            )
+            face = selected[face]
+        else:
+            pixel, face, z, weight = fragments(points, self.faces, w, h)
         normals[:, 1] /= self.d.height
         n = unit(np.einsum("nij,ni->nj", normals[self.faces[face]], weight)) @ cam.T
         n = np.where(n[:, 2:3] < 0, -n, n)
@@ -320,6 +435,20 @@ class PixelBackend:
         shade = np.maximum(
             0, shade - (edge & (n[:, 0] > 0)).astype(int) * round(self.d.outline * 2)
         )
+        if self.generated and not clay:
+            from .design.geometry import texture_shade
+
+            local = np.einsum("nij,ni->nj", self.verts[self.faces[face]], weight)
+            shade = texture_shade(
+                self.d.materials,
+                self.pigments,
+                mat,
+                local,
+                shade,
+                levels,
+                min(size),
+                self.d.seed,
+            )
         rgba = np.zeros((h * w, 4), np.uint8)
         if clay:
             rgba[pixel, :3] = np.uint8(
@@ -344,6 +473,11 @@ class PixelBackend:
                 normals,
                 light,
             )
+        if coverage is not None and self.generated:
+            counts = np.bincount(
+                self.component_ids[face], minlength=len(self.component_names)
+            )
+            coverage.update(zip(self.component_names, map(int, counts)))
         if layer_maps is not None:
             for i, name in enumerate(self.layer_names):
                 part = np.zeros_like(rgba)

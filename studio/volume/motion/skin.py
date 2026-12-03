@@ -25,7 +25,7 @@ class Bindings:
             child = "capeTip"
             offset = (0, -32, -2)
             weight = np.clip((-v[:, 1] - 9) / 55, 0, 1)
-        elif not rigid and parent[1:] in ("hip", "arm"):
+        elif not rigid and parent in ("Lhip", "Rhip", "Larm", "Rarm"):
             child = parent[0] + ("knee" if parent.endswith("hip") else "elbow")
             offset = rig[child][1]
             weight = np.clip((offset[1] + 9 - v[:, 1]) / 16, 0, 0.58)

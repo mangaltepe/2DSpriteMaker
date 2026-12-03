@@ -4,9 +4,9 @@ import json
 import struct
 import numpy as np
 from .model import Model
-from .render import BASE, PixelBackend, VIEWS
-from .rig import matrices
-from .spec import DNA, Intent
+from .render import pigments, PixelBackend, VIEWS
+from .rig import matrices, rest_matrices
+from .spec import read_dna, Intent
 from ..pixels import pack, png
 
 
@@ -23,7 +23,8 @@ def glb(d):
         accessors=[],
         materials=[],
     )
-    for name, default in BASE.items():
+    colors = pigments(d)
+    for name, default in colors.items():
         color = np.array(list(bytes.fromhex(d.colors.get(name, default)[1:]))) / 255
         linear = np.where(
             color < 0.04045, color / 12.92, ((color + 0.055) / 1.055) ** 2.4
@@ -73,7 +74,13 @@ def glb(d):
         doc["accessors"].append(data)
         return len(doc["accessors"]) - 1
 
-    world = matrices(model.rig, Intent(action="Idle"), 0)
+    world = (
+        rest_matrices(model.rig)
+        if getattr(d, "rig_type", None) == "static"
+        else matrices(model.rig, Intent(action="Idle"), 0)
+    )
+    if d.version == "character-dna/2":
+        d.extend_pose(world, model.rig)
     doc["nodes"].append(dict(name=d.name, scale=[1, d.height, 1], children=[1]))
     ids = {}
     for name, (parent, _) in model.rig.items():
@@ -94,7 +101,7 @@ def glb(d):
             continue
         positions = accessor(mesh.vertices / 100, "VEC3")
         indices = accessor(mesh.faces.flatten(), "SCALAR")
-        name = f"{mesh.joint}.{mesh.layer}.{len(doc['meshes'])}"
+        name = mesh.component or f"{mesh.joint}.{mesh.layer}.{len(doc['meshes'])}"
         doc["nodes"][ids[mesh.joint]]["children"].append(len(doc["nodes"]))
         doc["nodes"].append(
             dict(
@@ -110,7 +117,7 @@ def glb(d):
                     dict(
                         attributes={"POSITION": positions},
                         indices=indices,
-                        material=list(BASE).index(mesh.material),
+                        material=list(colors).index(mesh.material),
                     )
                 ],
             )
@@ -133,7 +140,7 @@ def glb(d):
 
 
 def modular_assets(archive, dna, size):
-    d = DNA.model_validate(dna)
+    d = read_dna(dna)
     archive.writestr("model/character.glb", glb(d))
     layers = {}
     r = PixelBackend(d)
