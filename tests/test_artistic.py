@@ -121,6 +121,34 @@ class ArtTests(unittest.TestCase):
             np.testing.assert_allclose(pose.world["Lfoot"][:3, 3], goal, atol=1e-5)
             self.assertAlmostEqual((pose.world["Lfoot"] @ [*pivot, 1])[1], 0, places=5)
 
+    def test_continuous_clock_preserves_key_poses_holds_and_velocity(self):
+        self.assertEqual(Art().exposure, "ones")
+        for score in (self.base, make_plan("Relaxed walk", self.d)):
+            clock = Clock(score, Art(profile="Stylized Action"))
+            # At a periodic endpoint, phase 1 is intentionally wrapped to 0.
+            end = -1 if score.periodic else len(clock.x)
+            for x, y in zip(clock.x[:end], clock.y[:end]):
+                self.assertAlmostEqual(clock(x), y, places=9)
+            samples = np.array([clock(t) for t in np.linspace(0, 1, 2001, endpoint=False)])
+            self.assertTrue(np.all(np.diff(samples) >= -1e-10))
+            for i in range(1, len(clock.x) - 1):
+                x = clock.x[i]
+                eps = min(clock.x[i] - clock.x[i - 1], clock.x[i + 1] - x) * 1e-5
+                left = (clock(x) - clock(x - eps)) / eps
+                right = (clock(x + eps) - clock(x)) / eps
+                self.assertAlmostEqual(left, right, delta=0.003)
+            for i, (a, b) in enumerate(zip(clock.y, clock.y[1:])):
+                if a == b:
+                    self.assertEqual(clock((clock.x[i] + clock.x[i + 1]) / 2), a)
+            if score.periodic:
+                eps = 1e-6
+                self.assertAlmostEqual(
+                    (1 - clock(1 - eps)) / eps, clock(eps) / eps, delta=0.003
+                )
+            identity = Clock(score, Art(timing=0))
+            for t in (0.1, 0.37, 0.83):
+                self.assertAlmostEqual(identity(t), t, places=9)
+
     def test_camera_staging_and_rigid_equipment(self):
         plan = direct(self.base, Art(expression="Powerful", timing=0))
         impact = next(b.t for b in self.base.beats if b.impact)
