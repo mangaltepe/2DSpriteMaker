@@ -103,3 +103,7 @@ PixelFX’in eylem fazları, basamaklı pozlama, tohumlu parçacıklar ve ışı
 ### Silüet kalite ölçümleri
 
 Art critic ayrıca karakterin alfa maskesinden boş kareleri, kenara temas eden kareleri, piksel alanının aralığını, komşu silüetlerin IoU değerini, merkez hareketini ve tekrarlanan maskeleri alır. Bunlar otomatik uyarılardır; kasıtlı beklemeleri veya perspektif değişikliklerini hata olarak sınıflandırmaz. VFX, ayrı karakter geçişi bulunduğunda ölçüm dışında kalır.
+
+### Kamera ve piksel konturları
+
+Anahtar pozlarda küçük el hedefi alternatifleri mevcut IK ile çözülen dirsek/el noktalarının izdüşümüne göre karşılaştırılır. Yüz ve diğer elden ayrışma, kolun okunabilirliği ve yönetmenin orijinal hedefine yakınlık birlikte değerlendirilir. Kontur işlemi yalnızca kaplı piksellerde, mevcut pigment rampalarıyla çalışır; derinlik ayrımı bulunan materyal sınırlarını ve dış silüeti vurgular. `outline=0` işlemi kapatır. Karakter tasarım yönlendirmesine de hedef çözünürlükte okunabilir büyük/orta/küçük biçimler ve katman ayrımı eklenmiştir.

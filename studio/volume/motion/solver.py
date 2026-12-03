@@ -5,6 +5,7 @@ import numpy as np
 from .curves import Curve, RotationCurve, rotation, transform
 from .constraints import feet, solve_chain
 from .dynamics import bake_springs, sample_springs
+from .mechanics import clear_cross_body, sagittal_shift
 from ..rig import quaternion_matrix
 
 
@@ -218,6 +219,13 @@ class Performer:
                 * correction(min(left, right), max(left, right))
             )
         )
+        if self.plan.gait:
+            # Preserve authored lunges; add a bounded fore/aft correction only to gait.
+            estimate = pos[2] + 0.20 * v[4] + 0.06 * (v[12] + v[15])
+            pos[2] += sagittal_shift(
+                pos, pelvis, self.rig, ground, loads, self.max_leg,
+                estimate, control.grounding,
+            )
         bottom, top = 0.0, np.inf
         for side, (target, _, planted, _) in ground.items():
             offset = pelvis @ self.rig[side + "hip"][1]
@@ -280,14 +288,7 @@ class Performer:
             clav = world[side + "clavicle"]
             start = (clav @ [*(off("arm") - [sign * 8, 40, 0]), 1])[:3]
             # A torso cross-section keeps the lead hand in front on cross-body reaches.
-            shoulder = shoulder.copy()
-            across = max(
-                0,
-                1
-                - abs(sign * 20 * self.d.breadth + shoulder[0]) / (16 * self.d.breadth),
-            )
-            if -39 < shoulder[1] < 10 and across:
-                shoulder[2] = max(shoulder[2], 12 * np.sqrt(across))
+            shoulder = clear_cross_body(shoulder, sign, self.d.breadth)
             target = start + chest[:3, :3] @ shoulder
             pole = chest[:3, :3] @ np.array([sign * 0.85, -0.4, -0.75])
             upper, lower, hand = solve_chain(

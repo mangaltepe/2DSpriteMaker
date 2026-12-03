@@ -5,6 +5,9 @@ from ..model import weapon_tip
 from ..motion.curves import rotation, Curve
 from ..motion.solver import Performer, choreography_time
 from .plan import PROFILES
+from .refinement import choose_gesture
+from ..motion.constraints import solve_chain
+from ..motion.mechanics import clear_cross_body
 
 
 def actor_time(phase, base):
@@ -89,7 +92,28 @@ def enhance(r, plan, size, yaw, amp):
                     * (accent.gesture - 1)
                     * k
                 )
-            update[field] = target
+            # Rank small camera-specific changes using reachable IK endpoints,
+            # not the unconstrained target alone.
+            side_sign = -1 if side == "L" else 1
+            arm_start = world[side + "arm"][:3, 3]
+            pole = chest_r @ np.array([side_sign * 0.85, -0.4, -0.75])
+
+            def reachable(candidate):
+                local = clear_cross_body(candidate, side_sign, r.d.breadth)
+                _, elbow, hand = solve_chain(
+                    arm_start, chest_r,
+                    r.model.rig[side + "elbow"][1],
+                    r.model.rig[side + "hand"][1],
+                    arm_start + chest_r @ local, pole, *base.limits.elbow,
+                )
+                return elbow[:3, 3], hand
+
+            other = "R" if side == "L" else "L"
+            update[field] = choose_gesture(
+                np.clip(target, -150, 150), chest, screen,
+                world[other + "hand"][:3, 3], world["head"][:3, 3],
+                reachable, k * force, px,
+            )
         wrist = np.array(b.wrist, dtype=float)
         if force > 0.2:
             hand = world["Rhand"][:3, 3]

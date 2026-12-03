@@ -80,3 +80,7 @@ The 31-test suite covers schema bounds, interpolation derivatives and explicit t
 ### Continuous foot roll
 
 Gait heel strike, flat stance, toe-off and swing now meet with zero angular speed at each pivot transition. The existing stance anchor, lift curve and stride displacement remain unchanged. This avoids sudden ankle velocity at contact without adding frame-history dependence.
+
+### Anatomical clearance and gait balance
+
+Cross-body hand targets use a smooth clearance window near the torso rather than a hard height threshold. Gait receives a small fore/aft balance correction from the contact-weighted support interval and a COM proxy. The correction fades near leg reach limits and is disabled by grounding=0; authored non-gait steps remain unchanged. This is a heuristic, not a full rigid-body dynamics simulation.
