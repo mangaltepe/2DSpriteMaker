@@ -155,6 +155,29 @@ def enhance(r, plan, size, yaw, amp):
     return base.model_copy(update={"beats": beats})
 
 
+def _clock_slopes(x, y, periodic):
+    """Shape-preserving cubic derivatives; zero speed on authored holds."""
+    width = np.diff(x)
+    secant = np.diff(y) / width
+    slopes = np.zeros(len(x))
+
+    def join(a, b, ha, hb):
+        if a <= 0 or b <= 0:
+            return 0.0
+        wa, wb = 2 * hb + ha, hb + 2 * ha
+        return (wa + wb) / (wa / a + wb / b)
+
+    for i in range(1, len(x) - 1):
+        slopes[i] = join(secant[i - 1], secant[i], width[i - 1], width[i])
+    if periodic:
+        slopes[0] = slopes[-1] = join(
+            secant[-1], secant[0], width[-1], width[0]
+        )
+    else:
+        slopes[0], slopes[-1] = secant[0], secant[-1]
+    return slopes
+
+
 class Clock:
     """Allocate time to transitions and holds. Coordinates on the right remain score phases."""
 
@@ -196,6 +219,7 @@ class Clock:
                 y.append(target)
         self.x = np.array(x) / x[-1]
         self.y = y
+        self.slopes = _clock_slopes(self.x, self.y, base.periodic)
 
     def __call__(self, t):
         t = t % 1 if self.base.periodic else np.clip(t, 0, 1)
@@ -216,4 +240,18 @@ class Clock:
                 else 0
             )
             t = start + np.floor((t - start) * n + 1e-9) / n
-        return float(np.interp(t, self.x, self.y))
+        # Exposure quantization can move t to an earlier segment.
+        i = min(
+            len(self.x) - 2, max(0, np.searchsorted(self.x, t, side="right") - 1)
+        )
+        dt = self.x[i + 1] - self.x[i]
+        u = np.clip((t - self.x[i]) / dt, 0, 1)
+        a, b = self.y[i], self.y[i + 1]
+        value = (
+            ((2 * u - 3) * u * u + 1) * a
+            + ((u - 2) * u + 1) * u * dt * self.slopes[i]
+            + (3 - 2 * u) * u * u * b
+            + (u - 1) * u * u * dt * self.slopes[i + 1]
+        )
+        # Suppress tiny floating-point excursions, including constant hold segments.
+        return float(np.clip(value, a, b))
