@@ -1,6 +1,7 @@
 import asyncio
 import json
 from typing import Literal
+from PIL import Image
 from pydantic import Field
 from collections.abc import Callable
 from .render import Backend, PixelBackend, VIEWS
@@ -10,6 +11,13 @@ from ..providers import Mock
 from .motion.plan import Choreography, Direction, Controls, Beat, playback_plan
 from .motion.presets import make_plan, PRESETS
 from .motion.analysis import analyze, diagnostics
+
+
+from .art.plan import Art, Performance, ArtReview, direct, playback
+
+
+class ArtisticDirection(Direction):
+    look: Art
 
 
 class AppearancePatch(Spec):
@@ -102,7 +110,9 @@ async def sample_frames(renderer, intent, s, count):
     yaw = s.get("camera_yaw")
     if yaw is None:
         yaw = VIEWS[s["direction"]]
-    if isinstance(intent, Choreography):
+    if isinstance(intent, Performance):
+        intent = playback(intent, s["loop"])
+    elif isinstance(intent, Choreography):
         intent = playback_plan(intent, s["loop"])
     frames = []
     for i in range(count):
@@ -159,20 +169,34 @@ class Volumetric:
 
     async def resample(self, clip, s):
         dna = DNA.model_validate(clip["master"]["dna"])
-        data = s.get("score") or clip["motion"]
+        saved = clip["motion"]
+        original = (
+            Performance.model_validate(saved)
+            if saved.get("version") == "artistic-motion/1"
+            else None
+        )
+        data = s.get("score") or (saved["base"] if original else saved)
         intent = (
             Choreography.model_validate(data)
             if data.get("version") == "organic/1"
             else Intent.model_validate(data)
         )
-        if isinstance(intent, Choreography) and s.get("motion_controls"):
-            intent = intent.model_copy(
-                update={
-                    "controls": Controls.model_validate(
-                        intent.controls.model_dump() | s["motion_controls"]
-                    )
-                }
-            )
+        if isinstance(intent, Choreography):
+            if s.get("motion_controls"):
+                intent = intent.model_copy(
+                    update={
+                        "controls": Controls.model_validate(
+                            intent.controls.model_dump() | s["motion_controls"]
+                        )
+                    }
+                )
+            if s.get("artistic_enabled") is not False and (
+                original or s.get("artistic") is not None
+            ):
+                look = original.art.model_dump() if original else {}
+                intent = direct(
+                    intent, Art.model_validate(look | (s.get("artistic") or {}))
+                )
         renderer = await asyncio.to_thread(self.backend, dna)
         return (
             await sample_frames(renderer, intent, s, s["count"]),
@@ -184,6 +208,10 @@ class Volumetric:
         d = DNA.model_validate(master["dna"])
         preset = s["preset"]
         controls = Controls.model_validate(s.get("motion_controls") or {})
+        artistic = (
+            s.get("artistic") is not None and s.get("artistic_enabled") is not False
+        )
+        look = Art.model_validate(s.get("artistic") or {})
         if s.get("score"):
             m = Choreography.model_validate(s["score"])
         elif isinstance(p, Mock):
@@ -191,6 +219,7 @@ class Volumetric:
                 raise ValueError("Choose a local preset or a motion director")
             m = make_plan(preset, d, controls)
         else:
+            schema = ArtisticDirection if artistic else Direction
             instruction = (
                 "Direct a full-body performance for "
                 + brief
@@ -203,9 +232,16 @@ class Volumetric:
                 + ". For other actions include the authored score. Requested performance controls "
                 + controls.model_dump_json()
                 + ". Return JSON conforming to "
-                + json.dumps(Direction.model_json_schema())
+                + json.dumps(schema.model_json_schema())
             )
-            direction = Direction.model_validate(await p.structured(instruction))
+            if artistic:
+                instruction += (
+                    " Direct the staging, rhythm, expression and event colours in look. Events use organic normalized phase. Set events to null for the built-in score cues. User preferences "
+                    + json.dumps(s["artistic"])
+                )
+            direction = schema.model_validate(await p.structured(instruction))
+            if artistic:
+                look = Art.model_validate(direction.look.model_dump() | s["artistic"])
             if controls.personality == "Natural":
                 controls = controls.model_copy(
                     update={"personality": direction.personality}
@@ -229,6 +265,115 @@ class Volumetric:
             )
         renderer = await asyncio.to_thread(self.backend, d)
         notes = []
+        if artistic:
+            plan = direct(m, look)
+            if not isinstance(p, Mock):
+                for _ in range(s["iterations"]):
+                    played = playback(plan, s["loop"])
+                    yaw = s.get("camera_yaw")
+                    if yaw is None:
+                        yaw = VIEWS[s["direction"]]
+                    times = set(i / 8 for i in range(9))
+                    from .art.pose import Clock, actor_time
+                    import numpy as np
+
+                    clock = Clock(played.base, played.art)
+                    times.update(
+                        float(np.interp(actor_time(b.t, played.base), clock.y, clock.x))
+                        for b in played.base.beats
+                        if b.impact
+                    )
+                    frames, masks = [], []
+                    for t in sorted(times):
+                        parts = {}
+                        args = (played, t, s["size"], yaw, s["intensity"])
+                        if isinstance(renderer, PixelBackend):
+                            frame = await asyncio.to_thread(
+                                renderer.frame, *args, layer_maps=parts
+                            )
+                        else:
+                            frame = await asyncio.to_thread(renderer.frame, *args)
+                        frames.append(frame)
+                        mask = parts.get("character", frame).getchannel("A")
+                        tile = Image.new("RGBA", frame.size, (20, 20, 28, 0))
+                        tile.putalpha(mask)
+                        masks.append(tile)
+                    sheet = pack(frames, 4)
+                    silhouette = pack(masks, 4)
+                    trace = await asyncio.to_thread(
+                        analyze,
+                        d,
+                        getattr(getattr(renderer, "scene", None), "score", played.base),
+                        [clock(t) for t in sorted(times)],
+                        s["intensity"],
+                    )
+                    review = ArtReview.model_validate(
+                        await p.structured(
+                            "Critique silhouette, gesture, impact timing, colour harmony, lighting and temporal consistency. Return targeted art adjustments only. Normalized sample times "
+                            + json.dumps(sorted(times))
+                            + " Ground diagnostics "
+                            + json.dumps(diagnostics(trace))
+                            + " Ordered phase, centre of mass and weapon tip "
+                            + json.dumps(
+                                [
+                                    {
+                                        key: row[key]
+                                        for key in ("phase", "com", "weapon")
+                                    }
+                                    for row in trace
+                                ]
+                            )
+                            + " Presentation "
+                            + plan.model_dump_json()
+                            + " Schema "
+                            + json.dumps(ArtReview.model_json_schema()),
+                            [master["views"][0], uri(sheet), uri(silhouette)],
+                        )
+                    )
+                    notes.append(review.observation)
+                    if (
+                        not review.adjustments
+                        and not review.accent
+                        and not review.revised_event
+                    ):
+                        break
+                    if review.accent:
+                        if review.accent.phase not in {b.phase for b in m.beats}:
+                            raise ValueError("Unknown pose accent")
+                        existing = [
+                            a
+                            for a in plan.art.accents
+                            if a.phase != review.accent.phase
+                        ]
+                        plan = plan.model_copy(
+                            update={
+                                "art": Art.model_validate(
+                                    plan.art.model_dump()
+                                    | {"accents": existing + [review.accent]}
+                                )
+                            }
+                        )
+                    if review.revised_event:
+                        cues = list(plan.art.events)
+                        if review.event_index is None or review.event_index >= len(
+                            cues
+                        ):
+                            raise ValueError("Unknown art event")
+                        cues[review.event_index] = review.revised_event
+                        plan = plan.model_copy(
+                            update={"art": plan.art.model_copy(update={"events": cues})}
+                        )
+                    plan = Performance(
+                        base=m,
+                        art=Art.model_validate(
+                            plan.art.model_dump() | review.adjustments
+                        ),
+                    )
+            return (
+                await sample_frames(renderer, plan, s, s["count"]),
+                plan.model_dump(mode="json"),
+                notes,
+            )
         if not isinstance(p, Mock):
             for _ in range(s["iterations"]):
                 played = playback_plan(m, s["loop"])

@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from ..render import project
 from ..rig import joints
+from ..model import WEAPON_TIPS
 from .solver import Performer
 
 LINKS = [
@@ -38,11 +39,7 @@ def analyze(dna, plan, times, intensity=1):
         def point(v):
             return np.round(v, 4).tolist()
 
-        tip = {
-            "staff": [7, 73, 2, 1],
-            "sword": [22, 57, 4, 1],
-            "dagger": [17, 31, 4, 1],
-        }[dna.weapon]
+        tip = [*WEAPON_TIPS[dna.weapon], 1]
         feet = {}
         for side, (target, _, planted, pivot) in pose.contacts.items():
             actual = (w[side + "foot"] @ [*pivot, 1])[:3]

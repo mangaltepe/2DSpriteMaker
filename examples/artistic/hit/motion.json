@@ -1,0 +1,282 @@
+{
+  "version": "artistic-motion/1",
+  "base": {
+    "version": "organic/1",
+    "action": "Hit reaction",
+    "duration": 0.72,
+    "periodic": false,
+    "controls": {
+      "personality": "Natural",
+      "weight": 1.0,
+      "anticipation": 1.0,
+      "follow_through": 1.0,
+      "secondary": 1.0,
+      "grounding": 1.0
+    },
+    "limits": {
+      "knee": [
+        2.0,
+        153.0
+      ],
+      "elbow": [
+        8.0,
+        148.0
+      ]
+    },
+    "beats": [
+      {
+        "t": 0.0,
+        "phase": "settle",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.14,
+        "phase": "impact",
+        "root": [
+          -5.0,
+          -9.0,
+          -8.0
+        ],
+        "support": -0.8,
+        "torso": [
+          -29.0,
+          29.0,
+          14.0
+        ],
+        "gaze": [
+          -23.0,
+          24.0,
+          12.0
+        ],
+        "right": [
+          24.0,
+          -9.0,
+          20.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 1.0
+      },
+      {
+        "t": 0.36,
+        "phase": "stagger",
+        "root": [
+          -8.0,
+          -19.0,
+          -12.0
+        ],
+        "support": -1.0,
+        "torso": [
+          -11.0,
+          41.0,
+          22.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -21.0,
+          -16.0,
+          -4.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.68,
+        "phase": "catch",
+        "root": [
+          -4.0,
+          -13.0,
+          -5.0
+        ],
+        "support": 0.0,
+        "torso": [
+          17.0,
+          12.0,
+          8.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 1.0,
+        "phase": "recover",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      }
+    ],
+    "gait": null,
+    "steps": []
+  },
+  "art": {
+    "profile": "Cinematic Pixel Art",
+    "expression": "Fearful",
+    "pose": 0.75,
+    "timing": 0.8,
+    "impact": 1.0,
+    "deform": 0.6,
+    "smear": 0.8,
+    "particles": 0.65,
+    "lighting": 0.8,
+    "rim": 0.55,
+    "outline": 0.35,
+    "palette_steps": 0,
+    "stabilize": 0.65,
+    "shadow": 0.55,
+    "exposure": "mixed",
+    "element": "fire",
+    "accents": [],
+    "retouches": [],
+    "events": [
+      {
+        "event": "impact",
+        "time": 0.14,
+        "span": 0.18,
+        "kind": "sparks",
+        "attachment": "root",
+        "seed": 0,
+        "color": "#ecc690",
+        "strength": 1.0,
+        "space": "world",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "depth": "test",
+        "size_curve": [
+          1.0,
+          1.0
+        ],
+        "opacity_curve": [
+          1.0,
+          1.0
+        ],
+        "ramp": null,
+        "gravity": -90.0,
+        "turbulence": 1.0,
+        "light": 0.2
+      }
+    ]
+  }
+}

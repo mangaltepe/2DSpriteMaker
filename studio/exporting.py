@@ -7,7 +7,15 @@ from PIL import GifImagePlugin
 from .pixels import decode, pack, png
 
 
-def bundle(anim, master, layout="Grid", columns=4, target="Sprite pack", modular=False):
+def bundle(
+    anim,
+    master,
+    layout="Grid",
+    columns=4,
+    target="Sprite pack",
+    modular=False,
+    artistic_passes=False,
+):
     frames = [decode(f) for f in anim["frames"]]
     n = len(frames)
     w, h = frames[0].size
@@ -48,6 +56,10 @@ def bundle(anim, master, layout="Grid", columns=4, target="Sprite pack", modular
             z.writestr(f"frames/{name}_{i:03}.png", png(im))
         z.writestr("preview.gif", animated_gif(frames, fps, loop))
         if master.get("dna"):
+            if artistic_passes and anim["motion"].get("version") == "artistic-motion/1":
+                from .volume.art.export import export_plates
+
+                export_plates(z, anim)
             if modular:
                 from .volume.assets import modular_assets
 

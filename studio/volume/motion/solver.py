@@ -36,6 +36,10 @@ class Pose:
     travel: float
 
 
+def choreography_time(t, anticipation):
+    return t - (anticipation - 1) * 0.20 * np.sin(np.pi * t) ** 2
+
+
 class Performer:
     def __init__(self, dna, rig, plan, intensity):
         self.d = dna
@@ -99,7 +103,7 @@ class Performer:
         return t % 1 if self.plan.periodic else np.clip(t, 0, 1)
 
     def score_time(self, t):
-        return t - (self.plan.controls.anticipation - 1) * 0.20 * np.sin(np.pi * t) ** 2
+        return choreography_time(t, self.plan.controls.anticipation)
 
     def channels(self, t):
         t = self.time(t)

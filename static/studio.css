@@ -907,3 +907,8 @@ dialog #bonefields .twocol {
 .toolbar label {
   font-size: 11px;
 }
+
+#cue-timeline { display: grid; gap: 3px; margin-bottom: 12px; }
+.cue-track { display: grid; grid-template-columns: 9em 1fr; align-items: center; text-align: left; }
+.cue-track i { display: block; position: relative; height: 8px; background: #343941; }
+.cue-track b { display: block; position: absolute; height: 100%; min-width: 2px; }

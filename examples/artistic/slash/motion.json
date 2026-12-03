@@ -1,0 +1,382 @@
+{
+  "version": "artistic-motion/1",
+  "base": {
+    "version": "organic/1",
+    "action": "Sword slash",
+    "duration": 0.9,
+    "periodic": false,
+    "controls": {
+      "personality": "Natural",
+      "weight": 1.0,
+      "anticipation": 1.0,
+      "follow_through": 1.0,
+      "secondary": 1.0,
+      "grounding": 1.0
+    },
+    "limits": {
+      "knee": [
+        2.0,
+        153.0
+      ],
+      "elbow": [
+        8.0,
+        148.0
+      ]
+    },
+    "beats": [
+      {
+        "t": 0.0,
+        "phase": "settle",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.26,
+        "phase": "wind-up",
+        "root": [
+          -6.0,
+          -17.0,
+          -9.0
+        ],
+        "support": -0.9,
+        "torso": [
+          -9.0,
+          -53.0,
+          -13.0
+        ],
+        "gaze": [
+          2.0,
+          24.0,
+          4.0
+        ],
+        "right": [
+          27.0,
+          19.0,
+          1.0
+        ],
+        "left": [
+          -8.0,
+          -16.0,
+          28.0
+        ],
+        "wrist": [
+          10.0,
+          32.0,
+          -44.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.43000000000000005,
+        "phase": "impact",
+        "root": [
+          6.0,
+          -18.0,
+          14.0
+        ],
+        "support": 0.8,
+        "torso": [
+          24.0,
+          41.0,
+          14.0
+        ],
+        "gaze": [
+          -12.0,
+          -20.0,
+          -7.0
+        ],
+        "right": [
+          -3.0,
+          1.0,
+          44.0
+        ],
+        "left": [
+          -18.0,
+          -27.0,
+          0.0
+        ],
+        "wrist": [
+          20.0,
+          54.0,
+          89.0
+        ],
+        "tension": 0.25,
+        "tangents": null,
+        "impact": 1.0
+      },
+      {
+        "t": 0.535,
+        "phase": "carry",
+        "root": [
+          8.0,
+          -20.0,
+          17.0
+        ],
+        "support": 0.96,
+        "torso": [
+          32.0,
+          58.0,
+          19.0
+        ],
+        "gaze": [
+          -14.0,
+          -29.0,
+          -7.0
+        ],
+        "right": [
+          -25.0,
+          -15.0,
+          31.0
+        ],
+        "left": [
+          -21.0,
+          -25.0,
+          -4.0
+        ],
+        "wrist": [
+          14.0,
+          66.0,
+          137.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.86,
+        "phase": "recoil",
+        "root": [
+          2.0,
+          -10.0,
+          6.0
+        ],
+        "support": 0.3,
+        "torso": [
+          10.0,
+          15.0,
+          6.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          -1.0,
+          -30.0,
+          23.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          24.0,
+          12.0,
+          26.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 1.0,
+        "phase": "recover",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      }
+    ],
+    "gait": null,
+    "steps": [
+      {
+        "side": "R",
+        "start": 0.06,
+        "end": 0.39000000000000007,
+        "offset": [
+          5.0,
+          0.0,
+          13.0
+        ],
+        "lift": 9.0
+      },
+      {
+        "side": "R",
+        "start": 0.79,
+        "end": 0.99,
+        "offset": [
+          -5.0,
+          0.0,
+          -13.0
+        ],
+        "lift": 6.0
+      }
+    ]
+  },
+  "art": {
+    "profile": "Stylized Action",
+    "expression": "Confident",
+    "pose": 0.75,
+    "timing": 0.8,
+    "impact": 1.0,
+    "deform": 0.6,
+    "smear": 0.8,
+    "particles": 0.65,
+    "lighting": 0.8,
+    "rim": 0.55,
+    "outline": 0.35,
+    "palette_steps": 0,
+    "stabilize": 0.65,
+    "shadow": 0.55,
+    "exposure": "mixed",
+    "element": "fire",
+    "accents": [],
+    "retouches": [],
+    "events": [
+      {
+        "event": "weapon_swing",
+        "time": 0.26,
+        "span": 0.315,
+        "kind": "trail",
+        "attachment": "weapon_tip",
+        "seed": 0,
+        "color": "#ffda88",
+        "strength": 1.0,
+        "space": "attached",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "depth": "test",
+        "size_curve": [
+          1.0,
+          1.0
+        ],
+        "opacity_curve": [
+          1.0,
+          1.0
+        ],
+        "ramp": null,
+        "gravity": 0.0,
+        "turbulence": 1.0,
+        "light": 0.0
+      },
+      {
+        "event": "impact",
+        "time": 0.43000000000000005,
+        "span": 0.18,
+        "kind": "sparks",
+        "attachment": "weapon_tip",
+        "seed": 191,
+        "color": "#ecc690",
+        "strength": 1.0,
+        "space": "world",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "depth": "test",
+        "size_curve": [
+          1.0,
+          1.0
+        ],
+        "opacity_curve": [
+          1.0,
+          1.0
+        ],
+        "ramp": null,
+        "gravity": -90.0,
+        "turbulence": 1.0,
+        "light": 0.2
+      }
+    ]
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "version": "artistic-motion/1",
+  "base": {
+    "version": "organic/1",
+    "action": "Death",
+    "duration": 1.8,
+    "periodic": false,
+    "controls": {
+      "personality": "Natural",
+      "weight": 1.0,
+      "anticipation": 1.0,
+      "follow_through": 1.0,
+      "secondary": 1.0,
+      "grounding": 1.0
+    },
+    "limits": {
+      "knee": [
+        2.0,
+        153.0
+      ],
+      "elbow": [
+        8.0,
+        148.0
+      ]
+    },
+    "beats": [
+      {
+        "t": 0.0,
+        "phase": "settle",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.2,
+        "phase": "recoil",
+        "root": [
+          -4.0,
+          -14.0,
+          -6.0
+        ],
+        "support": 0.0,
+        "torso": [
+          -18.0,
+          24.0,
+          12.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.5
+      },
+      {
+        "t": 0.52,
+        "phase": "kneel",
+        "root": [
+          -7.0,
+          -47.0,
+          6.0
+        ],
+        "support": 0.0,
+        "torso": [
+          28.0,
+          17.0,
+          15.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.78,
+        "phase": "collapse",
+        "root": [
+          -9.0,
+          -60.0,
+          15.0
+        ],
+        "support": 0.0,
+        "torso": [
+          77.0,
+          18.0,
+          24.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          14.0,
+          -18.0,
+          26.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 1.0,
+        "phase": "settle",
+        "root": [
+          -9.0,
+          -61.0,
+          15.0
+        ],
+        "support": 0.0,
+        "torso": [
+          82.0,
+          18.0,
+          24.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          14.0,
+          -18.0,
+          26.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 1.0,
+        "tangents": null,
+        "impact": 0.0
+      }
+    ],
+    "gait": null,
+    "steps": []
+  },
+  "art": {
+    "profile": "Dark Fantasy",
+    "expression": "Fatigued",
+    "pose": 0.75,
+    "timing": 0.8,
+    "impact": 1.0,
+    "deform": 0.6,
+    "smear": 0.8,
+    "particles": 0.65,
+    "lighting": 0.8,
+    "rim": 0.55,
+    "outline": 0.35,
+    "palette_steps": 0,
+    "stabilize": 0.65,
+    "shadow": 0.55,
+    "exposure": "mixed",
+    "element": "fire",
+    "accents": [],
+    "retouches": [],
+    "events": []
+  }
+}

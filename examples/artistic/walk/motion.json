@@ -1,0 +1,478 @@
+{
+  "version": "artistic-motion/1",
+  "base": {
+    "version": "organic/1",
+    "action": "Relaxed walk",
+    "duration": 1.14,
+    "periodic": true,
+    "controls": {
+      "personality": "Natural",
+      "weight": 1.0,
+      "anticipation": 1.0,
+      "follow_through": 1.0,
+      "secondary": 1.0,
+      "grounding": 1.0
+    },
+    "limits": {
+      "knee": [
+        2.0,
+        153.0
+      ],
+      "elbow": [
+        8.0,
+        148.0
+      ]
+    },
+    "beats": [
+      {
+        "t": 0.0,
+        "phase": "contact",
+        "root": [
+          0.0,
+          -6.0,
+          0.5040000000000001
+        ],
+        "support": -0.28,
+        "torso": [
+          6.84,
+          -15.0,
+          1.12
+        ],
+        "gaze": [
+          -2.16,
+          6.0,
+          -0.56
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.105,
+        "phase": "down",
+        "root": [
+          0.0,
+          -11.0,
+          1.62
+        ],
+        "support": -0.9,
+        "torso": [
+          8.7,
+          -9.75,
+          3.6
+        ],
+        "gaze": [
+          -2.16,
+          3.9000000000000004,
+          -1.8
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.258,
+        "phase": "passing",
+        "root": [
+          0.0,
+          -5.0,
+          1.8
+        ],
+        "support": -1.0,
+        "torso": [
+          9.0,
+          3.75,
+          4.0
+        ],
+        "gaze": [
+          -2.16,
+          -1.5,
+          -2.0
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.4,
+        "phase": "up",
+        "root": [
+          0.0,
+          -2.0,
+          1.116
+        ],
+        "support": -0.62,
+        "torso": [
+          7.859999999999999,
+          12.6,
+          2.48
+        ],
+        "gaze": [
+          -2.16,
+          -5.04,
+          -1.24
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.5,
+        "phase": "contact",
+        "root": [
+          0.0,
+          -6.0,
+          0.5040000000000001
+        ],
+        "support": 0.28,
+        "torso": [
+          6.84,
+          15.0,
+          -1.12
+        ],
+        "gaze": [
+          -2.16,
+          -6.0,
+          0.56
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.605,
+        "phase": "down",
+        "root": [
+          0.0,
+          -11.0,
+          1.62
+        ],
+        "support": 0.9,
+        "torso": [
+          8.7,
+          9.75,
+          -3.6
+        ],
+        "gaze": [
+          -2.16,
+          -3.9000000000000004,
+          1.8
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.758,
+        "phase": "passing",
+        "root": [
+          0.0,
+          -5.0,
+          1.8
+        ],
+        "support": 1.0,
+        "torso": [
+          9.0,
+          -3.75,
+          -4.0
+        ],
+        "gaze": [
+          -2.16,
+          1.5,
+          2.0
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.9,
+        "phase": "up",
+        "root": [
+          0.0,
+          -2.0,
+          1.116
+        ],
+        "support": 0.62,
+        "torso": [
+          7.859999999999999,
+          -12.6,
+          -2.48
+        ],
+        "gaze": [
+          -2.16,
+          5.04,
+          1.24
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 1.0,
+        "phase": "contact",
+        "root": [
+          0.0,
+          -6.0,
+          0.5040000000000001
+        ],
+        "support": -0.28,
+        "torso": [
+          6.84,
+          -15.0,
+          1.12
+        ],
+        "gaze": [
+          -2.16,
+          6.0,
+          -0.56
+        ],
+        "right": [
+          9.0,
+          -32.0,
+          10.0
+        ],
+        "left": [
+          -9.0,
+          -33.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      }
+    ],
+    "gait": {
+      "distance": 57.0,
+      "stance": 0.63,
+      "lift": 13.0,
+      "arm_swing": 20.0
+    },
+    "steps": []
+  },
+  "art": {
+    "profile": "Minimalist",
+    "expression": "Confident",
+    "pose": 0.75,
+    "timing": 0.8,
+    "impact": 1.0,
+    "deform": 0.6,
+    "smear": 0.8,
+    "particles": 0.65,
+    "lighting": 0.8,
+    "rim": 0.55,
+    "outline": 0.35,
+    "palette_steps": 0,
+    "stabilize": 0.65,
+    "shadow": 0.55,
+    "exposure": "mixed",
+    "element": "fire",
+    "accents": [],
+    "retouches": [],
+    "events": [
+      {
+        "event": "foot_contact",
+        "time": 0.0,
+        "span": 0.18,
+        "kind": "dust",
+        "attachment": "left_foot",
+        "seed": 0,
+        "color": "#baa68b",
+        "strength": 0.58,
+        "space": "world",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "depth": "test",
+        "size_curve": [
+          1.0,
+          1.0
+        ],
+        "opacity_curve": [
+          1.0,
+          1.0
+        ],
+        "ramp": null,
+        "gravity": 0.0,
+        "turbulence": 1.0,
+        "light": 0.0
+      },
+      {
+        "event": "foot_contact",
+        "time": 0.5,
+        "span": 0.18,
+        "kind": "dust",
+        "attachment": "right_foot",
+        "seed": 191,
+        "color": "#baa68b",
+        "strength": 0.58,
+        "space": "world",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "depth": "test",
+        "size_curve": [
+          1.0,
+          1.0
+        ],
+        "opacity_curve": [
+          1.0,
+          1.0
+        ],
+        "ramp": null,
+        "gravity": 0.0,
+        "turbulence": 1.0,
+        "light": 0.0
+      }
+    ]
+  }
+}

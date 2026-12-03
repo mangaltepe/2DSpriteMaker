@@ -26,3 +26,7 @@ The registry exposes a third adapter. The character architect returns versioned 
 Implementation, source formats, reference analysis, deployment choices and measured results are documented in the [volumetric engine guide](volumetric.md).
 
 The CPU backend dispatches each saved motion by version. The organic sampler separates authored curves, limb constraints, deterministic spring compilation and mesh deformation. The Animation Studio inspection route uses the saved clip snapshot and its edited timeline. [Organic motion design and measurements](organic-motion.md)
+
+## Artistic motion
+
+The optional artistic score embeds the original organic choreography. Camera-dependent staging and the exposure clock feed the organic solver, then a surface hook adjusts flexible meshes and discrete lighting. Analytic emitters and swept ribbons share the character camera and depth buffer. The editor and export service replay the same saved plan. The pass manifest specifies how to reconstruct the final RGBA sprite. [V4 architecture and measurements](artistic-motion.md)

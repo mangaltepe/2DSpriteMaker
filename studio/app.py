@@ -18,6 +18,11 @@ from .engines import ENGINES, design_from_source
 from .providers import OpenAI, Mock
 from .pixels import decode, uri, normalized
 from .exporting import bundle
+from .volume.engine import design_sheet
+from .volume.spec import DNA, Profile
+from .volume.motion.plan import Choreography, Controls
+from .volume.art.plan import Art
+from .volume.motion.presets import PRESETS as ORGANIC_PRESETS
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = Path(os.getenv("SPRITE_DB", ROOT / "data/studio.sqlite"))
@@ -208,12 +213,6 @@ async def auth(req: Request, b: Cred):
 Dimension = Annotated[int, Field(ge=16, le=256)]
 
 
-from .volume.engine import design_sheet
-from .volume.spec import DNA, Profile
-from .volume.motion.plan import Choreography, Controls
-from .volume.motion.presets import PRESETS as ORGANIC_PRESETS
-
-
 class Generation(Model):
     action: Literal["design", "animate", "regenerate", "resample"]
     engine: Literal["Rig engine", "Image engine", "Volumetric engine"] = "Rig engine"
@@ -228,6 +227,8 @@ class Generation(Model):
     count: int = Field(default=8, ge=1, le=64)
     direction: Direction = "Front"
     camera_yaw: float | None = Field(default=None, ge=-180, le=180)
+    artistic: Art | None = None
+    artistic_enabled: bool | None = None
     score: Choreography | None = None
     motion_controls: Controls | None = None
     profile: Profile = "Stylized RPG"
@@ -279,6 +280,8 @@ async def generate(req: Request, pid: str, b: Generation):
 
     async def run():
         s = b.model_dump()
+        if b.artistic is not None:
+            s["artistic"] = b.artistic.model_dump(exclude_unset=True)
         if b.motion_controls is not None:
             s["motion_controls"] = b.motion_controls.model_dump(exclude_unset=True)
         try:
@@ -504,14 +507,23 @@ async def export(
     layout: Literal["Horizontal", "Vertical", "Grid"] = "Grid",
     columns: int = 4,
     modular: bool = False,
+    artistic_passes: bool = False,
     target: Literal["Sprite pack", "Unity", "Godot"] = "Sprite pack",
 ):
     p = get(req.state.owner, pid)
     if not 0 <= idx < len(p["animations"]):
         raise HTTPException(404, "Animation not found")
     a = p["animations"][idx]
+    args = (a, a["master"], layout, columns, target, modular, artistic_passes)
+    if artistic_passes:
+        if inspection_slots.locked():
+            raise HTTPException(429, "Render slots are busy")
+        async with inspection_slots:
+            archive = await asyncio.to_thread(bundle, *args)
+    else:
+        archive = await asyncio.to_thread(bundle, *args)
     return Response(
-        bundle(a, a["master"], layout, columns, target, modular),
+        archive,
         media_type="application/zip",
         headers={"Content-Disposition": 'attachment; filename="sprite-maker.zip"'},
     )
@@ -564,3 +576,59 @@ async def inspection(req: Request, pid: str, idx: int):
         raise HTTPException(429, "Motion inspection is busy. Try again shortly.")
     async with inspection_slots:
         return await asyncio.to_thread(inspect_clip, clip)
+
+
+@app.get("/api/projects/{pid}/art-pass/{idx}")
+async def art_pass(
+    req: Request,
+    pid: str,
+    idx: int,
+    layer: Literal[
+        "V2",
+        "V3",
+        "character",
+        "character-lit",
+        "shadow",
+        "emissive",
+        "trail",
+        "particles",
+        "effects",
+        "body-anatomy",
+        "body-face",
+        "body-hair",
+        "body-clothes",
+        "body-armor",
+        "body-cape",
+        "body-equipment",
+        "body-ornament",
+    ],
+):
+    from .volume.art.export import plates
+    from .volume.art.render import composite
+
+    project = get(req.state.owner, pid)
+    if not 0 <= idx < len(project["animations"]):
+        raise HTTPException(404, "Clip not found")
+    clip = project["animations"][idx]
+    if (clip.get("motion") or {}).get("version") != "artistic-motion/1":
+        raise HTTPException(400, "Select an artistic clip")
+    if inspection_slots.locked():
+        raise HTTPException(429, "Preview is busy")
+
+    def preview():
+        result = []
+        for row in plates(clip, layer if layer in ("V2", "V3") else None):
+            if layer == "effects":
+                im = composite(row, ("trail", "particles"))
+            elif layer == "character-lit":
+                im = composite(row, ("character", "emissive"))
+            else:
+                im = row["character" if layer in ("V2", "V3") else layer]
+            result.append(uri(im))
+        return result
+
+    async with inspection_slots:
+        try:
+            return await asyncio.to_thread(preview)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc

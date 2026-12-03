@@ -2,12 +2,17 @@
 
 Tarayıcıda bir oyun karakteri tasarla, hareketini düzenle ve şeffaf sprite’lar olarak dışa aktar. **Volumetric Engine**, karakteri bir kez 3B olarak kurar. Pozu, kamerayı veya kare sayısını değiştirdiğinde aynı karakteri CPU üzerinde yeniden piksel sanatı olarak çizer. Hazır karakterleri ve hareketleri API anahtarı olmadan deneyebilirsin.
 
-| Cinder Vow | Meridian Seer | Thorn Courier |
+| Cinder Vow · Ağır kılıç darbesi | Meridian Seer · Ateş büyüsü | Thorn Courier · Kaçış |
 | :---: | :---: | :---: |
-| <img src="examples/organic/presets/heavy-sword-attack.gif" width="192" alt="Cinder Vow kalkanını kaldırıp ağırlığını ön ayağa aktararak kılıcını savuruyor"> | <img src="examples/organic/presets/spell-casting.gif" width="192" alt="Meridian Seer asasını kaldırıyor ve serbest eliyle büyüyü yönlendiriyor"> | <img src="examples/organic/presets/sprint.gif" width="192" alt="Thorn Courier öne eğilerek koşarken pelerini geride dalgalanıyor"> |
-| Ağır kılıç saldırısı | Büyü yapma | Sprint |
+| <img src="examples/artistic/heavy-strike/performance.gif" width="192" alt="Şövalye savuruştan önce kılıcı kaldırıyor, altın yay darbenin yönünü gösteriyor"> | <img src="examples/artistic/fire-release/performance.gif" width="192" alt="Büyücünün kitabının üstünde toplanan ateş ileri fırlıyor"> | <img src="examples/artistic/dodge/performance.gif" width="192" alt="Haydut dengesini alçaltıp yana çekiliyor"> |
 
-Bu üç animasyon, stüdyonun 96×96 pikselde ürettiği 12’şer kareden oluşuyor. [16 hareketin GIF galerisi](examples/organic/presets/) · [Karakterlerin dört yönden görünümü](examples/volumetric/turnarounds.png)
+Üçü de motorun ürettiği 96×96 piksellik, 12 karelik animasyonlar. V4’te hazırlık ve darbe pozlarının ekranda ne kadar kaldığını, bakışın eli ne kadar öncelediğini ve efektin hangi ekleme bağlandığını aynı klipte düzenleyebilirsin. [12 hareketin karşılaştırmaları](examples/artistic/) · [Karakterlerin dört yönden görünümü](examples/volumetric/turnarounds.png)
+
+## Aynı saldırı üç nesilde
+
+![Aynı şövalyenin 12 karelik saldırısı. Solda V2, ortada V3, sağda V4.](examples/artistic/heavy-strike/128.gif)
+
+**Solda V2, ortada V3, sağda V4** var. Kamera, DNA ve oynatma süresi üçünde de aynı. V3’te şövalye dizini büküp ağırlığını aktarır. V4’te hazırlık pozu daha uzun kalır, kılıcın ucunun çizdiği yay temas karesinde görünür. Kılıç izini ve parçacıkları kapatıp yalnızca poz ve zamanlama farkını da izleyebilirsin. [Büyüde ışık açık ve kapalı](examples/artistic/fire-release/lighting.png) · [Yalnız kılıç izi ve kıvılcımlar](examples/artistic/heavy-strike/effects.gif) · [Ölçümler ve sınırlar](docs/artistic-motion.md)
 
 ## İlk sprite sheet’ini üret
 
@@ -22,8 +27,9 @@ python -m uvicorn studio.app:app --host 127.0.0.1 --port 3000
 
 1. **Character Studio** ekranında sağlayıcı olarak **Mock**, motor olarak **Volumetric engine** seç. Karakter açıklamasına `knight` yaz, çözünürlüğü **96** yap ve beş konsept üret. [Stüdyoyu aç](http://127.0.0.1:3000)
 2. Bir konsept seç. **Inspect** ile modeli ve piksel çıktısını karşılaştır, malzemeleri düzenle, ardından **Lock character** ile animasyonda kullanacağın karakteri sabitle.
-3. **Animation Studio** ekranında **Heavy sword attack** ve **12 kare** seç. Zaman çizelgesinde hazırlık pozuna gel. **Edit key poses** ile kalça yüksekliğini değiştirip yeni bir klip oluştur.
-4. **Export** ekranından **Sprite pack** indir. ZIP içindeki `sheet.png` tüm kareleri, `animation.json` ise her karenin konumunu, süresini ve pivotunu içerir. `preview.gif` ile sonucu doğrudan oynatabilirsin.
+3. **Animation Studio** ekranında **Heavy sword attack** ve **12 kare** seç. **Artistic direction → Enable V4 artistic motion** kutusunu aç. **Dark Fantasy** ve **Powerful** seçip animasyonu üret.
+4. **Render pass** menüsünden V3 ile V4’ü karşılaştır. **Edit events and effects** içinde bir olayın başlangıcını sürükle, rengini değiştir ve **Render as new clip** ile yeni sürümü kaydet. **Resample saved motion** kayıtlı planı başka bir açıdan veya kare sayısıyla yerel olarak çizer.
+5. **Export** ekranından **Sprite pack** indir. ZIP içindeki `sheet.png` tüm kareleri, `animation.json` ise her karenin konumunu, süresini ve pivotunu içerir. `preview.gif` ile sonucu doğrudan oynatabilirsin.
 
 ## Aynı yürüyüş, iki hareket sistemi
 
@@ -51,6 +57,8 @@ Aşağıda aynı büyücü, aynı kamera açısından ve aynı 12 anda çizildi.
 | **Godot 4** | Paketi proje klasörüne aç ve `animation.tres` dosyasını bir `AnimatedSprite2D` düğümünün `sprite_frames` alanına ata. |
 | **Unity 2022.3 LTS** | Paketi `Assets` altında aç. `animation.json` dosyasını seç ve **Assets → Import Sprite Maker Animation** komutunu çalıştır. Projede içe aktarma betiğinin tek kopyasını tut. |
 
+V4 klibinde **Include artistic PNG passes** seçeneğini açarsan karakter, ışık, gölge, iz, parçacıklar ve görünür karakter katmanları ayrı PNG dizileri olarak pakete eklenir. Birleştirme sırası `passes/composition.json` içindedir.
+
 Volumetrik dışa aktarımda isteğe bağlı GLB, karakterin dinlenme pozundaki modelini içerir. Şeffaf katman görselleri dört ana görünüm için alınabilir.
 
 ## Docker ve geliştirme
@@ -67,4 +75,4 @@ Projeler SQLite’ta saklanır. Tarayıcının sahiplik çerezi projelere erişi
 python -m unittest discover -s tests -v
 ```
 
-31 otomatik test, hareketin farklı kare sayılarında aynı pozu vermesini, ayak temasını, karakter kimliğini ve dışa aktarılan kareleri de kapsar. Karşılaştırmaları yeniden üretmek için geliştirme ortamına Matplotlib kurup `python -m examples.benchmark_motion` çalıştır. Godot’un düzenlenmiş bir klibi içe aktardığı doğrulandı. Unity paketi dosya düzeyinde, OpenAI akışı ise kontrollü sağlayıcı yanıtlarıyla test edildi. [Doğrulama kaydı](docs/verification.md) · [Mimari](docs/architecture.md) · [MIT lisansı](LICENSE)
+40 otomatik test, hareketin farklı kare sayılarında aynı pozu vermesini, ayak temasını, karakter kimliğini ve dışa aktarılan kareleri de kapsar. V4 karşılaştırmalarını yeniden üretmek için `python -m examples.benchmark_artistic` çalıştır. V3 tanı grafiklerini yeniden üretmek için Matplotlib kurup `python -m examples.benchmark_motion` çalıştır. Godot’un düzenlenmiş bir klibi içe aktardığı doğrulandı. Unity paketi dosya düzeyinde, OpenAI akışı ise kontrollü sağlayıcı yanıtlarıyla test edildi. [Doğrulama kaydı](docs/verification.md) · [Mimari](docs/architecture.md) · [MIT lisansı](LICENSE)

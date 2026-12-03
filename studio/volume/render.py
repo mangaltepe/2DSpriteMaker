@@ -4,6 +4,7 @@ from typing import Protocol
 import numpy as np
 from PIL import Image
 from .model import Model
+from .art.plan import Performance
 from .motion.plan import Choreography
 from .motion.skin import Bindings
 from .motion.solver import Performer
@@ -37,7 +38,7 @@ LEVELS = {
 class Backend(Protocol):
     def frame(
         self,
-        motion: Intent | Choreography,
+        motion: Intent | Choreography | Performance,
         t: float,
         size: tuple[int, int],
         yaw: float,
@@ -143,6 +144,9 @@ class PixelBackend:
         self.model = Model(dna)
         self.bindings = Bindings()
         self.performer = None
+        self.scene = None
+        self.flex = []
+        self.eyes = []
         self.d = dna
         self.ramps = ramps(dna)
         self.layer_names = []
@@ -170,6 +174,20 @@ class PixelBackend:
                 v = v[f].reshape(-1, 3)
                 f = np.arange(len(v)).reshape(-1, 3)
                 n = np.repeat(unit(cross), 3, axis=0)
+            if (
+                mesh.material in ("skin", "cloth", "lining", "hair", "leather")
+                and mesh.layer in ("anatomy", "clothes", "cape", "hair")
+                and np.ptp(v[:, 1]) > 9
+            ):
+                weight = (v[:, 1] - v[:, 1].min()) / np.ptp(v[:, 1])
+                compliance = {"skin": 0.65, "hair": 1.2, "leather": 0.3}.get(
+                    mesh.material, 1.0
+                )
+                self.flex.append(
+                    (mesh.joint, np.arange(offset, offset + len(v)), weight, compliance)
+                )
+            if mesh.layer == "face" and mesh.material in ("ink", "bone"):
+                self.eyes.append(np.arange(offset, offset + len(v)))
             self.bindings.bind(mesh, v, offset, self.model.rig)
             if mesh.layer not in self.layer_names:
                 self.layer_names.append(mesh.layer)
@@ -198,12 +216,36 @@ class PixelBackend:
         if len(self.faces) > 30000:
             raise ValueError("Triangle budget exceeded")
 
-    def frame(self, motion, t, size, yaw, intensity=1, clay=False, layer_maps=None):
+    def frame(
+        self,
+        motion,
+        t,
+        size,
+        yaw,
+        intensity=1,
+        clay=False,
+        layer_maps=None,
+        surface=None,
+    ):
         if len(size) != 2 or min(size) < 16 or max(size) > 256:
             raise ValueError("Canvas outside render limits")
+        if isinstance(motion, Performance):
+            from .art.render import Scene
+
+            if (
+                self.scene is None
+                or self.scene.source is not motion
+                or (self.scene.size, self.scene.yaw, self.scene.amp)
+                != (tuple(size), yaw, intensity)
+            ):
+                self.scene = Scene(self, motion, size, yaw, intensity)
+            return self.scene.render(t, layer_maps)
         w, h = size
         pose = None
-        if isinstance(motion, Choreography):
+        if surface is not None:
+            pose = surface.pose
+            world = pose.world
+        elif isinstance(motion, Choreography):
             if (
                 self.performer is None
                 or self.performer.plan is not motion
@@ -236,6 +278,8 @@ class PixelBackend:
             )
         if pose:
             self.bindings.deform(verts, normals, self.normals, pose)
+        if surface is not None:
+            surface.deform(verts, normals)
         verts[:, 1] *= self.d.height
         points, cam = project(verts, size, yaw)
         pixel, face, z, weight = fragments(points, self.faces, w, h)
@@ -284,6 +328,22 @@ class PixelBackend:
         else:
             rgba[pixel, :3] = self.ramps[mat, shade]
         rgba[pixel, 3] = 255
+        if surface is not None:
+            positions = np.einsum("nij,ni->nj", verts[self.faces[face]], weight)
+            surface.shade(
+                rgba,
+                pixel,
+                face,
+                z,
+                n,
+                shade,
+                edge,
+                positions,
+                cam,
+                depth,
+                normals,
+                light,
+            )
         if layer_maps is not None:
             for i, name in enumerate(self.layer_names):
                 part = np.zeros_like(rgba)

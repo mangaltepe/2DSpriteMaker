@@ -77,6 +77,7 @@ const cfg = {
   layout: "Grid",
   columns: 4,
   modular: false,
+  artistic_passes: false,
 };
 let form = {};
 function reset() {
@@ -103,6 +104,7 @@ function reset() {
     style: "Adventure RPG",
     colors: 0,
   };
+  if (p.animations[ai]?.motion?.version === "artistic-motion/1") selectClip(ai);
 }
 function note(text) {
   $("#toast").textContent = text;
@@ -288,9 +290,7 @@ const title = (t, sub, action = "") =>
 function viewer(anim = false) {
   const d = c(),
     clip = a(),
-    img = anim
-      ? (showLegacy && currentDebug()?.frames[fi]?.legacy) || clip?.frames[fi]
-      : d?.views[dir],
+    img = anim ? stageImage() : d?.views[dir],
     name = anim ? clip?.name : d?.name;
   if (!img)
     return (
@@ -482,15 +482,222 @@ let motionDebug = null,
   playbackRate = 1,
   showLegacy = false;
 const organic = () => a()?.motion?.version === "organic/1";
+let artView = null,
+  artViewRequest = 0;
+const artistic = () => a()?.motion?.version === "artistic-motion/1";
+function stageImage() {
+  if (artView && artView.clip === a()) return artView.frames[fi];
+  return (showLegacy && currentDebug()?.frames[fi]?.legacy) || a()?.frames[fi];
+}
+function artOptions(items, current) {
+  return items
+    .map(
+      (v) =>
+        '<option value="' +
+        esc(v) +
+        '" ' +
+        (String(v) === String(current) ? "selected" : "") +
+        ">" +
+        esc(v === "0" ? "Profile default" : v) +
+        "</option>",
+    )
+    .join("");
+}
+function artControls() {
+  const s = form.artSettings || {};
+  const sel = (k, label, values, def) =>
+    field(
+      label,
+      '<select data-art="' +
+        k +
+        '">' +
+        artOptions(values, s[k] ?? def) +
+        "</select>",
+    );
+  const range = (k, label, def) =>
+    field(
+      label,
+      '<input data-art="' +
+        k +
+        '" type="range" min="0" max="1" step=".05" value="' +
+        (s[k] ?? def) +
+        '">',
+    );
+  return (
+    "<details" +
+    (form.artOn ? " open" : "") +
+    '><summary>Artistic direction</summary><div class="form"><label><input id="art-enabled" type="checkbox" ' +
+    (form.artOn ? "checked" : "") +
+    "> Enable V4 artistic motion</label>" +
+    (form.artOn
+      ? sel(
+          "profile",
+          "Art style",
+          [
+            "Cinematic Pixel Art",
+            "Dark Fantasy",
+            "Stylized Action",
+            "Retro",
+            "Minimalist",
+            "High Detail",
+          ],
+          "Cinematic Pixel Art",
+        ) +
+        sel(
+          "expression",
+          "Expression",
+          [
+            "Grounded",
+            "Powerful",
+            "Elegant",
+            "Fatigued",
+            "Fearful",
+            "Confident",
+          ],
+          "Grounded",
+        ) +
+        sel("exposure", "Exposures", ["ones", "twos", "mixed"], "mixed") +
+        sel("element", "Spell element", ["fire", "lightning"], "fire") +
+        '<div class="twocol">' +
+        [
+          ["pose", "Pose exaggeration", 0.75],
+          ["timing", "Holds and impact", 0.8],
+          ["impact", "Impact emphasis", 1],
+          ["deform", "Flexible deformation", 0.6],
+          ["smear", "Weapon smear", 0.8],
+          ["particles", "Effect density", 0.65],
+          ["lighting", "Local light", 0.8],
+          ["rim", "Rim light", 0.55],
+          ["shadow", "Contact shadow", 0.55],
+          ["outline", "Outline accent", 0.35],
+          ["stabilize", "Pixel stabilization", 0.65],
+        ]
+          .map((x) => range(...x))
+          .join("") +
+        "</div>" +
+        sel(
+          "palette_steps",
+          "Material ramp steps",
+          ["0", "3", "4", "5", "6", "7"],
+          String(s.palette_steps ?? 0),
+        )
+      : "") +
+    "</div></details>"
+  );
+}
+function cueTimeline(cues) {
+  return cues
+    .map(
+      (c, i) =>
+        '<button type="button" class="cue-track" data-act="jumpcue" data-i="' +
+        i +
+        '"><span>' +
+        esc(c.event) +
+        '</span><i><b style="left:' +
+        100 * c.time +
+        "%;width:" +
+        100 * Math.min(c.span, 1 - c.time) +
+        "%;background:" +
+        esc(c.color) +
+        '"></b></i></button>',
+    )
+    .join("");
+}
+function eventEditor() {
+  const cues = form.artSettings?.events || [];
+  const kinds = [
+    "trail",
+    "charge",
+    "fire",
+    "lightning",
+    "projectile",
+    "sparks",
+    "dust",
+    "shockwave",
+    "shield",
+  ];
+  return (
+    '<div id="cue-timeline" aria-label="Event timing">' +
+    cueTimeline(cues) +
+    "</div>" +
+    cues
+      .map(
+        (c, i) =>
+          '<fieldset data-cue="' +
+          i +
+          '"><legend>' +
+          esc(c.event) +
+          '</legend><div class="twocol">' +
+          field(
+            "Start phase",
+            '<input data-cuefield="time" type="range" min="0" max="1" step=".005" value="' +
+              c.time +
+              '"><output>' +
+              c.time.toFixed(3) +
+              "</output>",
+          ) +
+          field(
+            "Duration in phases",
+            '<input data-cuefield="span" type="number" min=".005" max="1" step=".005" value="' +
+              c.span +
+              '">',
+          ) +
+          field(
+            "Effect",
+            '<select data-cuefield="kind">' +
+              artOptions(kinds, c.kind) +
+              "</select>",
+          ) +
+          field(
+            "Attachment",
+            '<select data-cuefield="attachment">' +
+              artOptions(
+                [
+                  "weapon_tip",
+                  "right_hand",
+                  "left_hand",
+                  "left_foot",
+                  "right_foot",
+                  "root",
+                ],
+                c.attachment,
+              ) +
+              "</select>",
+          ) +
+          field(
+            "Colour",
+            '<input type="color" data-cuefield="color" value="' +
+              c.color +
+              '">',
+          ) +
+          field(
+            "Strength",
+            '<input type="range" data-cuefield="strength" min="0" max="1" step=".05" value="' +
+              c.strength +
+              '">',
+          ) +
+          "</div>" +
+          btn("dropcue", "Remove effect", "", "", 'data-i="' + i + '"') +
+          "</fieldset>",
+      )
+      .join("") +
+    btn("addcue", "Add effect", "+") +
+    btn("applyart", "Render as new clip", "check", "primary")
+  );
+}
+
 function selectClip(index) {
   ai = index;
   fi = 0;
   showLegacy = false;
   motionDebug = null;
   const clip = a();
-  form.motionSettings = clip?.motion?.controls
-    ? { ...clip.motion.controls }
-    : null;
+  artView = null;
+  artViewRequest++;
+  form.artOn = artistic();
+  form.artSettings = artistic() ? structuredClone(clip.motion.art) : null;
+  const source = clip?.motion?.base || clip?.motion;
+  form.motionSettings = source?.controls ? { ...source.controls } : null;
   if (!clip?.master?.dna) return;
   Object.assign(form, {
     count: clip.count,
@@ -499,10 +706,8 @@ function selectClip(index) {
     intensity: clip.intensity,
     direction: clip.direction,
     cameraYaw: clip.camera_yaw ?? "",
-    preset: [...home.organic_presets, ...home.presets].includes(
-      clip.motion.action,
-    )
-      ? clip.motion.action
+    preset: [...home.organic_presets, ...home.presets].includes(source.action)
+      ? source.action
       : "Custom",
     motion: clip.brief,
   });
@@ -513,7 +718,7 @@ function selectClip(index) {
   form.h = h;
 }
 function currentDebug() {
-  return motionDebug?.clip === a() ? motionDebug.data : null;
+  return motionDebug && motionDebug.clip === a() ? motionDebug.data : null;
 }
 function skeletonOverlay() {
   const data = currentDebug(),
@@ -695,6 +900,38 @@ function animations() {
         btn("replace", "Replace") +
         btn("delete", "Delete") +
         btn("review", clip.review || "Review clip", "check") +
+        (artistic()
+          ? field(
+              "Render pass",
+              '<select id="art-pass">' +
+                artOptions(
+                  [
+                    "Final",
+                    "V2",
+                    "V3",
+                    "character-lit",
+                    "character",
+                    "effects",
+                    "emissive",
+                    "trail",
+                    "particles",
+                    "shadow",
+                    "body-anatomy",
+                    "body-face",
+                    "body-hair",
+                    "body-clothes",
+                    "body-armor",
+                    "body-cape",
+                    "body-equipment",
+                    "body-ornament",
+                  ],
+                  artView?.clip === clip ? artView.layer : "Final",
+                ) +
+                "</select>",
+            ) +
+            btn("editevents", "Edit events and effects", "edit") +
+            btn("editpose", "Edit organic key poses", "edit")
+          : "") +
         (organic()
           ? btn(
               "inspectmotion",
@@ -765,7 +1002,7 @@ function animations() {
         "Custom",
       ]),
     ) +
-    (master?.dna ? motionControls() : "") +
+    (master?.dna ? motionControls() + artControls() : "") +
     field(
       "Animation description",
       textArea("motion", "Describe the movement…"),
@@ -950,6 +1187,11 @@ function others() {
         (cfg.layout === "Grid"
           ? field("Columns", number("columns", cfg, 1, 64))
           : "") +
+        (artistic()
+          ? '<label><input data-k="artistic_passes" type="checkbox" ' +
+            (cfg.artistic_passes ? "checked" : "") +
+            "> Include artistic PNG passes</label>"
+          : "") +
         (a().master.dna
           ? '<label><input type="checkbox" data-k="modular" ' +
             (cfg.modular ? "checked" : "") +
@@ -963,6 +1205,7 @@ function others() {
           target: cfg.target,
           columns: cfg.columns,
           modular: Boolean(cfg.modular),
+          artistic_passes: Boolean(cfg.artistic_passes),
         }) +
         '">' +
         icon("export") +
@@ -1030,6 +1273,8 @@ async function generate(action, index, score = null) {
     camera_yaw: form.cameraYaw === "" ? null : +form.cameraYaw,
     animation: ai,
     score,
+    artistic_enabled: !!form.artOn,
+    artistic: form.artOn ? form.artSettings || {} : null,
     motion_controls: form.motionSettings || null,
   };
   const pid = p.id;
@@ -1086,8 +1331,7 @@ function playback() {
         return;
       }
       fi = (fi + 1) % a().frames.length;
-      $("#stageimg").src =
-        (showLegacy && currentDebug()?.frames[fi]?.legacy) || a().frames[fi];
+      $("#stageimg").src = stageImage();
       $(".motion-overlay")?.remove();
       $(".artbox").insertAdjacentHTML("beforeend", skeletonOverlay());
       if ($("#phase-label") && currentDebug())
@@ -1315,6 +1559,7 @@ document.addEventListener("input", (e) => {
   if (!k) return;
   const obj = Object.hasOwn(cfg, k) ? cfg : form;
   obj[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  if (k === "preset" && form.artSettings) delete form.artSettings.events;
   if (k === "preset" && p?.master?.dna && form.preset !== "Custom") {
     form.loop = [
       "Idle",
@@ -1331,7 +1576,10 @@ document.addEventListener("input", (e) => {
   }
   if (["count", "fps"].includes(k) && $("#duration"))
     $("#duration").value = (form.count / form.fps).toFixed(3);
-  if (["columns", "modular"].includes(k) && $("a.download")) {
+  if (
+    ["columns", "modular", "artistic_passes"].includes(k) &&
+    $("a.download")
+  ) {
     const url = new URL($("a.download").href);
     url.searchParams.set(k, cfg[k]);
     $("a.download").href = url;
@@ -1339,6 +1587,58 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   try {
+    if (e.target.id === "art-enabled") {
+      form.artOn = e.target.checked;
+      draw();
+      return;
+    }
+    if (e.target.dataset.art) {
+      form.artSettings ??= {};
+      const key = e.target.dataset.art;
+      form.artSettings[key] =
+        e.target.type === "range" || key === "palette_steps"
+          ? Number(e.target.value)
+          : e.target.value;
+      if (key === "element" && form.artSettings.events)
+        for (const cue of form.artSettings.events) {
+          if (["fire", "lightning"].includes(cue.kind))
+            cue.kind = e.target.value;
+          if (["charge", "fire", "lightning"].includes(cue.kind))
+            cue.color = e.target.value === "fire" ? "#ff9953" : "#81c9ff";
+        }
+    }
+    if (e.target.dataset.cuefield) {
+      const key = e.target.dataset.cuefield,
+        row = e.target.closest("[data-cue]");
+      form.artSettings.events[+row.dataset.cue][key] = [
+        "time",
+        "span",
+        "strength",
+      ].includes(key)
+        ? +e.target.value
+        : e.target.value;
+      $("#cue-timeline").innerHTML = cueTimeline(form.artSettings.events);
+      if (key === "time")
+        row.querySelector("output").textContent = Number(
+          e.target.value,
+        ).toFixed(3);
+    }
+    if (e.target.id === "art-pass") {
+      stop();
+      const clip = a(),
+        layer = e.target.value,
+        token = ++artViewRequest;
+      if (layer === "Final") artView = null;
+      else {
+        const frames = await api(
+          route("art-pass/" + ai + "?layer=" + encodeURIComponent(layer)),
+        );
+        if (clip !== a() || token !== artViewRequest) return;
+        artView = { clip, layer, frames };
+      }
+      draw();
+      return;
+    }
     if (e.target.dataset.motion) {
       form.motionSettings ??= {};
       form.motionSettings[e.target.dataset.motion] =
@@ -1525,9 +1825,46 @@ document.addEventListener("click", async (e) => {
       case "legacy":
         showLegacy = !showLegacy;
         break;
+      case "editevents":
+        stop();
+        form.artOn = true;
+        form.artSettings ??= structuredClone(a().motion.art);
+        form.artSettings.events ??= structuredClone(
+          a().motion.art.events || [],
+        );
+        dialog(
+          "Animation events",
+          '<div id="cue-list">' + eventEditor() + "</div>",
+        );
+        break;
+      case "jumpcue":
+        document.querySelector('[data-cue="' + i + '"] input').focus();
+        return;
+      case "dropcue":
+        form.artSettings.events.splice(i, 1);
+        $("#cue-list").innerHTML = eventEditor();
+        break;
+      case "addcue":
+        if (form.artSettings.events.length >= 16)
+          throw Error("A plan supports 16 events.");
+        form.artSettings.events.push({
+          event: "impact",
+          time: 0.5,
+          span: 0.2,
+          kind: "sparks",
+          attachment: "right_hand",
+          color: "#ffd685",
+          strength: 0.8,
+        });
+        $("#cue-list").innerHTML = eventEditor();
+        break;
+      case "applyart":
+        await generate("resample");
+        $("#modal").close();
+        break;
       case "editpose":
         stop();
-        scoreDraft = structuredClone(a().motion);
+        scoreDraft = structuredClone(a().motion.base || a().motion);
         dialog(
           "Motion key poses",
           field(

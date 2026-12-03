@@ -1,0 +1,320 @@
+{
+  "version": "artistic-motion/1",
+  "base": {
+    "version": "organic/1",
+    "action": "Shield defense",
+    "duration": 1.25,
+    "periodic": false,
+    "controls": {
+      "personality": "Natural",
+      "weight": 1.0,
+      "anticipation": 1.0,
+      "follow_through": 1.0,
+      "secondary": 1.0,
+      "grounding": 1.0
+    },
+    "limits": {
+      "knee": [
+        2.0,
+        153.0
+      ],
+      "elbow": [
+        8.0,
+        148.0
+      ]
+    },
+    "beats": [
+      {
+        "t": 0.0,
+        "phase": "settle",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.22,
+        "phase": "raise",
+        "root": [
+          -5.0,
+          -18.0,
+          4.0
+        ],
+        "support": -0.75,
+        "torso": [
+          17.0,
+          -31.0,
+          -8.0
+        ],
+        "gaze": [
+          -8.0,
+          18.0,
+          2.0
+        ],
+        "right": [
+          15.0,
+          -22.0,
+          0.0
+        ],
+        "left": [
+          0.0,
+          -8.0,
+          32.0
+        ],
+        "wrist": [
+          -15.0,
+          0.0,
+          -32.0
+        ],
+        "tension": 1.0,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.48,
+        "phase": "brace",
+        "root": [
+          -5.0,
+          -18.0,
+          4.0
+        ],
+        "support": -0.75,
+        "torso": [
+          17.0,
+          -31.0,
+          -8.0
+        ],
+        "gaze": [
+          -8.0,
+          18.0,
+          2.0
+        ],
+        "right": [
+          15.0,
+          -22.0,
+          0.0
+        ],
+        "left": [
+          0.0,
+          -8.0,
+          32.0
+        ],
+        "wrist": [
+          -15.0,
+          0.0,
+          -32.0
+        ],
+        "tension": 1.0,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 0.56,
+        "phase": "block",
+        "root": [
+          -7.0,
+          -23.0,
+          -3.0
+        ],
+        "support": -0.75,
+        "torso": [
+          2.0,
+          -40.0,
+          -12.0
+        ],
+        "gaze": [
+          -8.0,
+          18.0,
+          2.0
+        ],
+        "right": [
+          15.0,
+          -22.0,
+          0.0
+        ],
+        "left": [
+          0.0,
+          -8.0,
+          32.0
+        ],
+        "wrist": [
+          -15.0,
+          0.0,
+          -32.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.95
+      },
+      {
+        "t": 0.77,
+        "phase": "press",
+        "root": [
+          -5.0,
+          -18.0,
+          4.0
+        ],
+        "support": -0.75,
+        "torso": [
+          17.0,
+          -31.0,
+          -8.0
+        ],
+        "gaze": [
+          -8.0,
+          18.0,
+          2.0
+        ],
+        "right": [
+          15.0,
+          -22.0,
+          0.0
+        ],
+        "left": [
+          0.0,
+          -8.0,
+          32.0
+        ],
+        "wrist": [
+          -15.0,
+          0.0,
+          -32.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      },
+      {
+        "t": 1.0,
+        "phase": "recover",
+        "root": [
+          0.0,
+          -5.0,
+          0.0
+        ],
+        "support": 0.0,
+        "torso": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "gaze": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "right": [
+          8.0,
+          -37.0,
+          10.0
+        ],
+        "left": [
+          -8.0,
+          -35.0,
+          12.0
+        ],
+        "wrist": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tension": 0.16,
+        "tangents": null,
+        "impact": 0.0
+      }
+    ],
+    "gait": null,
+    "steps": []
+  },
+  "art": {
+    "profile": "Cinematic Pixel Art",
+    "expression": "Grounded",
+    "pose": 0.75,
+    "timing": 0.8,
+    "impact": 1.0,
+    "deform": 0.6,
+    "smear": 0.8,
+    "particles": 0.65,
+    "lighting": 0.8,
+    "rim": 0.55,
+    "outline": 0.35,
+    "palette_steps": 0,
+    "stabilize": 0.65,
+    "shadow": 0.55,
+    "exposure": "mixed",
+    "element": "fire",
+    "accents": [],
+    "retouches": [],
+    "events": [
+      {
+        "event": "shield_activate",
+        "time": 0.42000000000000004,
+        "span": 0.29,
+        "kind": "shield",
+        "attachment": "left_hand",
+        "seed": 0,
+        "color": "#8ad5da",
+        "strength": 1.0,
+        "space": "attached",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "depth": "test",
+        "size_curve": [
+          1.0,
+          1.0
+        ],
+        "opacity_curve": [
+          1.0,
+          1.0
+        ],
+        "ramp": null,
+        "gravity": 0.0,
+        "turbulence": 1.0,
+        "light": 0.6
+      }
+    ]
+  }
+}

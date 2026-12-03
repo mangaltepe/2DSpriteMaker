@@ -5,6 +5,9 @@ from math import pi
 import numpy as np
 from .rig import joints
 
+# Centres of the terminal mesh sections in right-hand coordinates (cm).
+WEAPON_TIPS = {"staff": (7, 73, 2), "sword": (22, 57, 4), "dagger": (17, 31, 4)}
+
 
 @dataclass
 class Mesh:
@@ -610,6 +613,7 @@ class Model:
 
     def weapon(self):
         d = self.d
+        tip_x, tip_y, tip_z = WEAPON_TIPS[d.weapon]
         if d.weapon == "staff":
             self.loft(
                 "Rhand",
@@ -641,7 +645,11 @@ class Model:
                 "Rhand",
                 "equipment",
                 "crystal",
-                [(59, 0.5, 0.5, 7, 2), (65, 4.5, 4, 7, 2), (73, 0.5, 0.5, 7, 2)],
+                [
+                    (59, 0.5, 0.5, 7, 2),
+                    (65, 4.5, 4, 7, 2),
+                    (tip_y, 0.5, 0.5, tip_x, tip_z),
+                ],
                 6,
                 smooth=False,
             )
@@ -669,7 +677,7 @@ class Model:
                     (6, 2.6, 1.6, 2, 2),
                     (12, 4.4, 2.3, 4, 2),
                     (37 if long else 21, 3.3, 1.8, 14 if long else 10, 3),
-                    (57 if long else 31, 0.25, 0.25, 22 if long else 17, 4),
+                    (tip_y, 0.25, 0.25, tip_x, tip_z),
                 ],
                 4,
                 smooth=False,
