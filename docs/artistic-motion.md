@@ -99,3 +99,7 @@ Sanatsal yönetmen etkin bir sağlayıcıyla koreografi ve görsel yönlendirmey
 - Editör sık kullanılan parametreleri gösterir. Özel renk rampaları, ivmeler, faz vurguları ve derinlik denetimli piksel düzeltmeleri yapısal plan üzerinden tanımlanır. Unity paketi dosya düzeyinde test edildi. Bu sürüm için Unity Editor’da oynatma ve bağımsız sanatçı değerlendirmesi yapılmadı.
 
 PixelFX’in eylem fazları, basamaklı pozlama, tohumlu parçacıklar ve ışık birleştirmesi incelendi. Bu depodaki V4 denklemleri, efekt çizimleri, karakterler ve örnekler projede üretildi. PixelFX kodu, fontu veya görselleri dağıtıma alınmadı. [İncelenen PixelFX revizyonu](https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826) · [Lisans ve bildirimler](https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/NOTICE.md)
+
+### Silüet kalite ölçümleri
+
+Art critic ayrıca karakterin alfa maskesinden boş kareleri, kenara temas eden kareleri, piksel alanının aralığını, komşu silüetlerin IoU değerini, merkez hareketini ve tekrarlanan maskeleri alır. Bunlar otomatik uyarılardır; kasıtlı beklemeleri veya perspektif değişikliklerini hata olarak sınıflandırmaz. VFX, ayrı karakter geçişi bulunduğunda ölçüm dışında kalır.

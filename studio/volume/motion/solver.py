@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 from .curves import Curve, RotationCurve, rotation, transform
 from .constraints import feet, solve_chain
+from .dynamics import bake_springs, sample_springs
 from ..rig import quaternion_matrix
 
 
@@ -100,7 +101,7 @@ class Performer:
             ten,
             plan.periodic,
         )
-        self.springs = self.bake_secondary()
+        self.springs, self.spring_rates = self.bake_secondary()
 
     def time(self, t):
         return t % 1 if self.plan.periodic else np.clip(t, 0, 1)
@@ -139,7 +140,7 @@ class Performer:
         return v
 
     def bake_secondary(self):
-        # Fixed physical clock. Replay a cyclic drive until the damped transient has settled.
+        # Fixed physical clock. Solve the periodic spring orbit without warm-up.
         n = max(48, round(self.plan.duration * 96))
         dt = self.plan.duration / n
         drive = []
@@ -174,29 +175,15 @@ class Performer:
         w = np.array([10.0, 8.0, 14.0, 17.0, 16.0, 9.0, 12.0, 19.0]) / np.sqrt(
             self.mass
         )
-        displacement = np.zeros(8)
-        speed = np.zeros(8)
-        output = np.zeros((n + 1, 8))
-        repeats = (
-            max(2, int(np.ceil(4 / self.plan.duration))) if self.plan.periodic else 1
-        )
-        for _ in range(repeats):
-            output[0] = displacement
-            for i in range(n):
-                speed += dt * (
-                    -force[i] * 0.44 - w * w * displacement - 1.55 * w * speed
-                )
-                displacement += dt * speed
-                output[i + 1] = displacement
-        if self.plan.periodic:
-            output[-1] = output[0]
-        return output * self.plan.controls.secondary
+        values, rates = bake_springs(force, w, dt, self.plan.periodic)
+        scale = self.plan.controls.secondary
+        return values * scale, rates * scale
 
     def sample(self, t):
         t = self.time(t)
-        idx = t * (len(self.springs) - 1)
-        i = min(int(idx), len(self.springs) - 2)
-        spring = self.springs[i] + (self.springs[i + 1] - self.springs[i]) * (idx - i)
+        spring = sample_springs(
+            self.springs, self.spring_rates, t, self.plan.duration
+        )
         return self._pose(t, spring)
 
     def _pose(self, t, spring):
