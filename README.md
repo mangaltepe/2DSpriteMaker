@@ -1,95 +1,174 @@
-# PixelAsset MCP / 2D Sprite Maker
+<div align="center">
 
-**PixelAsset MCP v1.0.0-rc.1** — Yerel Docker tabanlı, AI ajanlarının karakter, animasyon ve büyü efekti üretebildiği 30 araçlı MCP motoru. [Hızlı kurulum ve gerçek ajan testi](docs/quickstart.md) · [Benchmark](docs/agent-benchmark.md). Bu sürüm yayın adayıdır; mevcut web stüdyosu aşağıda korunmaktadır.
+# PixelAsset MCP
 
-## 2D Sprite Maker (web studio)
+**Build game assets with your AI agent.**
 
-Tarayıcıda bir oyun karakteri tasarla, hareketini düzenle ve şeffaf sprite’lar olarak dışa aktar. **Volumetric Engine**, karakteri bir kez 3B olarak kurar. Pozu, kamerayı veya kare sayısını değiştirdiğinde aynı karakteri CPU üzerinde yeniden piksel sanatı olarak çizer. Hazır karakterleri ve hareketleri API anahtarı olmadan deneyebilirsin.
+Local, editable pixel-art characters, animation and visual effects through the Model Context Protocol.
 
-## V5 ile bir karakteri taslaktan animasyona taşı
+![Release candidate](https://img.shields.io/badge/version-1.0.0--rc.1-8b344d)
+![MCP](https://img.shields.io/badge/MCP-30%20tools-5865F2)
+![Docker](https://img.shields.io/badge/Docker-local-2496ED)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-![Beş farklı V5 karakterinin aynı 12 karelik yürüyüşü](examples/generative/walk.gif)
+[Quickstart](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/quickstart.md) · [Source](https://github.com/mangaltepe/2DSpriteMaker/tree/feature/pixelasset-mcp) · [CI](https://github.com/mangaltepe/2DSpriteMaker/actions) · [Benchmark](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/agent-benchmark.md)
 
-Soldan sağa **Lumen Moth**, **Kiln Cantor**, **Reed Pilot**, **Meridian Reader** ve **Coral Herald** aynı yürüyüşü yapıyor. Kanatlar, çan, geniş kenarlı şapka, uzun cübbe ve mercan dalları karakterlerin kendi 3B geometrisinde tanımlı. Her karakterin dört görünümü ve yürüyüşü aynı kayıtlı DNA’dan çizildi. [Dört yönden karşılaştır](examples/generative/turnarounds.png) · [32 px](examples/generative/native-32.png) · [96 px](examples/generative/native-96.png) · [256 px](examples/generative/native-256.png)
+</div>
 
-1. **Character Studio → Volumetric engine → Character design → Progressive V5** seç. **Mock** ile beş yerel tasarımı anahtarsız deneyebilir, **OpenAI** ile kendi tarifini ve isteğe bağlı referans görsellerini kullanabilirsin.
-2. Beş taslaktan birini seç. **Develop** sıradaki aşamayı işler. **Finish selected design** kalan aşamaları sırayla tamamlar. Her aşama kaydedilir.
-3. **Inspect** içinde bir parçayı gizle, kilitle, geometrisini düzenle veya yalnız o parçaya bir değişiklik tarifi ver. **Saved stages and revision history** ile eski bir aşamayı aç. **Download character design** DNA, dört görünüm, portre, kil modeli önizlemesi ve GLB içeren ZIP dosyasını indirir.
-4. İnsansı tasarımını **Lock character** ile sabitle. **Animation Studio** içinde aynı karakterle V3 veya V4 klibi üret. Kamerayı ve kare sayısını yeniden örneklemek için yeni bir karakter üretmeye gerek yok. [Aşama aşama örnek](examples/generative/progression.png) · [V5 teknik rehberi ve sınırlar](docs/generative-design.md)
+> **Release candidate:** PixelAsset MCP is currently available on the **feature/pixelasset-mcp** branch. The previous web studio remains on main. Automated Linux amd64 engine, Docker and MCP integration tests passed; live Codex/Claude testing and visual evaluation are still pending. A public registry image has not been published yet.
 
-## V4 ile hareket ve efekt örnekleri
+## What is PixelAsset?
 
-| Cinder Vow · Ağır kılıç darbesi | Meridian Seer · Ateş büyüsü | Thorn Courier · Kaçış |
+PixelAsset is a local game-asset engine that gives AI agents structured tools to build, inspect, revise and export pixel-art assets. Instead of generating unrelated images for every frame, it saves a character's geometry, materials and rig as reusable data and renders that same character across poses and camera angles.
+
+- **Characters:** original volumetric geometry, modular anatomy, clothing, equipment, material palettes and lighting.
+- **Animation:** 16 motion presets or authored choreography, inverse kinematics, foot contacts, editable beats and artistic controls.
+- **VFX:** six composable procedural primitives, up to 16 layers and 768 particles, with editable curves and seeded effects.
+- **Local execution:** CPU rendering, Docker isolation, no engine-side AI API key or hosted rendering service.
+- **Repeatable outputs:** transparent PNG sprites, sprite sheets, animation metadata and editable JSON sources. Edits produce new asset IDs rather than overwriting the original.
+
+Your MCP client supplies the AI model; any subscription or model charges depend on that client.
+
+## Engine gallery
+
+The following are existing renders from the underlying engine, not new live Codex or Claude benchmark outputs.
+
+![Five independently designed characters using the same walk animation](examples/generative/walk.gif)
+
+| Heavy sword attack | Spell casting | Dodge |
 | :---: | :---: | :---: |
-| <img src="examples/artistic/heavy-strike/performance.gif" width="192" alt="Şövalye savuruştan önce kılıcı kaldırıyor, altın yay darbenin yönünü gösteriyor"> | <img src="examples/artistic/fire-release/performance.gif" width="192" alt="Büyücünün kitabının üstünde toplanan ateş ileri fırlıyor"> | <img src="examples/artistic/dodge/performance.gif" width="192" alt="Haydut dengesini alçaltıp yana çekiliyor"> |
+| <img src="examples/artistic/heavy-strike/performance.gif" width="160" alt="Heavy sword attack"> | <img src="examples/artistic/fire-release/performance.gif" width="160" alt="Spell casting"> | <img src="examples/artistic/dodge/performance.gif" width="160" alt="Dodge"> |
 
-Üçü de motorun ürettiği 96×96 piksellik, 12 karelik animasyonlar. V4’te hazırlık ve darbe pozlarının ekranda ne kadar kaldığını, bakışın eli ne kadar öncelediğini ve efektin hangi ekleme bağlandığını aynı klipte düzenleyebilirsin. [12 hareketin karşılaştırmaları](examples/artistic/) · [Karakterlerin dört yönden görünümü](examples/volumetric/turnarounds.png)
+[Character turnarounds](examples/generative/turnarounds.png) · [Artistic motion examples](examples/artistic/) · [Original geometry design](docs/generative-design.md)
 
-## Aynı saldırı üç nesilde
+## Quickstart
 
-![Aynı şövalyenin 12 karelik saldırısı. Solda V2, ortada V3, sağda V4.](examples/artistic/heavy-strike/128.gif)
+Requirements: Git, Docker (Linux containers), and an installed, authenticated MCP-compatible client such as Codex CLI or Claude Code.
 
-**Solda V2, ortada V3, sağda V4** var. Kamera, DNA ve oynatma süresi üçünde de aynı. V3’te şövalye dizini büküp ağırlığını aktarır. V4’te hazırlık pozu daha uzun kalır, kılıcın ucunun çizdiği yay temas karesinde görünür. Kılıç izini ve parçacıkları kapatıp yalnızca poz ve zamanlama farkını da izleyebilirsin. [Büyüde ışık açık ve kapalı](examples/artistic/fire-release/lighting.png) · [Yalnız kılıç izi ve kıvılcımlar](examples/artistic/heavy-strike/effects.gif) · [Ölçümler ve sınırlar](docs/artistic-motion.md)
-
-## İlk sprite sheet’ini üret
-
-Python 3.12 ile depo kökünde çalıştır. Windows PowerShell’de sanal ortamı etkinleştirmek için `.\.venv\Scripts\Activate.ps1` kullan.
+Clone the release-candidate branch:
 
 ```sh
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn studio.app:app --host 127.0.0.1 --port 3000
+git clone -b feature/pixelasset-mcp https://github.com/mangaltepe/2DSpriteMaker.git PixelAsset
+cd PixelAsset
 ```
 
-1. **Character Studio** ekranında sağlayıcı olarak **Mock**, motor olarak **Volumetric engine** seç. Karakter açıklamasına `knight` yaz, çözünürlüğü **96** yap ve beş konsept üret. [Stüdyoyu aç](http://127.0.0.1:3000)
-2. Bir konsept seç. **Inspect** ile modeli ve piksel çıktısını karşılaştır, malzemeleri düzenle, ardından **Lock character** ile animasyonda kullanacağın karakteri sabitle.
-3. **Animation Studio** ekranında **Heavy sword attack** ve **12 kare** seç. **Artistic direction → Enable V4 artistic motion** kutusunu aç. **Dark Fantasy** ve **Powerful** seçip animasyonu üret.
-4. **Render pass** menüsünden V3 ile V4’ü karşılaştır. **Edit events and effects** içinde bir olayın başlangıcını sürükle, rengini değiştir ve **Render as new clip** ile yeni sürümü kaydet. **Resample saved motion** kayıtlı planı başka bir açıdan veya kare sayısıyla yerel olarak çizer.
-5. **Export** ekranından **Sprite pack** indir. ZIP içindeki `sheet.png` tüm kareleri, `animation.json` ise her karenin konumunu, süresini ve pivotunu içerir. `preview.gif` ile sonucu doğrudan oynatabilirsin.
+### Windows / Docker Desktop
 
-## Aynı yürüyüş, iki hareket sistemi
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-pixelasset.ps1 -Client codex -Build
+```
 
-Aşağıda aynı büyücü, aynı kamera açısından ve aynı 12 anda çizildi. **Solda önceki hareket sistemi, sağda organik hareket motoru** var. Asa taşıyan kolun salınımını ve gövdenin destek ayağına doğru kayışını karşılaştır.
+For Claude Code, use `-Client claude` instead. For a different output folder, use `-Output "D:\PixelAssetOutput"`.
 
-<img src="examples/organic/arcanist/128/12.gif" width="384" alt="Büyücünün 12 karelik yürüyüşü, solda eski ve sağda organik hareket sistemiyle yan yana">
+### Linux / macOS
 
-**Inspect motion** iskeleti, yere basan ayağı, ağırlık merkezi izini ve ekipmanın ucunun izlediği yolu gösterir. **Resample saved motion** ile aynı hareket planını başka bir kamera açısından veya 32 kareyle yeniden çizebilirsin. Bu işlem yereldir. Üç karakter için 64–256 piksel ve 8–64 kare aralığında 72 karşılaştırma bulunur. [Hareket raporu](docs/organic-motion.md) · [Ayak ve eklem grafikleri](examples/organic/arcanist/trajectories.png) · [Karşılaştırma arşivi](examples/organic/)
+```bash
+bash scripts/setup-pixelasset.sh codex "$HOME/PixelAssetOutput" --build
+```
 
-## Hangi motoru seçmeli?
+Replace `codex` with `claude` for Claude Code. Only Linux amd64 has automated container coverage at present.
 
-| Motor | Ne zaman kullanılır? | Karakteri nasıl üretir? |
-| --- | --- | --- |
-| **Volumetric engine** | Aynı karakteri farklı açılardan çizmek, zırhı veya pelerini ayrı düzenlemek için | Karakter DNA’sından 3B geometri kurar. 23 eklemli iskelet, ayak teması ve kumaş hareketi çözülür, ardından model sınırlı bir paletle piksel ızgarasına çizilir. |
-| **Rig engine** | 2B şekilleri, kemikleri ve renkleri doğrudan düzenlemek için | Katmanlı piksel geometrisini ve poz anahtarlarını JSON tanımından çizer. |
-| **Image engine** | Referans görsellerden üretim yapmak için | Kaydedilmiş karakter görünümlerini sağlayıcıya referans olarak iletir. Kareler arasındaki tutarlılık model çıktısına bağlıdır. |
+Restart the client after registration. The default output directory is `PixelAssetOutput` in your home directory (or the directory you supplied on Linux/macOS). Do not mount your entire home directory.
 
-**Mock** yerel örnekleri çalıştırır. Kendi karakter veya hareket tarifini AI ile yorumlatmak için **Settings** ekranından OpenAI anahtarını gir. Planlama ve görsel değerlendirme `gpt-4.1`, görsel üretimi `gpt-image-1` erişimi gerektirir. Volumetrik motorda bir hareket planı kaydedildikten sonra kareleri stüdyo üretir. [Volumetrik motor](docs/volumetric.md) · [2B karakter ve animasyon şeması](docs/dsl.md)
+### Prebuilt test image
 
-## Oyuna aktarım
+A successful [verification run](https://github.com/mangaltepe/2DSpriteMaker/actions/runs/47327386249) provides a Linux amd64 Docker image artifact and sample assets. Download `pixelasset-mcp-linux-amd64`, extract the ZIP, verify the archive against SHA256SUMS, then run:
 
-| Hedef | Pakette ne var? |
+```sh
+docker load -i pixelasset-mcp-linux-amd64.tar.gz
+```
+
+Run the setup script without the build option afterwards. GitHub Actions artifacts expire; if the download is unavailable, use the source build above.
+
+[Full setup instructions](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/quickstart.md)
+
+## Try your first prompt
+
+> Use PixelAsset MCP to create an original adult fantasy mage with burgundy clothing and a silver staff. Design editable geometry, inspect multiple angles and revise the character if necessary. Then produce a 16-frame walk, 24-frame spell-casting animation and a separate layered fire effect. Preserve the character identity, export transparent PNG sprite sheets and report the actual asset IDs and output paths.
+
+The agent should use the engine's tools rather than generate unrelated images or invent output files.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U["User"] --> A["Codex / Claude / MCP client"]
+    A <-->|"MCP stdio"| S["PixelAsset Docker container"]
+    S --> C["Character geometry + rig"]
+    S --> M["Choreography + animation"]
+    S --> V["Layered VFX"]
+    C --> R["CPU renderer"]
+    M --> R
+    V --> R
+    R --> O["Local PNG + JSON workspace"]
+```
+
+The agent can iterate: create, inspect a rendered preview, edit the underlying data, and render again. Preview images are available through MCP; whether the model can see them depends on its client.
+
+## MCP tool catalog
+
+| Group | Tools |
 | --- | --- |
-| **Sprite pack** | Şeffaf PNG kareleri, yatay, dikey veya ızgara düzeninde sprite sheet, animasyon JSON’u ve GIF önizlemesi. Volumetrik kliplerde karakter DNA’sı ve hareket planı da pakete girer. |
-| **Godot 4** | Paketi proje klasörüne aç ve `animation.tres` dosyasını bir `AnimatedSprite2D` düğümünün `sprite_frames` alanına ata. |
-| **Unity 2022.3 LTS** | Paketi `Assets` altında aç. `animation.json` dosyasını seç ve **Assets → Import Sprite Maker Animation** komutunu çalıştır. Projede içe aktarma betiğinin tek kopyasını tut. |
+| Discovery and workspace (4) | `list_capabilities`, `list_assets`, `inspect_asset`, `review_asset` |
+| Basic character tools (4) | `create_character`, `inspect_character`, `edit_character`, `preview_asset` |
+| Creative geometry (7) | `get_design_schema`, `create_design`, `inspect_design`, `patch_design`, `edit_component`, `set_lighting`, `preview_design` |
+| Animation (9) | `get_motion_schema`, `analyze_animation`, `render_animation`, `get_animation_schema`, `create_motion`, `edit_motion`, `inspect_motion_draft`, `preview_motion`, `render_motion` |
+| VFX (6) | `render_effect`, `get_effect_schema`, `create_effect`, `inspect_effect`, `edit_effect`, `preview_effect` |
 
-V4 klibinde **Include artistic PNG passes** seçeneğini açarsan karakter, ışık, gölge, iz, parçacıklar ve görünür karakter katmanları ayrı PNG dizileri olarak pakete eklenir. Birleştirme sırası `passes/composition.json` içindedir.
+**30 tools** in total. Creative geometry supports loft, extrude, Bézier, revolve, mesh and compose. Standalone effects support particles, ring, orb, bolt, arc and beam.
 
-Volumetrik dışa aktarımda isteğe bağlı GLB, karakterin dinlenme pozundaki modelini içerir. Şeffaf katman görselleri dört ana görünüm için alınabilir.
+## Output format
 
-## Docker ve geliştirme
+Each generated asset is stored under its own ID. Files vary by asset type:
 
-```sh
-docker build -t sprite-maker .
-docker volume create sprite-data
-docker run --rm -p 127.0.0.1:3000:3000 -v sprite-data:/app/data sprite-maker
+```text
+PixelAssetOutput/
+└── <asset-id>/
+    ├── preview.png
+    ├── sheet.png
+    ├── animation.json
+    ├── frames/
+    ├── character.json
+    ├── design-sheet.png
+    ├── motion-draft.json
+    └── vfx-source.json
 ```
 
-Projeler SQLite’ta saklanır. Tarayıcının sahiplik çerezi projelere erişim sağlar. API anahtarları bir saat boyunca sunucu belleğinde tutulur. Dağıtımda tek Uvicorn worker kullan, veri dizinini kalıcı tut ve HTTPS ters vekilinin arkasında `SPRITE_HTTPS=1` ayarla. Özel bir kök sertifika kullanan derleme ortamları, güvenilen CA paketini BuildKit’in `build_ca` secret’ı ile verebilir. [Ortam ayarları](.env.example)
+Use the PNGs and frame metadata in your game engine. MCP exports are currently PNG/JSON, not native Unity or Godot animation assets. Character DNA and motion/FX source files allow further edits.
 
-```sh
-python -m unittest discover -s tests -v
-```
+## Verification and roadmap
 
-50 otomatik test, aşamadan devam etmeyi, kilitli parçaları, geometri bütçesini, yüzeye bağlı ayrıntıları, hareketin farklı kare sayılarında aynı pozu vermesini, ayak temasını, karakter kimliğini ve dışa aktarılan kareleri de kapsar. Beş V5 tasarımını ve yürüyüş GIF’ini yeniden üretmek için `python -m examples.benchmark_design` çalıştır. V4 karşılaştırmalarını yeniden üretmek için `python -m examples.benchmark_artistic` çalıştır. V3 tanı grafiklerini yeniden üretmek için Matplotlib kurup `python -m examples.benchmark_motion` çalıştır. Godot’un düzenlenmiş bir klibi içe aktardığı doğrulandı. Unity paketi dosya düzeyinde, OpenAI akışı ise kontrollü sağlayıcı yanıtlarıyla test edildi. [Doğrulama kaydı](docs/verification.md) · [Mimari](docs/architecture.md) · [MIT lisansı](LICENSE)
+| Milestone | Status |
+| --- | --- |
+| MCP and Docker foundation | Automated tests passed |
+| Agent tools and asset inspection | Automated tests passed |
+| Creative geometry and material editing | Automated tests passed |
+| Editable motion and animation | Automated tests passed |
+| Layered VFX | Automated tests passed |
+| Scripted agent benchmark | 19/19 technical checks passed |
+| v1.0 release candidate | Automated tests passed |
+| Live Codex and Claude tests | Pending |
+| Independent visual quality assessment | Pending |
+| Public Docker registry release | Pending |
+
+The scripted benchmark uses the MCP SDK, not a live LLM. Technical success is not a guarantee of artistic quality. See the [benchmark protocol](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/agent-benchmark.md) to run your own comparison.
+
+## Security and limitations
+
+The recommended container configuration disables network access, uses a read-only container filesystem and mounts only a dedicated output directory. The engine accepts bounded structured data, not arbitrary executable code. There is no telemetry. AI client authentication remains outside the engine. Standalone VFX cannot yet attach automatically to the character rig. Windows registration and ARM64 runtime behavior have not been verified in CI.
+
+## Documentation
+
+- [Installation and testing](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/quickstart.md)
+- [MCP engine and API guide](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/pixelasset-mcp.md)
+- [Agent benchmark](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/agent-benchmark.md)
+- [Legacy web studio documentation (Türkçe)](WEB-STUDIO.md)
+- [Architecture](docs/architecture.md)
+
+## Contributing
+
+Test the candidate with your agent and open a [GitHub issue](https://github.com/mangaltepe/2DSpriteMaker/issues) with the client/model, OS, Docker version and reproducible error or visual feedback. Never include API keys or private project data.
+
+## License
+
+[MIT](LICENSE).
