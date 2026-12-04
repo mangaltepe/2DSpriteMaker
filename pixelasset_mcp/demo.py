@@ -62,6 +62,15 @@ async def main():
             image=await session.call_tool("preview_design",{"asset_id":revised["asset_id"],"view":"sheet"})
             assert not image.isError and any(c.type=="image" for c in image.content)
             await call("set_lighting",{"asset_id":revised["asset_id"],"changes":{"rim":0.7},"size":96})
+            motion=await call("create_motion",{"asset_id":mage,"preset":"Spell casting","size":96,"art":{"expression":"Powerful"}})
+            mid=motion["asset_id"]
+            await call("inspect_motion_draft",{"asset_id":mid})
+            revised_motion=await call("edit_motion",{"asset_id":mid,"patch":{"score_changes":{"duration":1.5},"art_changes":{"element":"lightning"}},"size":96})
+            rid=revised_motion["asset_id"]
+            pose=await session.call_tool("preview_motion",{"asset_id":rid,"times":[0,0.3,0.7,1],"size":96,"rig":True})
+            assert not pose.isError and any(c.type=="image" for c in pose.content)
+            rendered=await call("render_motion",{"asset_id":rid,"frames":12,"size":96})
+            await call("review_asset",{"asset_id":rendered["asset_id"]})
             assets=await call("list_assets",{"limit":30})
             assert len(assets["assets"])>=10
     (root/"scenario-report.json").write_text(json.dumps({"mode":"scripted MCP client, no LLM","calls":calls},indent=2),encoding="utf-8")

@@ -21,7 +21,7 @@ from studio.volume.art.plan import Art, direct, playback
 SIZES = (64, 96, 128, 192, 256)
 STYLES = ("Cinematic Pixel Art", "Dark Fantasy", "Stylized Action", "Retro", "Minimalist", "High Detail")
 EFFECTS = ("fire", "lightning", "shield", "burst")
-FILE_NAMES = ("preview.png", "sheet.png", "animation.json", "character.json", "motion.json", "effect.json", "design-sheet.png", "clay.png", "design-review.json")
+FILE_NAMES = ("preview.png", "sheet.png", "animation.json", "character.json", "motion.json", "effect.json", "design-sheet.png", "clay.png", "design-review.json", "motion-draft.json", "motion-review.json")
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 

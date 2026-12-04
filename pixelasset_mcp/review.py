@@ -6,7 +6,7 @@ from .core import FILE_NAMES
 def inspect_asset(ws, asset_id):
     folder = ws.folder(asset_id)
     names = [name for name in FILE_NAMES if (folder/name).is_file() and not (folder/name).is_symlink()]
-    kind = "effect" if "effect.json" in names else "animation" if "animation.json" in names else "character"
+    kind = "effect" if "effect.json" in names else "animation" if "animation.json" in names else "motion" if "motion-draft.json" in names else "character"
     result = {"asset_id": asset_id, "kind": kind, "files": [f"{asset_id}/{n}" for n in names]}
     if "character.json" in names:
         result["name"] = ws.dna(asset_id).name
@@ -37,7 +37,7 @@ def list_assets(ws, limit=30):
 def review_asset(ws, asset_id):
     """Report measurable image properties; never claim an aesthetic score."""
     asset = inspect_asset(ws, asset_id)
-    file = "sheet.png" if asset["kind"] != "character" else "preview.png"
+    file = "sheet.png" if asset["kind"] in ("animation","effect") else "preview.png"
     with Image.open(ws.file(asset_id, file)) as source:
         if source.width * source.height > 8_388_608:
             raise ValueError("Image exceeds review pixel budget.")

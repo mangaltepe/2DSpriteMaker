@@ -1,4 +1,4 @@
-# PixelAsset MCP — 0.3.0 (development preview)
+# PixelAsset MCP — 0.4.0 (development preview)
 
 Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
 
@@ -53,3 +53,7 @@ The new `list_assets`, `inspect_asset`, and `review_asset` tools let clients rec
 ## Creative geometry (v0.3)
 
 Use `create_design` for character-dna/2 rather than the legacy catalog. `get_design_schema` exposes draft, component, patch and material schemas separately. A draft can specify original bounded loft/extrude/bezier/revolve/mesh/compose geometry. `inspect_design` lists the actual components and joints. `patch_design` adds and removes geometry, materials and rig elements. `edit_component` changes one component, `set_lighting` controls lighting, and `preview_design` returns multi-view or clay images. Each edit creates a separate asset ID with lineage in design-review.json. Existing render_animation accepts the new DNA format. These tools enable agent-driven geometry authoring, not automatic visual quality guarantees.
+
+## Editable animation (v0.4)
+
+`create_motion` saves a character snapshot and editable choreography from a preset or a custom score. Use `inspect_motion_draft` to obtain indexed beats, sampled contacts and diagnostics, `edit_motion` to revise beats/steps/controls and artistic settings, and `preview_motion` to inspect posed or rig contact sheets. `render_motion` exports the saved draft as transparent sprites and preserves its source. New revisions never overwrite old assets. Loop endpoints are validated and invalid edits rejected. Metrics describe sampled physical behavior, not an automatic guarantee of natural animation.

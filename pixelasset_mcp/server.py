@@ -2,6 +2,7 @@
 from typing import Literal, Any
 from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Image
+from . import motion as motion_editor
 from . import design as designer
 from studio.volume.design.atelier import Draft
 from studio.volume.design.spec import Component, Pigment
@@ -46,7 +47,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":"0.3.0", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
+    return {"version":"0.4.0", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -198,6 +199,55 @@ def set_lighting(asset_id: str, changes: dict, size: int = 128, yaw: float = 45)
 def preview_design(asset_id: str, view: Literal["sheet","clay","preview"] = "sheet") -> Image:
     """Return multi-view PNG, neutral clay render, or regular preview of a generative design."""
     return Image(path=str(ws.file(asset_id,{"sheet":"design-sheet.png","clay":"clay.png","preview":"preview.png"}[view])))
+
+
+class MotionResult(BaseModel):
+    asset_id: str
+    kind: Literal["motion"]
+    action: str
+    duration: float
+    periodic: bool
+    beat_count: int
+    diagnostics: dict[str, Any]
+    files: list[str]
+
+
+@mcp.tool()
+def get_animation_schema(kind: Literal["score","patch","art","beat"] = "patch") -> dict[str, Any]:
+    """Get one bounded schema for choreography, editing, artistic controls or individual beats."""
+    return {"score":motion_editor.Choreography,"patch":motion_editor.MotionPatch,"art":motion_editor.Art,"beat":motion_editor.Beat}[kind].model_json_schema()
+
+
+@mcp.tool()
+def create_motion(asset_id: str, preset: str = "Relaxed walk", controls: dict | None = None,
+                  score: dict | None = None, art: dict | None = None, size: int = 96, yaw: float = 90) -> MotionResult:
+    """Save an editable motion draft for a character. Start from a preset or original score; score times are normalized 0–1, positions cm, rotations degrees. Optional art controls expression, timing, secondary effects and explicit VFX events."""
+    return MotionResult.model_validate(motion_editor.create_motion(ws,asset_id,preset,controls,score,art,size,yaw))
+
+
+@mcp.tool()
+def edit_motion(asset_id: str, patch: dict, size: int = 96, yaw: float = 90) -> MotionResult:
+    """Revise one or more beats by original zero-based index, insert or remove beats, edit controls/gait/steps/duration/art. Saves a separate draft. For loops preserve identical endpoint channels; no arbitrary executable code."""
+    return MotionResult.model_validate(motion_editor.edit_motion(ws,asset_id,patch,size,yaw))
+
+
+@mcp.tool()
+def inspect_motion_draft(asset_id: str, samples: int = 17) -> dict[str, Any]:
+    """Read complete editable score and art plus sampled foot contacts, center of mass, weapon trajectory and physics diagnostics."""
+    return motion_editor.inspect_motion_draft(ws,asset_id,samples)
+
+
+@mcp.tool()
+def preview_motion(asset_id: str, times: list[float], size: int = 96, yaw: float = 90, rig: bool = False) -> Image:
+    """Return up to eight sampled poses as a transparent contact sheet; rig=true displays the solved skeleton and contacts. Frames appear in requested order."""
+    return Image(data=motion_editor.preview_motion(ws,asset_id,times,size,yaw,rig),format="png")
+
+
+@mcp.tool()
+def render_motion(asset_id: str, frames: int = 16, size: int = 96, yaw: float = 90,
+                  fps: int | None = None, loop: bool = False) -> ClipResult:
+    """Render a saved motion draft with its original character and art. FPS defaults to frame count divided by duration; preserves editable source alongside PNGs."""
+    return ClipResult.model_validate(motion_editor.render_motion(ws,asset_id,frames,size,yaw,fps,loop))
 
 
 if __name__ == "__main__":
