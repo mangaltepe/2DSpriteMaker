@@ -1,0 +1,47 @@
+# PixelAsset MCP — 0.1.0 (development preview)
+
+Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
+
+## Build locally
+
+From the repository root:
+
+```sh
+docker build -f Dockerfile.mcp -t pixelasset-mcp:dev .
+```
+
+Create a dedicated output directory on the host. The container runs as UID 10001 by default; ensure the mounted directory is writable by that user, or on Linux use `--user "$(id -u):$(id -g)"`. Do not mount your entire home directory. The MCP host starts the container over stdin/stdout (no HTTP port, no TTY).
+
+## Codex CLI
+
+Replace the absolute path with your output directory. On Linux, add the numeric host UID/GID if needed.
+
+```sh
+codex mcp add pixelasset -- docker run --rm -i --network none --read-only --tmpfs /tmp --mount type=bind,source=/ABSOLUTE/OUTPUT,target=/assets pixelasset-mcp:dev
+```
+
+## Claude Code
+
+```sh
+claude mcp add --transport stdio pixelasset -- docker run --rm -i --network none --read-only --tmpfs /tmp --mount type=bind,source=/ABSOLUTE/OUTPUT,target=/assets pixelasset-mcp:dev
+```
+
+For Windows, use an absolute Docker Desktop-accessible directory, e.g. C:/Users/you/PixelAssetOutput. Do not pass -t to docker run. The output folder persists across restarts. Tool results contain paths relative to it. Read access to that host folder is separately controlled by the agent/client.
+
+## Try it
+
+Ask your agent: "Use PixelAsset to create a burgundy mage with a silver staff, preview it, make a 16-frame walk and spell casting animation, and generate an orange fire effect. Save all sprites in the output workspace."
+
+Tools: list_capabilities, get_motion_schema, create_character, inspect_character, edit_character, preview_asset, analyze_animation, render_animation, render_effect.
+
+Character revisions create new IDs instead of overwriting. Animation and effect outputs contain a transparent spritesheet, individual PNG frames and animation.json. Animation also includes reusable character and motion data. The image preview is actual MCP image content; whether the agent can view it depends on client/model support. Character creation currently uses the existing volume/1 modular character library. Four standalone VFX types are preliminary procedural effects, not an unrestricted VFX authoring system.
+
+## Development tests
+
+```sh
+python -m pip install -r requirements-mcp.txt
+python -m unittest discover -s tests -p test_pixelasset_mcp.py
+python -m pixelasset_mcp.smoke
+```
+
+No external APIs are used by these tests. Use the SDK v1 compatibility line for the first preview. This development image is not yet distributed via a registry.
