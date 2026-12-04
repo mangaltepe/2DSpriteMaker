@@ -1,4 +1,4 @@
-# PixelAsset MCP — 0.5.0 (development preview)
+# PixelAsset MCP — 0.6.0 (development preview)
 
 Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
 
@@ -61,3 +61,7 @@ Use `create_design` for character-dna/2 rather than the legacy catalog. `get_des
 ## Layered standalone VFX (v0.5)
 
 Use `get_effect_schema` then `create_effect` to author original layered effects using particles, rings, orbs, bolts, arcs and beams. Coordinates are normalized to the sprite canvas (x right, y down); layer times are normalized to the clip. Layers are composited in list order, with normal alpha or additive blending. Bounded opacity and scale curves control each layer; seeded particles are deterministic. `inspect_effect`, `edit_effect` and `preview_effect` support immutable revisions and isolated layer previews. Output includes `vfx-source.json`, PNG frames and sheet. Existing render_effect presets and character-attached Art cues remain separate; the standalone VFX graph does not automatically attach to character rigs. Effects are single-shot in this version. Visual quality requires actual image review.
+
+## Agent benchmark (v0.6)
+
+See [agent benchmark](agent-benchmark.md) for fixed prompts, the manifest, 19 objective checks, and a separate blind visual rubric. A scripted Docker baseline runs in CI. Live Codex and Claude runs must be performed with an authenticated local client; their results are not implied by CI success.

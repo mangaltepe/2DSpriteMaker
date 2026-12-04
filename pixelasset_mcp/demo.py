@@ -58,6 +58,7 @@ async def main():
             cid=creative["asset_id"]
             await call("inspect_design",{"asset_id":cid})
             revised=await call("patch_design",{"asset_id":cid,"size":96,"patch":{"materials":{"amethyst":{"color":"#9C67D8","emission":0.4}},"upsert":[{"id":"amethyst-blade","layer":"equipment","attachment":"Rhand","material":"amethyst","geometry":{"op":"extrude","profile":[[-3,-4],[3,-4],[0,14]],"depth":2},"transform":{"translate":[0,7,12]}}]}})
+            design_revision_id=revised["asset_id"]
             await call("edit_component",{"asset_id":revised["asset_id"],"component_id":"amethyst-blade","changes":{"transform":{"translate":[0,10,12]}},"size":96})
             image=await session.call_tool("preview_design",{"asset_id":revised["asset_id"],"view":"sheet"})
             assert not image.isError and any(c.type=="image" for c in image.content)
@@ -80,6 +81,12 @@ async def main():
             await call("review_asset",{"asset_id":revision["asset_id"]})
             assets=await call("list_assets",{"limit":50})
             assert len(assets["assets"])>=10
+    manifest={"mode":"scripted","client":"Python MCP SDK","model":"none","tasks":{
+        "design":{"base":cid,"revision":design_revision_id},
+        "motion":{"character":mage,"draft":mid,"revision":rid,"clip":rendered["asset_id"]},
+        "effect":{"base":vid,"revision":revision["asset_id"]}},
+        "notes":"Deterministic integration baseline, not a live LLM run."}
+    (root/"benchmark-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     (root/"scenario-report.json").write_text(json.dumps({"mode":"scripted MCP client, no LLM","calls":calls},indent=2),encoding="utf-8")
 
 if __name__=="__main__":
