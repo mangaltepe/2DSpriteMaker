@@ -1,0 +1,288 @@
+"""PixelAsset MCP: a local stdio server for MCP-compatible agents."""
+from typing import Literal, Any
+from pydantic import BaseModel
+from mcp.server.fastmcp import FastMCP, Image
+from . import __version__
+from . import vfx
+from . import motion as motion_editor
+from . import design as designer
+from studio.volume.design.atelier import Draft
+from studio.volume.design.spec import Component, Pigment
+from studio.volume.design.workflow import Patch
+from studio.volume.spec import Profile
+from .review import inspect_asset as inspect_saved, list_assets as list_saved, review_asset as review_saved
+from .core import (
+    Workspace, SIZES, STYLES, EFFECTS, PRESETS, create_character as create,
+    edit_character as edit, inspect_motion, render_animation as animate,
+    render_effect as effect,
+)
+
+mcp = FastMCP("PixelAsset MCP", instructions=(
+    "Discover tools and call list_capabilities for supported options. Create a character and retain its asset_id. "
+    "Use preview_asset to inspect an image, edit_character to create a revision, "
+    "analyze_animation before complex animation, then render_animation. Use review_asset for measurable output issues; inspect preview_asset visually if supported. "
+    "For standalone spell effects use render_effect. Output paths are relative to "
+    "the mounted asset workspace. Never invent asset IDs. No external AI API is used."
+))
+ws = Workspace()
+
+
+class CharacterResult(BaseModel):
+    asset_id: str
+    kind: Literal['character']
+    name: str
+    files: list[str]
+
+
+class ClipResult(BaseModel):
+    asset_id: str
+    kind: Literal['animation', 'effect']
+    frames: int
+    size: int
+    fps: int
+    loop: bool
+    files: list[str]
+
+
+@mcp.tool()
+def list_capabilities() -> dict[str, Any]:
+    """Discover actual supported character fields, motion presets, styles and effects."""
+    from studio.volume.spec import DNA
+    from studio.volume.motion.plan import Controls, Choreography
+    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
+            "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
+            "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
+            "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
+            "output_root":"Mounted workspace; returned file paths are relative to it."}
+
+
+@mcp.tool()
+def get_motion_schema() -> dict[str, Any]:
+    """Get the schema for optional experimental custom motion scores, not needed for presets."""
+    from studio.volume.motion.plan import Choreography
+    return Choreography.model_json_schema()
+
+
+@mcp.tool()
+def create_character(
+    name: str, seed: int = 139,
+    build: Literal["sentinel","arcanist","scout"] = "arcanist",
+    headwear: Literal["visor","hat","hood","bare"] = "hood",
+    weapon: Literal["sword","staff","dagger"] = "staff",
+    cloak: Literal["split","mantle","none"] = "mantle",
+    hair: Literal["swept","braided","silver beard"] = "swept",
+    colors: dict[str,str] | None = None, height: float = 1.0,
+    breadth: float = 1.0, size: int = 96, yaw: float = 90
+) -> CharacterResult:
+    """Create one editable character DNA and transparent PNG. Colors are #RRGGBB; use list_capabilities for allowed materials."""
+    return CharacterResult.model_validate(create(ws, name=name, seed=seed, build=build, headwear=headwear, weapon=weapon,
+                  cloak=cloak, hair=hair, colors=colors, height=height, breadth=breadth, size=size, yaw=yaw))
+
+
+@mcp.tool()
+def inspect_character(asset_id: str) -> dict[str, Any]:
+    """Read saved character DNA for a previous character or animation asset."""
+    return ws.dna(asset_id).model_dump(mode="json")
+
+
+@mcp.tool()
+def edit_character(asset_id: str, changes: dict, size: int = 96, yaw: float = 90) -> CharacterResult:
+    """Create a new revision without overwriting the original. Change name, build, headwear, weapon, cloak, hair, colors, height or breadth."""
+    return CharacterResult.model_validate(edit(ws, asset_id, changes, size, yaw))
+
+
+@mcp.tool()
+def preview_asset(asset_id: str, sheet: bool = False) -> Image:
+    """Return actual PNG image content for visual inspection by image-capable MCP clients. Set sheet=true for all animation frames."""
+    return Image(path=str(ws.file(asset_id, "sheet.png" if sheet else "preview.png")))
+
+
+@mcp.tool()
+def analyze_animation(asset_id: str, preset: str = "Relaxed walk",
+                      controls: dict | None = None, score: dict | None = None) -> dict[str, Any]:
+    """Sample a preset or validated custom motion at 17 time points; report foot slip, penetration, and reach diagnostics."""
+    return inspect_motion(ws, asset_id, preset, controls, score)
+
+
+@mcp.tool()
+def render_animation(asset_id: str, preset: str = "Relaxed walk", frames: int = 16,
+                     size: int = 96, yaw: float = 90, fps: int = 12,
+                     loop: bool = False, style: str = "Cinematic Pixel Art",
+                     controls: dict | None = None, score: dict | None = None) -> ClipResult:
+    """Render a character animation to transparent PNG frames, sprite sheet, DNA and animation metadata. Prefer supported presets; score is optional custom choreography."""
+    return ClipResult.model_validate(animate(ws, asset_id, preset, frames, size, yaw, fps, loop, style, controls, score))
+
+
+@mcp.tool()
+def render_effect(kind: Literal["fire","lightning","shield","burst"], frames: int = 16,
+                  size: int = 96, fps: int = 12, color: str = "#FF8030",
+                  seed: int = 139, intensity: float = 1.0) -> ClipResult:
+    """Generate a standalone procedural spell effect with transparent pixel-art frames and sprite sheet. No character needed."""
+    return ClipResult.model_validate(effect(ws, kind, frames, size, fps, color, seed, intensity))
+
+
+@mcp.tool()
+def list_assets(limit: int = 30) -> dict[str, Any]:
+    """Discover previously generated assets after a restart. Read-only; returns at most 100 entries."""
+    return list_saved(ws, limit)
+
+
+@mcp.tool()
+def inspect_asset(asset_id: str) -> dict[str, Any]:
+    """Discover files and animation metadata for an existing asset ID. Read-only."""
+    return inspect_saved(ws, asset_id)
+
+
+@mcp.tool()
+def review_asset(asset_id: str) -> dict[str, Any]:
+    """Check rendered alpha bounds, empty frames, duplicate frames and possible edge clipping. Not an aesthetic or physical-quality score."""
+    return review_saved(ws, asset_id)
+
+
+@mcp.prompt()
+def character_workflow(description: str) -> str:
+    """Guide an agent through creating, reviewing and animating a reusable character."""
+    return ("Create a game character for this brief: " + description +
+            ". Call list_capabilities, create_character, preview_asset and review_asset. "
+            "If changes are needed, edit_character creates a new revision. "
+            "Use the returned asset ID and supported preset for analyze_animation and render_animation. "
+            "Report exact output paths and do not claim visual inspection unless image content was available.")
+
+
+@mcp.prompt()
+def effect_workflow(description: str) -> str:
+    """Guide an agent through standalone pixel-art spell effects."""
+    return ("Create a standalone pixel-art effect for this brief: " + description +
+            ". Discover supported effect types with list_capabilities, then call render_effect. "
+            "Inspect the sprite sheet with preview_asset and run review_asset. "
+            "If a revision is needed, generate a new asset with adjusted parameters. "
+            "Report the saved sheet and metadata paths, and explain any unsupported request.")
+
+
+@mcp.tool()
+def get_design_schema(kind: Literal["draft","component","patch","material"] = "component") -> dict[str, Any]:
+    """Get only the requested bounded schema for original geometry. Geometry is data, not executable code."""
+    return {"draft":Draft,"component":Component,"patch":Patch,"material":Pigment}[kind].model_json_schema()
+
+
+@mcp.tool()
+def create_design(draft: dict | None = None, template: int = 0, seed: int = 139,
+                  profile: Profile = "Cinematic", size: int = 128, yaw: float = 45,
+                  finish_template: bool = True) -> CharacterResult:
+    """Create an editable character-dna/2 design with real volumetric geometry. Use a template 0–4 for a quick base, or provide an original Draft from get_design_schema. Templates are optional; the draft may define its own skeleton and shapes. Returns preview, multi-view sheet, clay image and DNA."""
+    return CharacterResult.model_validate(designer.create_design(ws,draft=draft,template=template,seed=seed,profile=profile,size=size,yaw=yaw,finish_template=finish_template))
+
+
+@mcp.tool()
+def inspect_design(asset_id: str, component_id: str | None = None) -> dict[str, Any]:
+    """List component IDs, rig attachments, materials and anatomy; request a specific ID for exact geometry."""
+    return designer.inspect_design(ws,asset_id,component_id)
+
+
+@mcp.tool()
+def patch_design(asset_id: str, patch: dict, size: int = 128, yaw: float = 45) -> CharacterResult:
+    """Add or replace components, remove components, adjust proportions, add materials, joints and sockets. Use get_design_schema('patch'). Validates mesh budget and hierarchy; creates a new asset ID."""
+    return CharacterResult.model_validate(designer.patch_design(ws,asset_id,patch,size,yaw))
+
+
+@mcp.tool()
+def edit_component(asset_id: str, component_id: str, changes: dict, size: int = 128, yaw: float = 45) -> CharacterResult:
+    """Edit one existing component's geometry, transform, material, visibility, detail threshold or deformation. Transform fields merge with existing fields. Preserves source asset."""
+    return CharacterResult.model_validate(designer.adjust_component(ws,asset_id,component_id,changes,size,yaw))
+
+
+@mcp.tool()
+def set_lighting(asset_id: str, changes: dict, size: int = 128, yaw: float = 45) -> CharacterResult:
+    """Change light_yaw, rim or outline on a design. Creates a new revision."""
+    return CharacterResult.model_validate(designer.adjust_lighting(ws,asset_id,changes,size,yaw))
+
+
+@mcp.tool()
+def preview_design(asset_id: str, view: Literal["sheet","clay","preview"] = "sheet") -> Image:
+    """Return multi-view PNG, neutral clay render, or regular preview of a generative design."""
+    return Image(path=str(ws.file(asset_id,{"sheet":"design-sheet.png","clay":"clay.png","preview":"preview.png"}[view])))
+
+
+class MotionResult(BaseModel):
+    asset_id: str
+    kind: Literal["motion"]
+    action: str
+    duration: float
+    periodic: bool
+    beat_count: int
+    diagnostics: dict[str, Any]
+    files: list[str]
+
+
+@mcp.tool()
+def get_animation_schema(kind: Literal["score","patch","art","beat"] = "patch") -> dict[str, Any]:
+    """Get one bounded schema for choreography, editing, artistic controls or individual beats."""
+    return {"score":motion_editor.Choreography,"patch":motion_editor.MotionPatch,"art":motion_editor.Art,"beat":motion_editor.Beat}[kind].model_json_schema()
+
+
+@mcp.tool()
+def create_motion(asset_id: str, preset: str = "Relaxed walk", controls: dict | None = None,
+                  score: dict | None = None, art: dict | None = None, size: int = 96, yaw: float = 90) -> MotionResult:
+    """Save an editable motion draft for a character. Start from a preset or original score; score times are normalized 0–1, positions cm, rotations degrees. Optional art controls expression, timing, secondary effects and explicit VFX events."""
+    return MotionResult.model_validate(motion_editor.create_motion(ws,asset_id,preset,controls,score,art,size,yaw))
+
+
+@mcp.tool()
+def edit_motion(asset_id: str, patch: dict, size: int = 96, yaw: float = 90) -> MotionResult:
+    """Revise one or more beats by original zero-based index, insert or remove beats, edit controls/gait/steps/duration/art. Saves a separate draft. For loops preserve identical endpoint channels; no arbitrary executable code."""
+    return MotionResult.model_validate(motion_editor.edit_motion(ws,asset_id,patch,size,yaw))
+
+
+@mcp.tool()
+def inspect_motion_draft(asset_id: str, samples: int = 17) -> dict[str, Any]:
+    """Read complete editable score and art plus sampled foot contacts, center of mass, weapon trajectory and physics diagnostics."""
+    return motion_editor.inspect_motion_draft(ws,asset_id,samples)
+
+
+@mcp.tool()
+def preview_motion(asset_id: str, times: list[float], size: int = 96, yaw: float = 90, rig: bool = False) -> Image:
+    """Return up to eight sampled poses as a transparent contact sheet; rig=true displays the solved skeleton and contacts. Frames appear in requested order."""
+    return Image(data=motion_editor.preview_motion(ws,asset_id,times,size,yaw,rig),format="png")
+
+
+@mcp.tool()
+def render_motion(asset_id: str, frames: int = 16, size: int = 96, yaw: float = 90,
+                  fps: int | None = None, loop: bool = False) -> ClipResult:
+    """Render a saved motion draft with its original character and art. FPS defaults to frame count divided by duration; preserves editable source alongside PNGs."""
+    return ClipResult.model_validate(motion_editor.render_motion(ws,asset_id,frames,size,yaw,fps,loop))
+
+
+@mcp.tool()
+def get_effect_schema(kind: Literal["effect","layer","curve"] = "effect") -> dict[str, Any]:
+    """Get the bounded schema for layered VFX, individual layers or animation curves. Coordinates are normalized to canvas, positive Y down."""
+    return {"effect":vfx.Effect,"layer":vfx.Layer,"curve":vfx.Curve}[kind].model_json_schema()
+
+
+@mcp.tool()
+def create_effect(spec: dict, size: int = 96, frames: int = 16, fps: int | None = None) -> ClipResult:
+    """Create original transparent VFX with up to 16 layers. Combine particles, rings, orbs, bolts, arcs and beams; control timing, velocity, gravity, color ramps, opacity/scale curves, and blend mode. Saves editable source and sprite sheet."""
+    return ClipResult.model_validate(vfx.create_effect(ws,spec,size,frames,fps))
+
+
+@mcp.tool()
+def inspect_effect(asset_id: str) -> dict[str, Any]:
+    """Read the persistent layered VFX source, including all editable parameters."""
+    return vfx.read_effect(ws,asset_id).model_dump(mode="json")
+
+
+@mcp.tool()
+def edit_effect(asset_id: str, changes: dict | None = None, upsert: list[dict] | None = None,
+                remove: list[str] | None = None, size: int = 96, frames: int = 16,
+                fps: int | None = None) -> ClipResult:
+    """Create a revision of a layered effect. Merge existing layer parameters by ID, add new layers or remove selected layers. Original output is preserved."""
+    return ClipResult.model_validate(vfx.edit_effect(ws,asset_id,changes,upsert,remove,size,frames,fps))
+
+
+@mcp.tool()
+def preview_effect(asset_id: str, times: list[float], size: int = 96, layer_id: str | None = None) -> Image:
+    """Render up to 8 sampled times as a contact sheet; optionally isolate one VFX layer for visual debugging."""
+    return Image(data=vfx.preview_effect(ws,asset_id,times,size,layer_id),format="png")
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")

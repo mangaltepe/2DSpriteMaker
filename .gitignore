@@ -4,3 +4,7 @@ __pycache__/
 data/
 *.pyc
 .ruff_cache/
+
+pixelasset-output/
+pixelasset-demo/
+release-image/
