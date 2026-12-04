@@ -71,7 +71,14 @@ async def main():
             assert not pose.isError and any(c.type=="image" for c in pose.content)
             rendered=await call("render_motion",{"asset_id":rid,"frames":12,"size":96})
             await call("review_asset",{"asset_id":rendered["asset_id"]})
-            assets=await call("list_assets",{"limit":30})
+            nova=await call("create_effect",{"size":96,"frames":16,"spec":{"name":"Amethyst nova","seed":88,"layers":[{"id":"halo","kind":"ring","radius":.25,"palette":["#552080","#BB77FF"]},{"id":"core","kind":"orb","radius":.12,"blend":"add","palette":["#944AFF","#FFFFFF"]},{"id":"sparks","kind":"particles","count":70,"radius":.03,"speed":.55,"palette":["#663399","#DDBBFF"]},{"id":"arc","kind":"arc","radius":.28,"spread":160,"spin":270}]}})
+            vid=nova["asset_id"]
+            await call("inspect_effect",{"asset_id":vid})
+            revision=await call("edit_effect",{"asset_id":vid,"upsert":[{"id":"core","radius":.18}],"size":96,"frames":16})
+            image=await session.call_tool("preview_effect",{"asset_id":revision["asset_id"],"times":[.2,.5,.8],"layer_id":"core"})
+            assert not image.isError and any(c.type=="image" for c in image.content)
+            await call("review_asset",{"asset_id":revision["asset_id"]})
+            assets=await call("list_assets",{"limit":50})
             assert len(assets["assets"])>=10
     (root/"scenario-report.json").write_text(json.dumps({"mode":"scripted MCP client, no LLM","calls":calls},indent=2),encoding="utf-8")
 

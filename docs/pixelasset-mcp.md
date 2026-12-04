@@ -1,4 +1,4 @@
-# PixelAsset MCP — 0.4.0 (development preview)
+# PixelAsset MCP — 0.5.0 (development preview)
 
 Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
 
@@ -57,3 +57,7 @@ Use `create_design` for character-dna/2 rather than the legacy catalog. `get_des
 ## Editable animation (v0.4)
 
 `create_motion` saves a character snapshot and editable choreography from a preset or a custom score. Use `inspect_motion_draft` to obtain indexed beats, sampled contacts and diagnostics, `edit_motion` to revise beats/steps/controls and artistic settings, and `preview_motion` to inspect posed or rig contact sheets. `render_motion` exports the saved draft as transparent sprites and preserves its source. New revisions never overwrite old assets. Loop endpoints are validated and invalid edits rejected. Metrics describe sampled physical behavior, not an automatic guarantee of natural animation.
+
+## Layered standalone VFX (v0.5)
+
+Use `get_effect_schema` then `create_effect` to author original layered effects using particles, rings, orbs, bolts, arcs and beams. Coordinates are normalized to the sprite canvas (x right, y down); layer times are normalized to the clip. Layers are composited in list order, with normal alpha or additive blending. Bounded opacity and scale curves control each layer; seeded particles are deterministic. `inspect_effect`, `edit_effect` and `preview_effect` support immutable revisions and isolated layer previews. Output includes `vfx-source.json`, PNG frames and sheet. Existing render_effect presets and character-attached Art cues remain separate; the standalone VFX graph does not automatically attach to character rigs. Effects are single-shot in this version. Visual quality requires actual image review.

@@ -2,6 +2,7 @@
 from typing import Literal, Any
 from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Image
+from . import vfx
 from . import motion as motion_editor
 from . import design as designer
 from studio.volume.design.atelier import Draft
@@ -47,7 +48,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":"0.4.0", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
+    return {"version":"0.5.0", "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -248,6 +249,38 @@ def render_motion(asset_id: str, frames: int = 16, size: int = 96, yaw: float = 
                   fps: int | None = None, loop: bool = False) -> ClipResult:
     """Render a saved motion draft with its original character and art. FPS defaults to frame count divided by duration; preserves editable source alongside PNGs."""
     return ClipResult.model_validate(motion_editor.render_motion(ws,asset_id,frames,size,yaw,fps,loop))
+
+
+@mcp.tool()
+def get_effect_schema(kind: Literal["effect","layer","curve"] = "effect") -> dict[str, Any]:
+    """Get the bounded schema for layered VFX, individual layers or animation curves. Coordinates are normalized to canvas, positive Y down."""
+    return {"effect":vfx.Effect,"layer":vfx.Layer,"curve":vfx.Curve}[kind].model_json_schema()
+
+
+@mcp.tool()
+def create_effect(spec: dict, size: int = 96, frames: int = 16, fps: int | None = None) -> ClipResult:
+    """Create original transparent VFX with up to 16 layers. Combine particles, rings, orbs, bolts, arcs and beams; control timing, velocity, gravity, color ramps, opacity/scale curves, and blend mode. Saves editable source and sprite sheet."""
+    return ClipResult.model_validate(vfx.create_effect(ws,spec,size,frames,fps))
+
+
+@mcp.tool()
+def inspect_effect(asset_id: str) -> dict[str, Any]:
+    """Read the persistent layered VFX source, including all editable parameters."""
+    return vfx.read_effect(ws,asset_id).model_dump(mode="json")
+
+
+@mcp.tool()
+def edit_effect(asset_id: str, changes: dict | None = None, upsert: list[dict] | None = None,
+                remove: list[str] | None = None, size: int = 96, frames: int = 16,
+                fps: int | None = None) -> ClipResult:
+    """Create a revision of a layered effect. Merge existing layer parameters by ID, add new layers or remove selected layers. Original output is preserved."""
+    return ClipResult.model_validate(vfx.edit_effect(ws,asset_id,changes,upsert,remove,size,frames,fps))
+
+
+@mcp.tool()
+def preview_effect(asset_id: str, times: list[float], size: int = 96, layer_id: str | None = None) -> Image:
+    """Render up to 8 sampled times as a contact sheet; optionally isolate one VFX layer for visual debugging."""
+    return Image(data=vfx.preview_effect(ws,asset_id,times,size,layer_id),format="png")
 
 
 if __name__ == "__main__":

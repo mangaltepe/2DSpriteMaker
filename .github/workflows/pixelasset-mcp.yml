@@ -25,6 +25,8 @@ jobs:
         run: python -m unittest discover -s tests -p test_pixelasset_design.py -v
       - name: Editable animation tests
         run: python -m unittest discover -s tests -p test_pixelasset_motion.py -v
+      - name: Layered VFX engine tests
+        run: python -m unittest discover -s tests -p test_pixelasset_vfx.py -v
       - name: Actual MCP stdio smoke test
         run: python -m pixelasset_mcp.smoke
   docker:
