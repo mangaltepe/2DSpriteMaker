@@ -1,4 +1,8 @@
-# 2D Sprite Maker
+# PixelAsset MCP / 2D Sprite Maker
+
+**PixelAsset MCP v1.0.0-rc.1** — Yerel Docker tabanlı, AI ajanlarının karakter, animasyon ve büyü efekti üretebildiği 30 araçlı MCP motoru. [Hızlı kurulum ve gerçek ajan testi](docs/quickstart.md) · [Benchmark](docs/agent-benchmark.md). Bu sürüm yayın adayıdır; mevcut web stüdyosu aşağıda korunmaktadır.
+
+## 2D Sprite Maker (web studio)
 
 Tarayıcıda bir oyun karakteri tasarla, hareketini düzenle ve şeffaf sprite’lar olarak dışa aktar. **Volumetric Engine**, karakteri bir kez 3B olarak kurar. Pozu, kamerayı veya kare sayısını değiştirdiğinde aynı karakteri CPU üzerinde yeniden piksel sanatı olarak çizer. Hazır karakterleri ve hareketleri API anahtarı olmadan deneyebilirsin.
 

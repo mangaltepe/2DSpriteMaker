@@ -2,6 +2,7 @@
 from typing import Literal, Any
 from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Image
+from . import __version__
 from . import vfx
 from . import motion as motion_editor
 from . import design as designer
@@ -48,7 +49,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":"0.6.0", "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
+    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",

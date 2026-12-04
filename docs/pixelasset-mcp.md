@@ -1,4 +1,6 @@
-# PixelAsset MCP — 0.6.0 (development preview)
+# PixelAsset MCP — 1.0.0-rc.1 (release candidate)
+
+Start with the [quickstart](quickstart.md) for Windows/Linux setup, test image downloads and release status.
 
 Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
 
@@ -44,7 +46,7 @@ python -m unittest discover -s tests -p test_pixelasset_mcp.py
 python -m pixelasset_mcp.smoke
 ```
 
-No external APIs are used by these tests. Use the SDK v1 compatibility line for the first preview. This development image is not yet distributed via a registry.
+No external APIs are used by these tests. Use the SDK v1 compatibility line for the first preview. The release candidate is available from source and, after CI passes, as a downloadable test image artifact. Registry publication is gated on a stable tag.
 
 ## Agent-ready workflow
 
