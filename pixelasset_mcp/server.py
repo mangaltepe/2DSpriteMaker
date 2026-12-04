@@ -1,5 +1,6 @@
 """PixelAsset MCP: a local stdio server for MCP-compatible agents."""
-from typing import Literal
+from typing import Literal, Any
+from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Image
 from .core import (
     Workspace, SIZES, STYLES, EFFECTS, PRESETS, create_character as create,
@@ -17,8 +18,25 @@ mcp = FastMCP("PixelAsset MCP", instructions=(
 ws = Workspace()
 
 
+class CharacterResult(BaseModel):
+    asset_id: str
+    kind: Literal['character']
+    name: str
+    files: list[str]
+
+
+class ClipResult(BaseModel):
+    asset_id: str
+    kind: Literal['animation', 'effect']
+    frames: int
+    size: int
+    fps: int
+    loop: bool
+    files: list[str]
+
+
 @mcp.tool()
-def list_capabilities() -> dict:
+def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
@@ -30,7 +48,7 @@ def list_capabilities() -> dict:
 
 
 @mcp.tool()
-def get_motion_schema() -> dict:
+def get_motion_schema() -> dict[str, Any]:
     """Get the schema for optional experimental custom motion scores, not needed for presets."""
     from studio.volume.motion.plan import Choreography
     return Choreography.model_json_schema()
@@ -46,22 +64,22 @@ def create_character(
     hair: Literal["swept","braided","silver beard"] = "swept",
     colors: dict[str,str] | None = None, height: float = 1.0,
     breadth: float = 1.0, size: int = 96, yaw: float = 90
-) -> dict:
+) -> CharacterResult:
     """Create one editable character DNA and transparent PNG. Colors are #RRGGBB; use list_capabilities for allowed materials."""
-    return create(ws, name=name, seed=seed, build=build, headwear=headwear, weapon=weapon,
-                  cloak=cloak, hair=hair, colors=colors, height=height, breadth=breadth, size=size, yaw=yaw)
+    return CharacterResult.model_validate(create(ws, name=name, seed=seed, build=build, headwear=headwear, weapon=weapon,
+                  cloak=cloak, hair=hair, colors=colors, height=height, breadth=breadth, size=size, yaw=yaw))
 
 
 @mcp.tool()
-def inspect_character(asset_id: str) -> dict:
+def inspect_character(asset_id: str) -> dict[str, Any]:
     """Read saved character DNA for a previous character or animation asset."""
     return ws.dna(asset_id).model_dump(mode="json")
 
 
 @mcp.tool()
-def edit_character(asset_id: str, changes: dict, size: int = 96, yaw: float = 90) -> dict:
+def edit_character(asset_id: str, changes: dict, size: int = 96, yaw: float = 90) -> CharacterResult:
     """Create a new revision without overwriting the original. Change name, build, headwear, weapon, cloak, hair, colors, height or breadth."""
-    return edit(ws, asset_id, changes, size, yaw)
+    return CharacterResult.model_validate(edit(ws, asset_id, changes, size, yaw))
 
 
 @mcp.tool()
@@ -72,7 +90,7 @@ def preview_asset(asset_id: str, sheet: bool = False) -> Image:
 
 @mcp.tool()
 def analyze_animation(asset_id: str, preset: str = "Relaxed walk",
-                      controls: dict | None = None, score: dict | None = None) -> dict:
+                      controls: dict | None = None, score: dict | None = None) -> dict[str, Any]:
     """Sample a preset or validated custom motion at 17 time points; report foot slip, penetration, and reach diagnostics."""
     return inspect_motion(ws, asset_id, preset, controls, score)
 
@@ -81,17 +99,17 @@ def analyze_animation(asset_id: str, preset: str = "Relaxed walk",
 def render_animation(asset_id: str, preset: str = "Relaxed walk", frames: int = 16,
                      size: int = 96, yaw: float = 90, fps: int = 12,
                      loop: bool = False, style: str = "Cinematic Pixel Art",
-                     controls: dict | None = None, score: dict | None = None) -> dict:
+                     controls: dict | None = None, score: dict | None = None) -> ClipResult:
     """Render a character animation to transparent PNG frames, sprite sheet, DNA and animation metadata. Prefer supported presets; score is optional custom choreography."""
-    return animate(ws, asset_id, preset, frames, size, yaw, fps, loop, style, controls, score)
+    return ClipResult.model_validate(animate(ws, asset_id, preset, frames, size, yaw, fps, loop, style, controls, score))
 
 
 @mcp.tool()
 def render_effect(kind: Literal["fire","lightning","shield","burst"], frames: int = 16,
                   size: int = 96, fps: int = 12, color: str = "#FF8030",
-                  seed: int = 139, intensity: float = 1.0) -> dict:
+                  seed: int = 139, intensity: float = 1.0) -> ClipResult:
     """Generate a standalone procedural spell effect with transparent pixel-art frames and sprite sheet. No character needed."""
-    return effect(ws, kind, frames, size, fps, color, seed, intensity)
+    return ClipResult.model_validate(effect(ws, kind, frames, size, fps, color, seed, intensity))
 
 
 if __name__ == "__main__":

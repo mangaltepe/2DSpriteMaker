@@ -16,6 +16,9 @@ async def main():
                 tools=await session.list_tools()
                 names={tool.name for tool in tools.tools}
                 assert {"create_character","render_animation","render_effect","preview_asset"} <= names
+                for tool in tools.tools:
+                    if tool.name in {"create_character","edit_character","render_animation","render_effect"}:
+                        assert tool.outputSchema, f"Missing output schema: {tool.name}"
                 result=await session.call_tool("render_effect",{"kind":"fire","frames":5,"size":64})
                 assert not result.isError,result
                 payload=result.structuredContent
