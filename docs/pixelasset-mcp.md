@@ -1,4 +1,4 @@
-# PixelAsset MCP — 0.1.0 (development preview)
+# PixelAsset MCP — 0.2.0 (development preview)
 
 Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
 
@@ -45,3 +45,7 @@ python -m pixelasset_mcp.smoke
 ```
 
 No external APIs are used by these tests. Use the SDK v1 compatibility line for the first preview. This development image is not yet distributed via a registry.
+
+## Agent-ready workflow
+
+The new `list_assets`, `inspect_asset`, and `review_asset` tools let clients recover previous outputs and check image bounds, missing frames, and repeated frames. MCP prompts `character_workflow` and `effect_workflow` provide suggested tool sequences (client prompt support varies). CI exercises a scripted MCP client through character creation, revision, walk, spell casting and four VFX types. Download `pixelasset-demo` from a completed verification run to inspect actual PNGs and the scenario report. This is not a live Codex or Claude test and does not establish aesthetic quality.

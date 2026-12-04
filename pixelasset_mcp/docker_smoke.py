@@ -18,7 +18,7 @@ async def main():
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 tools = await session.list_tools()
-                assert len(tools.tools) == 9, tools
+                assert {"list_assets","inspect_asset","review_asset","create_character","render_animation","render_effect","preview_asset"} <= {t.name for t in tools.tools}, tools
                 c = await session.call_tool("create_character", {"name":"Docker mage","size":64})
                 assert not c.isError, c
                 character = c.structuredContent["asset_id"]
@@ -35,7 +35,7 @@ async def main():
                 assert not preview.isError and any(c.type=="image" for c in preview.content), preview
                 invalid = await session.call_tool("inspect_character", {"asset_id":"../etc"})
                 assert invalid.isError, invalid
-                print("PASS: 9 tools, character DNA, animation, effect, PNG content, host output, invalid path")
+                print("PASS: tools, character DNA, animation, effect, PNG content, host output, invalid path")
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -1,0 +1,62 @@
+"""A deterministic MCP client scenario, NOT a live LLM evaluation."""
+import asyncio
+import json
+import os
+from pathlib import Path
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async def main():
+    root = Path(os.environ.get("PIXELASSET_DEMO_OUTPUT", "pixelasset-demo")).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    params = StdioServerParameters(command="docker", args=[
+        "run","--rm","-i","--network","none","--read-only","--tmpfs","/tmp",
+        "--user",f"{os.getuid()}:{os.getgid()}","--mount",f"type=bind,source={root},target=/assets",
+        "pixelasset-mcp:test"])
+    calls = []
+    async with stdio_client(params) as (read,write):
+        async with ClientSession(read,write) as session:
+            await session.initialize()
+            prompts = await session.list_prompts()
+            assert {"character_workflow","effect_workflow"} <= {p.name for p in prompts.prompts}
+            async def call(name, arguments):
+                result = await session.call_tool(name,arguments)
+                assert not result.isError, (name,result)
+                payload = result.structuredContent
+                if payload is None:
+                    payload = json.loads(next(c.text for c in result.content if c.type=="text"))
+                calls.append({"tool":name,"arguments":arguments,"result":payload})
+                print("PASS",name)
+                return payload
+            caps = await call("list_capabilities",{})
+            assert "Spell casting" in caps["motion_presets"]
+            chars=[]
+            for name,build,head,weapon,cloth in [
+                ("Crimson Mage","arcanist","hood","staff","#7A283F"),
+                ("Ivory Knight","sentinel","visor","sword","#D2C6AE"),
+                ("Forest Scout","scout","bare","dagger","#38765C")]:
+                c=await call("create_character",{"name":name,"build":build,"headwear":head,
+                      "weapon":weapon,"size":96,"colors":{"cloth":cloth,"steel":"#B6C6D5"}})
+                chars.append(c)
+                await call("review_asset",{"asset_id":c["asset_id"]})
+            mage=chars[0]["asset_id"]
+            revised=await call("edit_character",{"asset_id":mage,"changes":{"colors":{"lining":"#E3B76B"}}})
+            assert revised["asset_id"]!=mage
+            await call("inspect_asset",{"asset_id":revised["asset_id"]})
+            for preset in ("Relaxed walk","Spell casting"):
+                await call("analyze_animation",{"asset_id":mage,"preset":preset})
+                anim=await call("render_animation",{"asset_id":mage,"preset":preset,"frames":12,"size":96})
+                r=await call("review_asset",{"asset_id":anim["asset_id"]})
+                assert r["frames"]==12 and not r["empty_frames"] and r["unique_frames"]>1
+                preview=await session.call_tool("preview_asset",{"asset_id":anim["asset_id"],"sheet":True})
+                assert not preview.isError and any(c.type=="image" for c in preview.content)
+            for kind,color in [("fire","#FF8030"),("lightning","#83BFFF"),("shield","#76D9CB"),("burst","#D4A3FF")]:
+                effect=await call("render_effect",{"kind":kind,"color":color,"frames":12,"size":96})
+                r=await call("review_asset",{"asset_id":effect["asset_id"]})
+                assert r["unique_frames"]>1
+            assets=await call("list_assets",{"limit":30})
+            assert len(assets["assets"])>=10
+    (root/"scenario-report.json").write_text(json.dumps({"mode":"scripted MCP client, no LLM","calls":calls},indent=2),encoding="utf-8")
+
+if __name__=="__main__":
+    asyncio.run(main())

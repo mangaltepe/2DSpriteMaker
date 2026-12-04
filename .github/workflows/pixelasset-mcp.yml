@@ -36,3 +36,13 @@ jobs:
         run: docker build -f Dockerfile.mcp -t pixelasset-mcp:test .
       - name: MCP over Docker stdio
         run: python -m pixelasset_mcp.docker_smoke
+      - name: Scripted agent workflow and sample assets
+        run: python -m pixelasset_mcp.demo
+      - name: Upload generated sprites and scenario report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixelasset-demo
+          path: pixelasset-demo/
+          if-no-files-found: warn
+          retention-days: 14

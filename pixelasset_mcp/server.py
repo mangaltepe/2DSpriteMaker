@@ -2,6 +2,7 @@
 from typing import Literal, Any
 from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Image
+from .review import inspect_asset as inspect_saved, list_assets as list_saved, review_asset as review_saved
 from .core import (
     Workspace, SIZES, STYLES, EFFECTS, PRESETS, create_character as create,
     edit_character as edit, inspect_motion, render_animation as animate,
@@ -9,9 +10,9 @@ from .core import (
 )
 
 mcp = FastMCP("PixelAsset MCP", instructions=(
-    "Use list_capabilities first. Create a character and retain its asset_id. "
+    "Discover tools and call list_capabilities for supported options. Create a character and retain its asset_id. "
     "Use preview_asset to inspect an image, edit_character to create a revision, "
-    "analyze_animation before complex animation, then render_animation. "
+    "analyze_animation before complex animation, then render_animation. Use review_asset for measurable output issues; inspect preview_asset visually if supported. "
     "For standalone spell effects use render_effect. Output paths are relative to "
     "the mounted asset workspace. Never invent asset IDs. No external AI API is used."
 ))
@@ -40,7 +41,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":"0.1.0", "character_schema":DNA.model_json_schema(),
+    return {"version":"0.2.0", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -110,6 +111,44 @@ def render_effect(kind: Literal["fire","lightning","shield","burst"], frames: in
                   seed: int = 139, intensity: float = 1.0) -> ClipResult:
     """Generate a standalone procedural spell effect with transparent pixel-art frames and sprite sheet. No character needed."""
     return ClipResult.model_validate(effect(ws, kind, frames, size, fps, color, seed, intensity))
+
+
+@mcp.tool()
+def list_assets(limit: int = 30) -> dict[str, Any]:
+    """Discover previously generated assets after a restart. Read-only; returns at most 100 entries."""
+    return list_saved(ws, limit)
+
+
+@mcp.tool()
+def inspect_asset(asset_id: str) -> dict[str, Any]:
+    """Discover files and animation metadata for an existing asset ID. Read-only."""
+    return inspect_saved(ws, asset_id)
+
+
+@mcp.tool()
+def review_asset(asset_id: str) -> dict[str, Any]:
+    """Check rendered alpha bounds, empty frames, duplicate frames and possible edge clipping. Not an aesthetic or physical-quality score."""
+    return review_saved(ws, asset_id)
+
+
+@mcp.prompt()
+def character_workflow(description: str) -> str:
+    """Guide an agent through creating, reviewing and animating a reusable character."""
+    return ("Create a game character for this brief: " + description +
+            ". Call list_capabilities, create_character, preview_asset and review_asset. "
+            "If changes are needed, edit_character creates a new revision. "
+            "Use the returned asset ID and supported preset for analyze_animation and render_animation. "
+            "Report exact output paths and do not claim visual inspection unless image content was available.")
+
+
+@mcp.prompt()
+def effect_workflow(description: str) -> str:
+    """Guide an agent through standalone pixel-art spell effects."""
+    return ("Create a standalone pixel-art effect for this brief: " + description +
+            ". Discover supported effect types with list_capabilities, then call render_effect. "
+            "Inspect the sprite sheet with preview_asset and run review_asset. "
+            "If a revision is needed, generate a new asset with adjusted parameters. "
+            "Report the saved sheet and metadata paths, and explain any unsupported request.")
 
 
 if __name__ == "__main__":
