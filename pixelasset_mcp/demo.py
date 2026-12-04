@@ -54,6 +54,14 @@ async def main():
                 effect=await call("render_effect",{"kind":kind,"color":color,"frames":12,"size":96})
                 r=await call("review_asset",{"asset_id":effect["asset_id"]})
                 assert r["unique_frames"]>1
+            creative=await call("create_design",{"template":0,"size":96,"finish_template":False})
+            cid=creative["asset_id"]
+            await call("inspect_design",{"asset_id":cid})
+            revised=await call("patch_design",{"asset_id":cid,"size":96,"patch":{"materials":{"amethyst":{"color":"#9C67D8","emission":0.4}},"upsert":[{"id":"amethyst-blade","layer":"equipment","attachment":"Rhand","material":"amethyst","geometry":{"op":"extrude","profile":[[-3,-4],[3,-4],[0,14]],"depth":2},"transform":{"translate":[0,7,12]}}]}})
+            await call("edit_component",{"asset_id":revised["asset_id"],"component_id":"amethyst-blade","changes":{"transform":{"translate":[0,10,12]}},"size":96})
+            image=await session.call_tool("preview_design",{"asset_id":revised["asset_id"],"view":"sheet"})
+            assert not image.isError and any(c.type=="image" for c in image.content)
+            await call("set_lighting",{"asset_id":revised["asset_id"],"changes":{"rim":0.7},"size":96})
             assets=await call("list_assets",{"limit":30})
             assert len(assets["assets"])>=10
     (root/"scenario-report.json").write_text(json.dumps({"mode":"scripted MCP client, no LLM","calls":calls},indent=2),encoding="utf-8")

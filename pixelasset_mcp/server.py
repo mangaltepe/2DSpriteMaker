@@ -2,6 +2,11 @@
 from typing import Literal, Any
 from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Image
+from . import design as designer
+from studio.volume.design.atelier import Draft
+from studio.volume.design.spec import Component, Pigment
+from studio.volume.design.workflow import Patch
+from studio.volume.spec import Profile
 from .review import inspect_asset as inspect_saved, list_assets as list_saved, review_asset as review_saved
 from .core import (
     Workspace, SIZES, STYLES, EFFECTS, PRESETS, create_character as create,
@@ -41,7 +46,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":"0.2.0", "character_schema":DNA.model_json_schema(),
+    return {"version":"0.3.0", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -149,6 +154,50 @@ def effect_workflow(description: str) -> str:
             "Inspect the sprite sheet with preview_asset and run review_asset. "
             "If a revision is needed, generate a new asset with adjusted parameters. "
             "Report the saved sheet and metadata paths, and explain any unsupported request.")
+
+
+@mcp.tool()
+def get_design_schema(kind: Literal["draft","component","patch","material"] = "component") -> dict[str, Any]:
+    """Get only the requested bounded schema for original geometry. Geometry is data, not executable code."""
+    return {"draft":Draft,"component":Component,"patch":Patch,"material":Pigment}[kind].model_json_schema()
+
+
+@mcp.tool()
+def create_design(draft: dict | None = None, template: int = 0, seed: int = 139,
+                  profile: Profile = "Cinematic", size: int = 128, yaw: float = 45,
+                  finish_template: bool = True) -> CharacterResult:
+    """Create an editable character-dna/2 design with real volumetric geometry. Use a template 0–4 for a quick base, or provide an original Draft from get_design_schema. Templates are optional; the draft may define its own skeleton and shapes. Returns preview, multi-view sheet, clay image and DNA."""
+    return CharacterResult.model_validate(designer.create_design(ws,draft=draft,template=template,seed=seed,profile=profile,size=size,yaw=yaw,finish_template=finish_template))
+
+
+@mcp.tool()
+def inspect_design(asset_id: str, component_id: str | None = None) -> dict[str, Any]:
+    """List component IDs, rig attachments, materials and anatomy; request a specific ID for exact geometry."""
+    return designer.inspect_design(ws,asset_id,component_id)
+
+
+@mcp.tool()
+def patch_design(asset_id: str, patch: dict, size: int = 128, yaw: float = 45) -> CharacterResult:
+    """Add or replace components, remove components, adjust proportions, add materials, joints and sockets. Use get_design_schema('patch'). Validates mesh budget and hierarchy; creates a new asset ID."""
+    return CharacterResult.model_validate(designer.patch_design(ws,asset_id,patch,size,yaw))
+
+
+@mcp.tool()
+def edit_component(asset_id: str, component_id: str, changes: dict, size: int = 128, yaw: float = 45) -> CharacterResult:
+    """Edit one existing component's geometry, transform, material, visibility, detail threshold or deformation. Transform fields merge with existing fields. Preserves source asset."""
+    return CharacterResult.model_validate(designer.adjust_component(ws,asset_id,component_id,changes,size,yaw))
+
+
+@mcp.tool()
+def set_lighting(asset_id: str, changes: dict, size: int = 128, yaw: float = 45) -> CharacterResult:
+    """Change light_yaw, rim or outline on a design. Creates a new revision."""
+    return CharacterResult.model_validate(designer.adjust_lighting(ws,asset_id,changes,size,yaw))
+
+
+@mcp.tool()
+def preview_design(asset_id: str, view: Literal["sheet","clay","preview"] = "sheet") -> Image:
+    """Return multi-view PNG, neutral clay render, or regular preview of a generative design."""
+    return Image(path=str(ws.file(asset_id,{"sheet":"design-sheet.png","clay":"clay.png","preview":"preview.png"}[view])))
 
 
 if __name__ == "__main__":

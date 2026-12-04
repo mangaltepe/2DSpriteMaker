@@ -1,4 +1,4 @@
-# PixelAsset MCP — 0.2.0 (development preview)
+# PixelAsset MCP — 0.3.0 (development preview)
 
 Local game-asset engine for MCP-compatible agents. No model API key, hosted backend or browser required. Existing web studio remains unchanged.
 
@@ -49,3 +49,7 @@ No external APIs are used by these tests. Use the SDK v1 compatibility line for 
 ## Agent-ready workflow
 
 The new `list_assets`, `inspect_asset`, and `review_asset` tools let clients recover previous outputs and check image bounds, missing frames, and repeated frames. MCP prompts `character_workflow` and `effect_workflow` provide suggested tool sequences (client prompt support varies). CI exercises a scripted MCP client through character creation, revision, walk, spell casting and four VFX types. Download `pixelasset-demo` from a completed verification run to inspect actual PNGs and the scenario report. This is not a live Codex or Claude test and does not establish aesthetic quality.
+
+## Creative geometry (v0.3)
+
+Use `create_design` for character-dna/2 rather than the legacy catalog. `get_design_schema` exposes draft, component, patch and material schemas separately. A draft can specify original bounded loft/extrude/bezier/revolve/mesh/compose geometry. `inspect_design` lists the actual components and joints. `patch_design` adds and removes geometry, materials and rig elements. `edit_component` changes one component, `set_lighting` controls lighting, and `preview_design` returns multi-view or clay images. Each edit creates a separate asset ID with lineage in design-review.json. Existing render_animation accepts the new DNA format. These tools enable agent-driven geometry authoring, not automatic visual quality guarantees.
