@@ -104,7 +104,7 @@ class Art(Spec):
     palette_steps: Literal[0, 3, 4, 5, 6, 7] = 0
     stabilize: Unit = 0.65
     shadow: Unit = 0.55
-    exposure: Literal["ones", "twos", "mixed"] = "mixed"
+    exposure: Literal["ones", "twos", "mixed"] = "ones"
     element: Literal["fire", "lightning"] = "fire"
     accents: list[Accent] = Field(default_factory=list, max_length=12)
     retouches: list[Retouch] = Field(default_factory=list, max_length=24)

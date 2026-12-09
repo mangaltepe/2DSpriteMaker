@@ -566,7 +566,7 @@ function artControls() {
           ],
           "Grounded",
         ) +
-        sel("exposure", "Exposures", ["ones", "twos", "mixed"], "mixed") +
+        sel("exposure", "Exposures", ["ones", "twos", "mixed"], "ones") +
         sel("element", "Spell element", ["fire", "lightning"], "fire") +
         '<div class="twocol">' +
         [

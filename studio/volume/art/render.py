@@ -5,6 +5,7 @@ from PIL import Image
 from .effects import Stage
 from .pose import Clock, actor_time, enhance
 from .plan import PROFILES, direct
+from .refinement import contour_shade
 from ..motion.solver import Performer
 
 ORDER = ("shadow", "character", "emissive", "trail", "particles")
@@ -161,6 +162,7 @@ class Scene:
             a.rim * self.factors[4] * np.maximum(0, -n[:, 0]) * (1 - abs(n[:, 2])) ** 2
         )
         shade = np.minimum(levels - 1, shade + np.rint(rim * 2).astype(int))
+        shade = contour_shade(depth, pixel, mat, shade, n, a.outline)
         base = r.ramps[mat, shade]
         rgba[pixel, :3] = base
         if a.retouches:

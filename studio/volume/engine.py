@@ -305,6 +305,7 @@ class Volumetric:
                         yaw = VIEWS[s["direction"]]
                     times = set(i / 8 for i in range(9))
                     from .art.pose import Clock, actor_time
+                    from .art.quality import silhouette_report
                     import numpy as np
 
                     clock = Clock(played.base, played.art)
@@ -343,6 +344,8 @@ class Volumetric:
                             + json.dumps(sorted(times))
                             + " Ground diagnostics "
                             + json.dumps(diagnostics(trace))
+                            + " Image-space silhouette diagnostics (sample indices; repeated masks may be intentional holds; border contact is a clipping warning, not proof; samples may be nonuniform) "
+                            + json.dumps(silhouette_report(masks))
                             + " Ordered phase, centre of mass and weapon tip "
                             + json.dumps(
                                 [

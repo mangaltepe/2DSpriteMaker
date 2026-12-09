@@ -462,6 +462,7 @@ async def advance(
         contact = uri(pack([decode(v) for v in concept["views"]], 4))
         prompt = (
             ("Replace only the specified component." if target else GUIDES[stage])
+            + " Prioritize readable silhouette at the target pixel resolution: differentiated large/medium/small shape masses, purposeful asymmetry, distinct head/torso/limb silhouettes, layered fabric and armor with visible seams, and restrained focal accents. Avoid tiny detail clusters that disappear at native size; preserve locked components and the approved identity. "
             + " Return a declarative patch. Omit unchanged items. Centimetres, y up, convex profiles, loft rings [y,rx,rz,cx,cz,twistDegrees]. "
             + json.dumps(context)
             + " Schema "

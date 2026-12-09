@@ -5,6 +5,9 @@ from ..model import weapon_tip
 from ..motion.curves import rotation, Curve
 from ..motion.solver import Performer, choreography_time
 from .plan import PROFILES
+from .refinement import choose_gesture
+from ..motion.constraints import solve_chain
+from ..motion.mechanics import clear_cross_body
 
 
 def actor_time(phase, base):
@@ -89,7 +92,28 @@ def enhance(r, plan, size, yaw, amp):
                     * (accent.gesture - 1)
                     * k
                 )
-            update[field] = target
+            # Rank small camera-specific changes using reachable IK endpoints,
+            # not the unconstrained target alone.
+            side_sign = -1 if side == "L" else 1
+            arm_start = world[side + "arm"][:3, 3]
+            pole = chest_r @ np.array([side_sign * 0.85, -0.4, -0.75])
+
+            def reachable(candidate):
+                local = clear_cross_body(candidate, side_sign, r.d.breadth)
+                _, elbow, hand = solve_chain(
+                    arm_start, chest_r,
+                    r.model.rig[side + "elbow"][1],
+                    r.model.rig[side + "hand"][1],
+                    arm_start + chest_r @ local, pole, *base.limits.elbow,
+                )
+                return elbow[:3, 3], hand
+
+            other = "R" if side == "L" else "L"
+            update[field] = choose_gesture(
+                np.clip(target, -150, 150), chest, screen,
+                world[other + "hand"][:3, 3], world["head"][:3, 3],
+                reachable, k * force, px,
+            )
         wrist = np.array(b.wrist, dtype=float)
         if force > 0.2:
             hand = world["Rhand"][:3, 3]
@@ -155,6 +179,29 @@ def enhance(r, plan, size, yaw, amp):
     return base.model_copy(update={"beats": beats})
 
 
+def _clock_slopes(x, y, periodic):
+    """Shape-preserving cubic derivatives; zero speed on authored holds."""
+    width = np.diff(x)
+    secant = np.diff(y) / width
+    slopes = np.zeros(len(x))
+
+    def join(a, b, ha, hb):
+        if a <= 0 or b <= 0:
+            return 0.0
+        wa, wb = 2 * hb + ha, hb + 2 * ha
+        return (wa + wb) / (wa / a + wb / b)
+
+    for i in range(1, len(x) - 1):
+        slopes[i] = join(secant[i - 1], secant[i], width[i - 1], width[i])
+    if periodic:
+        slopes[0] = slopes[-1] = join(
+            secant[-1], secant[0], width[-1], width[0]
+        )
+    else:
+        slopes[0], slopes[-1] = secant[0], secant[-1]
+    return slopes
+
+
 class Clock:
     """Allocate time to transitions and holds. Coordinates on the right remain score phases."""
 
@@ -196,6 +243,7 @@ class Clock:
                 y.append(target)
         self.x = np.array(x) / x[-1]
         self.y = y
+        self.slopes = _clock_slopes(self.x, self.y, base.periodic)
 
     def __call__(self, t):
         t = t % 1 if self.base.periodic else np.clip(t, 0, 1)
@@ -216,4 +264,18 @@ class Clock:
                 else 0
             )
             t = start + np.floor((t - start) * n + 1e-9) / n
-        return float(np.interp(t, self.x, self.y))
+        # Exposure quantization can move t to an earlier segment.
+        i = min(
+            len(self.x) - 2, max(0, np.searchsorted(self.x, t, side="right") - 1)
+        )
+        dt = self.x[i + 1] - self.x[i]
+        u = np.clip((t - self.x[i]) / dt, 0, 1)
+        a, b = self.y[i], self.y[i + 1]
+        value = (
+            ((2 * u - 3) * u * u + 1) * a
+            + ((u - 2) * u + 1) * u * dt * self.slopes[i]
+            + (3 - 2 * u) * u * u * b
+            + (u - 1) * u * u * dt * self.slopes[i + 1]
+        )
+        # Suppress tiny floating-point excursions, including constant hold segments.
+        return float(np.clip(value, a, b))

@@ -15,7 +15,7 @@ V4, kaydedilmiş bir V3 koreografisini aynı karakter, kamera ve süreyle yenide
 
 Koreografi süresi saniye, poz ve olay zamanları 0–1 aralığında, eklem ofsetleri santimetredir. Olayın `span` değeri de normalleştirilmiş süredir. Organik hazırlık kontrolü üst gövdenin saatini değiştirdiğinde, pozlar ve bağlı olaylar ters zaman eşlemesiyle aynı vuruşta kalır. Yürüme teması ise ayağın fiziksel hareket saatini izler. Tek atımlık klip döngüye çevrilirse toparlanmaya yer açılır ve olay zamanları yeni klibe taşınır.
 
-**Ones** sürekli örnekler. **Twos** yazılmış hareket süresinde saniyede 12 pozluk bir ızgara kullanır. **Mixed** bunu seçili hazırlık ve yerleşme aralıklarına uygular. Kare sayısı kaç kez örnek alınacağını, dışa aktarım FPS’si ise örneklerin ne hızla oynatılacağını belirler. Kayıtlı planı 8, 12 veya 64 kare için tekrar kullanmak mümkündür. Çok seyrek örneklenen bir dizide kısa bir olayı iki örnek arasında kaçırmak hâlâ mümkündür.
+**Ones** (yeni planlarda varsayılan) sürekli örnekler. Zaman eşlemesi, anahtar pozları ve kasıtlı beklemeleri koruyan monoton kübik Hermite eğrisi kullanır; geçişlerde hız süreklidir ve döngünün birleşiminde iki uç aynı eğime sahiptir. Önceden kaydedilmiş `twos` ve `mixed` seçimleri korunur. **Twos** yazılmış hareket süresinde saniyede 12 pozluk bir ızgara kullanır. **Mixed** bunu seçili hazırlık ve yerleşme aralıklarına uygular. Kare sayısı kaç kez örnek alınacağını, dışa aktarım FPS’si ise örneklerin ne hızla oynatılacağını belirler. Kayıtlı planı 8, 12 veya 64 kare için tekrar kullanmak mümkündür. Çok seyrek örneklenen bir dizide kısa bir olayı iki örnek arasında kaçırmak hâlâ mümkündür.
 
 **Cinematic Pixel Art, Dark Fantasy, Stylized Action, Retro, Minimalist ve High Detail** poz genliğini, zamanlama karşıtlığını, esnemeyi, iz genişliğini, ışığı ve malzeme basamaklarını değiştirir. Retro karma pozlamada tüm hareketi basamaklandırır. `expression` kalça yüksekliği, öne eğim, bakış, ellerin açıklığı ve kaş çizgisini etkiler. `accents` bir faz için el hareketini, eğimi ve bakışı düzenler. Sonuç, kaydedilmiş organik plan ve DNA’dan ayrı tutulur. [Tam örnek plan](../examples/artistic/fire-release/motion.json)
 
@@ -99,3 +99,11 @@ Sanatsal yönetmen etkin bir sağlayıcıyla koreografi ve görsel yönlendirmey
 - Editör sık kullanılan parametreleri gösterir. Özel renk rampaları, ivmeler, faz vurguları ve derinlik denetimli piksel düzeltmeleri yapısal plan üzerinden tanımlanır. Unity paketi dosya düzeyinde test edildi. Bu sürüm için Unity Editor’da oynatma ve bağımsız sanatçı değerlendirmesi yapılmadı.
 
 PixelFX’in eylem fazları, basamaklı pozlama, tohumlu parçacıklar ve ışık birleştirmesi incelendi. Bu depodaki V4 denklemleri, efekt çizimleri, karakterler ve örnekler projede üretildi. PixelFX kodu, fontu veya görselleri dağıtıma alınmadı. [İncelenen PixelFX revizyonu](https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826) · [Lisans ve bildirimler](https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/NOTICE.md)
+
+### Silüet kalite ölçümleri
+
+Art critic ayrıca karakterin alfa maskesinden boş kareleri, kenara temas eden kareleri, piksel alanının aralığını, komşu silüetlerin IoU değerini, merkez hareketini ve tekrarlanan maskeleri alır. Bunlar otomatik uyarılardır; kasıtlı beklemeleri veya perspektif değişikliklerini hata olarak sınıflandırmaz. VFX, ayrı karakter geçişi bulunduğunda ölçüm dışında kalır.
+
+### Kamera ve piksel konturları
+
+Anahtar pozlarda küçük el hedefi alternatifleri mevcut IK ile çözülen dirsek/el noktalarının izdüşümüne göre karşılaştırılır. Yüz ve diğer elden ayrışma, kolun okunabilirliği ve yönetmenin orijinal hedefine yakınlık birlikte değerlendirilir. Kontur işlemi yalnızca kaplı piksellerde, mevcut pigment rampalarıyla çalışır; derinlik ayrımı bulunan materyal sınırlarını ve dış silüeti vurgular. `outline=0` işlemi kapatır. Karakter tasarım yönlendirmesine de hedef çözünürlükte okunabilir büyük/orta/küçük biçimler ve katman ayrımı eklenmiştir.

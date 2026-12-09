@@ -2,6 +2,7 @@
 
 import numpy as np
 from .curves import aim, unit, transform, rotation
+from .dynamics import gait_pitch
 
 
 def solve_chain(
@@ -43,11 +44,6 @@ def feet(plan, t, intensity, breadth, travel_scale):
             u = (t + (0 if label == "L" else 0.5)) % 1
             if u < duty:
                 base[2] += distance * (duty / 2 - u)
-                roll = u / duty
-                pitch = (
-                    -((1 - min(1, roll / 0.2)) ** 2) * 12
-                    + max(0, (roll - 0.72) / 0.28) ** 2 * 18
-                ) * intensity
             else:
                 stance = False
                 v = (u - duty) / (1 - duty)
@@ -55,7 +51,7 @@ def feet(plan, t, intensity, breadth, travel_scale):
                 h = v * v * (3 - 2 * v)
                 base[2] += distance * (-duty * 0.5 + h - (1 - duty) * v)
                 base[1] += g.lift * (np.sin(np.pi * v) ** 2) * intensity
-                pitch = (18 * (1 - h) - 12 * h) * intensity
+            pitch = gait_pitch(u, duty) * intensity
         else:
             for step in plan.steps:
                 phase = t
