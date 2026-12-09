@@ -2,9 +2,9 @@
 
 # PixelAsset MCP
 
-**Build game assets with your AI agent.**
+**2D Sprite Maker · Web Studio & PixelAsset MCP**
 
-Local, editable pixel-art characters, animation and visual effects through the Model Context Protocol.
+Design a character once, animate it across poses, and export transparent sprites. Use the browser studio directly or give an AI agent the same editing workflow through MCP.
 
 ![Release candidate](https://img.shields.io/badge/version-1.0.0--rc.1-8b344d)
 ![MCP](https://img.shields.io/badge/MCP-30%20tools-5865F2)
@@ -16,6 +16,14 @@ Local, editable pixel-art characters, animation and visual effects through the M
 </div>
 
 > **Release candidate:** PixelAsset MCP is currently available on the **feature/pixelasset-mcp** branch. The previous web studio remains on main. Automated Linux amd64 engine, Docker and MCP integration tests passed; live Codex/Claude testing and visual evaluation are still pending. A public registry image has not been published yet.
+
+## Choose your starting point
+
+| Goal | Where to start | First thing to try |
+| --- | --- | --- |
+| Design in the browser | [Web Studio guide · Türkçe](WEB-STUDIO.md) on `main` | Choose **Progressive V5 → Mock** to explore five local character designs, then lock one and animate it. |
+| Work with an AI agent | [MCP quickstart](https://github.com/mangaltepe/2DSpriteMaker/blob/feature/pixelasset-mcp/docs/quickstart.md) on `feature/pixelasset-mcp` | Build the local Docker image, register the MCP server, and ask your agent to render a character preview. |
+| Inspect the artwork | [Character turnarounds](examples/generative/turnarounds.png) and [motion studies](examples/artistic/) | Compare silhouettes across views and follow the timing of a strike, spell or dodge. |
 
 ## What is PixelAsset?
 
