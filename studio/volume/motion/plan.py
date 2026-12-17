@@ -119,6 +119,10 @@ class Choreography(Spec):
     limits: JointLimits = Field(default_factory=JointLimits)
     beats: list[Beat] = Field(min_length=2, max_length=32)
     gait: Gait | None = None
+    spring_start: tuple[float,float,float,float,float,float,float,float] | None = None
+    spring_end: tuple[float,float,float,float,float,float,float,float] | None = None
+    travel_start: float = Field(default=0,ge=-10000,le=10000)
+    travel_end: float = Field(default=0,ge=-10000,le=10000)
     foot_tracks: list[FootTrack] = Field(default_factory=list,max_length=2)
     steps: list[Step] = Field(default_factory=list, max_length=12)
 
