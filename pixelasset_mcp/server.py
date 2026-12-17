@@ -380,6 +380,14 @@ def render_motion(asset_id: str, frames: int = 16, size: int = 96, yaw: float = 
 
 
 @mcp.tool()
+def export_game_asset(asset_id: str, engine: Literal["unity","godot"] = "godot",
+                      pixels_per_unit: int = 100) -> dict[str, Any]:
+    """Export a rendered clip to a new workspace folder. Godot 4 SpriteFrames resource or Unity PNG bundle with import instructions."""
+    from .export import export_clip
+    return export_clip(ws,asset_id,engine,pixels_per_unit)
+
+
+@mcp.tool()
 def get_scene_schema() -> dict[str, Any]:
     """Discover synchronized motion and screen-space effect track parameters."""
     from .unified import Scene
