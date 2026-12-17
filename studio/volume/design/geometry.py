@@ -147,6 +147,51 @@ def fit_vertices(vertices, fit):
     return (v - pivot) * factors + (0 if fit.center else pivot)
 
 
+class SurfacePlacement(Spec):
+    """Place a piece on an earlier piece's surface using a directional ray."""
+    target: int = Field(ge=0, le=11)
+    origin: Vec
+    direction: Vec
+    gap: float = Field(default=0, ge=0, le=20)
+
+
+def surface_place(vertices, target_v, target_f, placement):
+    origin = np.asarray(placement.origin, float)
+    direction = np.asarray(placement.direction, float)
+    norm = np.linalg.norm(direction)
+    if norm < 1e-8:
+        raise ValueError("Surface ray needs a nonzero direction")
+    direction /= norm
+    tri = target_v[target_f]
+    e1, e2 = tri[:,1]-tri[:,0], tri[:,2]-tri[:,0]
+    p = np.cross(direction, e2)
+    det = np.einsum("ij,ij->i", e1, p)
+    valid = abs(det) > 1e-9
+    inv = np.divide(1., det, out=np.zeros_like(det), where=valid)
+    delta = origin-tri[:,0]
+    u = np.einsum("ij,ij->i", delta, p)*inv
+    q = np.cross(delta,e1)
+    w = q @ direction * inv
+    t = np.einsum("ij,ij->i", e2,q)*inv
+    hits = np.flatnonzero(valid & (u>=-1e-8) & (w>=-1e-8) & (u+w<=1+1e-8) & (t>=0))
+    if not len(hits):
+        raise ValueError("Surface ray missed target")
+    i = hits[np.argmin(t[hits])]
+    normal = np.cross(e1[i],e2[i])
+    normal /= np.linalg.norm(normal)
+    if normal @ direction > 0:
+        normal = -normal
+    # Map local +Y to the hit normal, retaining a stable tangent.
+    reference = np.eye(3)[np.argmin(abs(normal))]
+    x = np.cross(normal,reference)
+    x /= np.linalg.norm(x)
+    z = np.cross(x,normal)
+    v = np.asarray(vertices,float).copy()
+    v[:,1] -= v[:,1].min()
+    v[:,[0,2]] -= (v[:,[0,2]].min(axis=0)+v[:,[0,2]].max(axis=0))/2
+    return v @ np.column_stack((x,normal,z)).T + origin + t[i]*direction + placement.gap*normal
+
+
 class Piece(Spec):
     shape: Primitive
     transform: Transform = Field(default_factory=Transform)
@@ -157,6 +202,7 @@ class Piece(Spec):
     subdivide: bool = False
     modifiers: list[Deform] = Field(default_factory=list, max_length=4)
     fit: FitBounds | None = None
+    surface: SurfacePlacement | None = None
 
 
 class Compose(Spec):
@@ -238,6 +284,7 @@ def assemble(pieces):
     vertices = []
     faces = []
     nv = nf = 0
+    targets = []
     for piece in pieces:
         v, f = tessellate(piece.shape)
         multiplier = piece.count * (2 if piece.mirror else 1)
@@ -252,8 +299,15 @@ def assemble(pieces):
             v = fit_vertices(v, piece.fit)
         step = Transform(translate=piece.step, rotate=piece.turn).matrix()
         m = piece.transform.matrix()
+        if piece.surface and (piece.count != 1 or piece.mirror or piece.surface.target >= len(targets)):
+            raise ValueError("Surface placement requires a single piece and an earlier target")
+        first = None
         for i in range(piece.count):
             points = v @ m[:3, :3].T + m[:3, 3]
+            if piece.surface:
+                points = surface_place(points, *targets[piece.surface.target], piece.surface)
+            if first is None:
+                first = points
             vertices.append(points)
             faces.append(f + nv)
             nv += len(v)
@@ -264,6 +318,7 @@ def assemble(pieces):
                 faces.append(f[:, ::-1] + nv)
                 nv += len(v)
             m = step @ m
+        targets.append((first, f))
     return np.vstack(vertices), np.vstack(faces)
 
 
