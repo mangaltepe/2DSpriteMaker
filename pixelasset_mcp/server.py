@@ -154,7 +154,7 @@ def adapt_creative_motion(score: dict, momentum: float = 0.65, adaptive_reach: f
 
 @mcp.tool()
 def compile_motion_transition(source: dict, target: dict, duration: float = 0.5, recovery_steps: bool = False) -> dict[str, Any]:
-    """Compile a standalone transition with optional recovery footsteps; continuous gait transitions are unsupported."""
+    """Compile an editable transition between choreography boundaries, including nominal gait foot tracks and endpoint velocities."""
     from .motion_creative import compile_transition
     return compile_transition(source,target,duration,recovery_steps)
 
