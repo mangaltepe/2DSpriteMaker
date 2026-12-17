@@ -25,11 +25,11 @@ def compile_transition(source, target, duration=0.5):
             "note":"Stationary-foot transition proposal; inspect reach and contacts before rendering. No asset saved."}
 
 
-def adapt_motion_score(score, momentum=0.65, adaptive_reach=1.0):
+def adapt_motion_score(score, momentum=0.65, adaptive_reach=1.0, balance=0.65, pole_stability=0.5):
     """Return an editable score with opt-in motion response controls."""
     plan=Choreography.model_validate(score)
     data=plan.model_dump(mode="json")
-    data["controls"].update(momentum=momentum,adaptive_reach=adaptive_reach)
+    data["controls"].update(momentum=momentum,adaptive_reach=adaptive_reach,balance=balance,pole_stability=pole_stability)
     result=Choreography.model_validate(data)
     return {"score":result.model_dump(mode="json"),
             "note":"Reach limiting uses actual arm lengths at playback; momentum is a bounded procedural response, not rigid-body simulation."}
