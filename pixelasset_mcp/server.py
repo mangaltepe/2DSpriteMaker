@@ -146,6 +146,13 @@ def preview_asset(asset_id: str, sheet: bool = False) -> Image:
 
 
 @mcp.tool()
+def compile_motion_transition(source: dict, target: dict, duration: float = 0.5) -> dict[str, Any]:
+    """Compile a smooth editable transition between stationary-foot choreography scores."""
+    from .motion_creative import compile_transition
+    return compile_transition(source,target,duration)
+
+
+@mcp.tool()
 def analyze_animation(asset_id: str, preset: str = "Relaxed walk",
                       controls: dict | None = None, score: dict | None = None) -> dict[str, Any]:
     """Sample a preset or validated custom motion at 17 time points; report foot slip, penetration, and reach diagnostics."""
