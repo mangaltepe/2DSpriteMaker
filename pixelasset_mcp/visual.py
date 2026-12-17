@@ -58,3 +58,34 @@ def crop_preview(ws,asset_id,box,zoom=3):
     if not (0<=x0<x1<=im.width and 0<=y0<y1<=im.height and 1<=zoom<=4):
         raise ValueError("Crop must lie within preview; zoom must be 1–4")
     return im.crop(box).resize(((x1-x0)*zoom,(y1-y0)*zoom),Image.Resampling.NEAREST)
+
+
+def region_components(ws,asset_id,box=None):
+    """Re-render the saved preview camera and map visible pixels to component IDs."""
+    from studio.volume.render import PixelBackend
+    from studio.volume.spec import Intent
+    d=get_design(ws,asset_id)
+    meta=inspect_visual(ws,asset_id)["render"]
+    size=int(meta["size"])
+    yaw=float(meta["camera_yaw"])
+    if not 16<=size<=256 or not np.isfinite(yaw):
+        raise ValueError("Invalid saved camera")
+    mapping={}
+    PixelBackend(d).frame(Intent(action="Idle"),0,(size,size),yaw,component_map=mapping)
+    ids=mapping["ids"]
+    if box is None:
+        box=(0,0,size,size)
+    x0,y0,x1,y1=box
+    if not (0<=x0<x1<=size and 0<=y0<y1<=size):
+        raise ValueError("Region outside preview")
+    region=ids[y0:y1,x0:x1]
+    rows=[]
+    for i,name in enumerate(mapping["names"]):
+        ys,xs=np.where(region==i)
+        if len(xs):
+            rows.append({"component_id":name,"pixels":int(len(xs)),
+                         "bbox":[int(xs.min()+x0),int(ys.min()+y0),int(xs.max()+x0+1),int(ys.max()+y0+1)]})
+    rows.sort(key=lambda r:r["pixels"],reverse=True)
+    return {"asset_id":asset_id,"box":list(box),"components":rows,
+            "background_pixels":int((region<0).sum()),
+            "limitation":"Visible frontmost geometry only; occluded components are not identified."}
