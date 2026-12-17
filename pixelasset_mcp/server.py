@@ -49,7 +49,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas. Compose pieces support twist/taper/bend modifiers, fit and ray surface placement; boolean solids support union/difference/intersection. Use inspect_geometry_overlaps for approximate rest-space overlap candidates. Pigment.details supports up to six procedural bind-space shading layers: stripes, crosshatch, cells, grain, cracks and gradient. Discover material fields via get_design_schema. Use get_creative_shape_schema and compile_creative_shape to author normalized silhouettes without computing mesh coordinates.", "character_schema":DNA.model_json_schema(),
+    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas. Compose pieces support twist/taper/bend modifiers, fit and ray surface placement; boolean solids support union/difference/intersection. Use inspect_geometry_overlaps for approximate rest-space overlap candidates. Pigment.details supports up to six procedural bind-space shading layers: stripes, crosshatch, cells, grain, cracks and gradient. Discover material fields via get_design_schema. Use get_creative_context for original asset workflows, inspect_creative_anatomy and compile_creative_attachment for rig-aware attachments, and compile_creative_composition for relative placement. Use get_creative_shape_schema and compile_creative_shape to author normalized silhouettes without computing mesh coordinates.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -192,6 +192,35 @@ def compile_creative_composition(brief: dict) -> dict[str, Any]:
     """Arrange original authored pieces relative to earlier named parts using their bounds. Returns editable geometry, not a saved asset."""
     from .creative import compile_composition
     return compile_composition(brief)
+
+
+@mcp.tool()
+def inspect_creative_anatomy(asset_id: str) -> dict[str, Any]:
+    """Discover actual joints, sockets and local attachment offsets for an editable design."""
+    from .creative import anatomy_context
+    return anatomy_context(designer.get_design(ws, asset_id))
+
+
+@mcp.tool()
+def compile_creative_attachment(asset_id: str, component: dict, attachment: str,
+                                offset: tuple[float,float,float] = (0,0,0)) -> dict[str, Any]:
+    """Prepare a validated authored component patch for a named joint or socket. Does not save an asset."""
+    from .creative import compile_attachment
+    return compile_attachment(designer.get_design(ws, asset_id), component, attachment, offset)
+
+
+@mcp.tool()
+def get_creative_context() -> dict[str, Any]:
+    """Read the model-independent original-asset production guide."""
+    from .creative import CREATIVE_GUIDE
+    return {"guide":CREATIVE_GUIDE}
+
+
+@mcp.prompt()
+def original_asset_workflow(description: str) -> str:
+    """Guide original asset authoring with editable geometry and visual iteration."""
+    from .creative import CREATIVE_GUIDE
+    return "Asset brief: " + description + "\n\n" + CREATIVE_GUIDE
 
 
 @mcp.tool()
