@@ -18,6 +18,8 @@ class Controls(Spec):
     grounding: Unit = 1
     momentum: Unit = 0
     adaptive_reach: Unit = 0
+    balance: Unit = 0
+    pole_stability: Unit = 0
 
 
 Rate = Annotated[float, Field(ge=-800, le=800)]
