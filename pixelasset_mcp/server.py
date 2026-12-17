@@ -180,6 +180,21 @@ def compile_creative_shape(brief: dict) -> dict[str, Any]:
 
 
 @mcp.tool()
+def get_creative_composition_schema() -> dict[str, Any]:
+    """Discover named relative placement parameters; piece uses native Compose piece schema."""
+    from .creative import CompositionBrief
+    from studio.volume.design.geometry import Piece
+    return {"composition": CompositionBrief.model_json_schema(), "piece": Piece.model_json_schema()}
+
+
+@mcp.tool()
+def compile_creative_composition(brief: dict) -> dict[str, Any]:
+    """Arrange original authored pieces relative to earlier named parts using their bounds. Returns editable geometry, not a saved asset."""
+    from .creative import compile_composition
+    return compile_composition(brief)
+
+
+@mcp.tool()
 def create_design(draft: dict | None = None, template: int = 0, seed: int = 139,
                   profile: Profile = "Cinematic", size: int = 128, yaw: float = 45,
                   finish_template: bool = True) -> CharacterResult:
