@@ -212,7 +212,14 @@ class Performer:
                 output[i + 1] = displacement
         if self.plan.periodic:
             output[-1] = output[0]
-        return output * self.plan.controls.secondary
+        output *= self.plan.controls.secondary
+        if self.plan.spring_start is not None:
+            u=np.linspace(0,1,n+1)[:,None]
+            output += (1-u)**2*(np.asarray(self.plan.spring_start)-output[0])
+        if self.plan.spring_end is not None:
+            u=np.linspace(0,1,n+1)[:,None]
+            output += u**2*(np.asarray(self.plan.spring_end)-output[-1])
+        return output
 
     def bake_custom_secondary(self):
         nodes = [j for j in getattr(self.d,"joints",()) if j.secondary]
@@ -426,5 +433,5 @@ class Performer:
             phase,
             t * self.plan.gait.distance * self.travel_scale * self.amp
             if self.plan.gait
-            else 0,
+            else (1-t)*self.plan.travel_start+t*self.plan.travel_end,
         )
