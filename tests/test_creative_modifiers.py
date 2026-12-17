@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from studio.volume.design.geometry import Deform, Compose, deform_vertices, tessellate
+from studio.volume.design.geometry import Deform, Compose, FitBounds, fit_vertices, deform_vertices, tessellate
 
 
 class CreativeModifiersTests(unittest.TestCase):
@@ -26,6 +26,19 @@ class CreativeModifiersTests(unittest.TestCase):
         v = deform_vertices(self.vertices, Deform(kind="bend", amount=45))
         np.testing.assert_allclose(v[:4], self.vertices[:4])
         self.assertFalse(np.allclose(v[4:], self.vertices[4:]))
+
+    def test_fit_aspect(self):
+        v = fit_vertices(self.vertices, FitBounds(size=(4, 10, None)))
+        np.testing.assert_allclose(np.ptp(v, axis=0), [2, 10, 2])
+        np.testing.assert_allclose((v.min(axis=0)+v.max(axis=0))/2, 0)
+
+    def test_fit_independent(self):
+        v = fit_vertices(self.vertices, FitBounds(size=(4, 5, None), preserve_aspect=False))
+        np.testing.assert_allclose(np.ptp(v, axis=0), [4, 5, 2])
+
+    def test_fit_invalid(self):
+        with self.assertRaises(ValueError):
+            fit_vertices(self.vertices, FitBounds(size=(None, None, None)))
 
     def test_invalid_taper(self):
         with self.assertRaises(ValueError):
