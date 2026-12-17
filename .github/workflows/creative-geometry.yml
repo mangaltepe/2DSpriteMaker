@@ -20,3 +20,23 @@ jobs:
       - run: python -m pip install -r requirements-mcp.txt
       - run: python -m unittest discover -s tests -p 'test_creative_*.py' -v
       - run: python -m compileall -q studio pixelasset_mcp
+      - run: python -m unittest discover -s tests -v
+      - run: docker build -f Dockerfile.mcp -t pixelasset:validation .
+      - name: MCP Docker handshake and tool discovery
+        run: |
+          python - <<'PY'
+          import asyncio
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          async def main():
+              params = StdioServerParameters(command="docker", args=["run","--rm","-i","pixelasset:validation"])
+              async with stdio_client(params) as (read, write):
+                  async with ClientSession(read, write) as session:
+                      await session.initialize()
+                      names = {t.name for t in (await session.list_tools()).tools}
+                      required = {"compile_creative_shape","compile_creative_composition","inspect_visual_design","compile_motion_transition","render_unified_scene","export_game_asset"}
+                      assert required <= names, required - names
+                      result = await session.call_tool("list_capabilities", {})
+                      assert not result.isError, result
+          asyncio.run(asyncio.wait_for(main(), timeout=90))
+          PY
