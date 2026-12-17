@@ -137,6 +137,27 @@ class Performer:
             if self.person == "Alert":
                 v[11] += 9
                 v[14] += 13
+        if self.plan.controls.momentum:
+            # Estimate authored root acceleration in physical time, before IK.
+            h = min(0.015, 0.1/self.plan.duration)
+            a,b = self.time(t-h),self.time(t+h)
+            if self.plan.periodic or (t>=h and t<=1-h):
+                p0=self.curve(self.score_time(a))[:3].copy()
+                p1=self.curve(warped)[:3].copy()
+                p2=self.curve(self.score_time(b))[:3].copy()
+                acc=(p2-2*p1+p0)*self.amp/(h*self.plan.duration)**2
+                gain=self.plan.controls.momentum*self.mass
+                v[4]+=np.clip(-acc[2]*0.012*gain,-12,12)
+                v[6]+=np.clip(acc[0]*0.012*gain,-12,12)
+                v[4:7]=np.clip(v[4:7],[-60,-110,-55],[90,110,55])
+        if self.plan.controls.adaptive_reach:
+            for side,start in (("R",10),("L",13)):
+                reach=sum(np.linalg.norm(self.rig[side+j][1]) for j in ("elbow","hand"))
+                target=v[start:start+3]
+                length=np.linalg.norm(target)
+                if length>1e-9:
+                    cap=0.94*reach
+                    target*=1-self.plan.controls.adaptive_reach*(1-min(1,cap/length))
         return v
 
     def bake_secondary(self):
