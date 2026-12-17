@@ -380,6 +380,21 @@ def render_motion(asset_id: str, frames: int = 16, size: int = 96, yaw: float = 
 
 
 @mcp.tool()
+def get_scene_schema() -> dict[str, Any]:
+    """Discover synchronized motion and screen-space effect track parameters."""
+    from .unified import Scene
+    return Scene.model_json_schema()
+
+
+@mcp.tool()
+def render_unified_scene(scene: dict, frames: int = 16, size: int = 96,
+                         yaw: float = 90, fps: int | None = None, loop: bool = False) -> dict[str, Any]:
+    """Render an editable motion with up to four timed front/behind VFX tracks into a sprite sheet."""
+    from .unified import render_scene
+    return render_scene(ws,scene,frames,size,yaw,fps,loop)
+
+
+@mcp.tool()
 def get_effect_schema(kind: Literal["effect","layer","curve"] = "effect") -> dict[str, Any]:
     """Get the bounded schema for layered VFX, individual layers or animation curves. Coordinates are normalized to canvas, positive Y down."""
     return {"effect":vfx.Effect,"layer":vfx.Layer,"curve":vfx.Curve}[kind].model_json_schema()
