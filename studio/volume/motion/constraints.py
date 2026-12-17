@@ -37,7 +37,15 @@ def feet(plan, t, intensity, breadth, travel_scale):
         base = np.array([sign * (10 * breadth + 4), 0.0, sign * 3.0])
         pitch = 0.0
         stance = True
-        if g:
+        track = next((f for f in plan.foot_tracks if f.side == label), None)
+        if track:
+            a,b = next(((a,b) for a,b in zip(track.keys,track.keys[1:]) if a.t <= t <= b.t), (track.keys[-2],track.keys[-1]))
+            u = np.clip((t-a.t)/(b.t-a.t),0,1)
+            h = u*u*(3-2*u)
+            base += intensity*((1-h)*np.asarray(a.offset)+h*np.asarray(b.offset))
+            pitch = intensity*((1-h)*a.pitch+h*b.pitch)
+            stance = a.contact if u == 0 else b.contact if u == 1 else a.contact and b.contact
+        elif g:
             distance = g.distance * travel_scale * intensity
             duty = g.stance
             u = (t + (0 if label == "L" else 0.5)) % 1
