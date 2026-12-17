@@ -16,6 +16,8 @@ class Controls(Spec):
     follow_through: float = Field(default=1, ge=0, le=1.5)
     secondary: float = Field(default=1, ge=0, le=1.8)
     grounding: Unit = 1
+    momentum: Unit = 0
+    adaptive_reach: Unit = 0
 
 
 Rate = Annotated[float, Field(ge=-800, le=800)]
