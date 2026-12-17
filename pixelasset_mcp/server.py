@@ -49,7 +49,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas. Compose pieces support twist/taper/bend modifiers, fit and ray surface placement; boolean solids support union/difference/intersection. Use inspect_geometry_overlaps for approximate rest-space overlap candidates. Pigment.details supports up to six procedural bind-space shading layers: stripes, crosshatch, cells, grain, cracks and gradient. Discover material fields via get_design_schema.", "character_schema":DNA.model_json_schema(),
+    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas. Compose pieces support twist/taper/bend modifiers, fit and ray surface placement; boolean solids support union/difference/intersection. Use inspect_geometry_overlaps for approximate rest-space overlap candidates. Pigment.details supports up to six procedural bind-space shading layers: stripes, crosshatch, cells, grain, cracks and gradient. Discover material fields via get_design_schema. Use get_creative_shape_schema and compile_creative_shape to author normalized silhouettes without computing mesh coordinates.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -163,6 +163,20 @@ def effect_workflow(description: str) -> str:
 def get_design_schema(kind: Literal["draft","component","patch","material"] = "component") -> dict[str, Any]:
     """Get only the requested bounded schema for original geometry. Geometry is data, not executable code."""
     return {"draft":Draft,"component":Component,"patch":Patch,"material":Pigment}[kind].model_json_schema()
+
+
+@mcp.tool()
+def get_creative_shape_schema() -> dict[str, Any]:
+    """Discover normalized silhouette and optional deformation/relief parameters."""
+    from .creative import ShapeBrief
+    return ShapeBrief.model_json_schema()
+
+
+@mcp.tool()
+def compile_creative_shape(brief: dict) -> dict[str, Any]:
+    """Compile an original silhouette into editable geometry. Each silhouette row is [height_fraction,width_fraction,depth_fraction], from height 0 to 1. No asset template required."""
+    from .creative import compile_shape
+    return compile_shape(brief)
 
 
 @mcp.tool()
