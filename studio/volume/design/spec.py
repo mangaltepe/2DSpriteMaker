@@ -67,6 +67,9 @@ class Pigment(Finish):
     ramp: Annotated[list[Tone], Field(min_length=2, max_length=8)] | None = None
     pattern: Pattern | None = None
     details: list[SurfaceDetail] = Field(default_factory=list, max_length=6)
+    metallic: Unit = 0
+    fresnel: Unit = 0
+    wrap_light: Unit = 0
 
 
 class Driver(Spec):
