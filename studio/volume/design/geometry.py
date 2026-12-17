@@ -83,6 +83,45 @@ class Transform(Spec):
         return m
 
 
+class Deform(Spec):
+    """Bounded local-space modifier; axis is the longitudinal direction."""
+    kind: Literal["twist", "taper", "bend"]
+    axis: Literal["x", "y", "z"] = "y"
+    amount: float = Field(ge=-180, le=180)
+
+
+def deform_vertices(vertices, modifier):
+    v = np.asarray(vertices, dtype=float).copy()
+    axis = "xyz".index(modifier.axis)
+    a, b = (axis + 1) % 3, (axis + 2) % 3
+    lo, hi = v[:, axis].min(), v[:, axis].max()
+    length = hi - lo
+    if length < 1e-7:
+        raise ValueError("Modifier requires a nonzero longitudinal span")
+    t = (v[:, axis] - lo) / length
+    ca = (v[:, a].min() + v[:, a].max()) / 2
+    cb = (v[:, b].min() + v[:, b].max()) / 2
+    x, z = v[:, a] - ca, v[:, b] - cb
+    if modifier.kind == "taper":
+        if not -0.9 <= modifier.amount <= 2:
+            raise ValueError("Taper amount must be between -0.9 and 2")
+        scale = 1 + modifier.amount * t
+        v[:, a], v[:, b] = ca + x * scale, cb + z * scale
+    elif modifier.kind == "twist":
+        theta = np.radians(modifier.amount) * t
+        c, s = np.cos(theta), np.sin(theta)
+        v[:, a], v[:, b] = ca + c*x - s*z, cb + s*x + c*z
+    elif modifier.amount:
+        angle = np.radians(modifier.amount)
+        radius = length / angle
+        if np.any(1 - x / radius <= 0.05):
+            raise ValueError("Bend radius too small for cross section")
+        theta = angle * t
+        v[:, a] = ca + radius * (1 - np.cos(theta)) + x * np.cos(theta)
+        v[:, axis] = lo + (radius - x) * np.sin(theta)
+    return v
+
+
 class Piece(Spec):
     shape: Primitive
     transform: Transform = Field(default_factory=Transform)
@@ -91,6 +130,7 @@ class Piece(Spec):
     step: Vec = (0, 0, 0)
     turn: tuple[Angle, Angle, Angle] = (0, 0, 0)
     subdivide: bool = False
+    modifiers: list[Deform] = Field(default_factory=list, max_length=4)
 
 
 class Compose(Spec):
@@ -132,6 +172,8 @@ def assemble(pieces):
             raise ValueError("Geometry assembly exceeds triangle budget")
         if piece.subdivide:
             v, f = subdivide(v, f)
+        for modifier in piece.modifiers:
+            v = deform_vertices(v, modifier)
         step = Transform(translate=piece.step, rotate=piece.turn).matrix()
         m = piece.transform.matrix()
         for i in range(piece.count):
