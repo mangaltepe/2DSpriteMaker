@@ -313,6 +313,7 @@ class PixelBackend:
         layer_maps=None,
         surface=None,
         coverage=None,
+        component_map=None,
     ):
         if len(size) != 2 or min(size) < 16 or max(size) > 256:
             raise ValueError("Canvas outside render limits")
@@ -478,6 +479,13 @@ class PixelBackend:
                 normals,
                 light,
             )
+        if component_map is not None:
+            if not self.generated:
+                raise ValueError("Component map requires editable design")
+            ids = np.full(h*w, -1, dtype=np.int32)
+            ids[pixel] = self.component_ids[face]
+            component_map["ids"] = ids.reshape(h,w)
+            component_map["names"] = list(self.component_names)
         if coverage is not None and self.generated:
             counts = np.bincount(
                 self.component_ids[face], minlength=len(self.component_names)
