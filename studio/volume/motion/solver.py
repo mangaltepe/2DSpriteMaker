@@ -101,6 +101,7 @@ class Performer:
             plan.periodic,
         )
         self.springs = self.bake_secondary()
+        self.custom_springs = self.bake_custom_secondary()
 
     def time(self, t):
         return t % 1 if self.plan.periodic else np.clip(t, 0, 1)
@@ -192,12 +193,48 @@ class Performer:
             output[-1] = output[0]
         return output * self.plan.controls.secondary
 
+    def bake_custom_secondary(self):
+        nodes = [j for j in getattr(self.d,"joints",()) if j.secondary]
+        if not nodes:
+            return {}
+        n = max(48, round(self.plan.duration * 120))
+        dt = self.plan.duration/n
+        sources = {self.d.role(j.secondary.source) for j in nodes}
+        positions = {key:[] for key in sources}
+        for t in np.linspace(0,1,n+1):
+            world = self._pose(self.time(t),np.zeros(8)).world
+            for key in sources:
+                positions[key].append(world[key][:3,3].copy())
+        result={}
+        for j in nodes:
+            cfg=j.secondary
+            p=np.asarray(positions[self.d.role(cfg.source)])[:, "xyz".index(cfg.drive_axis)]
+            velocity=np.gradient(p,dt)
+            drive=np.clip(-velocity*cfg.gain,-cfg.limit,cfg.limit)
+            omega=2*np.pi*cfg.frequency
+            x=vel=0.0
+            values=np.zeros(n+1)
+            for _ in range(6 if self.plan.periodic else 1):
+                for i,target in enumerate(drive):
+                    # Stable implicit Euler integration of damped oscillator.
+                    vel=(vel+dt*omega**2*(target-x))/(1+2*cfg.damping*omega*dt+omega**2*dt**2)
+                    x=np.clip(x+dt*vel,-cfg.limit,cfg.limit)
+                    values[i]=x
+            if self.plan.periodic:
+                values-=np.linspace(0,values[-1]-values[0],n+1)
+                values=np.clip(values,-cfg.limit,cfg.limit)
+            result[j.id]=values
+        return result
+
     def sample(self, t):
         t = self.time(t)
         idx = t * (len(self.springs) - 1)
         i = min(int(idx), len(self.springs) - 2)
         spring = self.springs[i] + (self.springs[i + 1] - self.springs[i]) * (idx - i)
-        return self._pose(t, spring)
+        pose = self._pose(t, spring)
+        if self.custom_springs:
+            self.d.extend_pose(pose.world,self.rig,secondary_angles={k:float(np.interp(t,np.linspace(0,1,len(v)),v)) for k,v in self.custom_springs.items()})
+        return pose
 
     def _pose(self, t, spring):
         v = self.channels(t)
