@@ -115,6 +115,13 @@ def inspect_visual_region(asset_id: str, box: tuple[int,int,int,int], zoom: int 
 
 
 @mcp.tool()
+def identify_visual_components(asset_id: str, box: tuple[int,int,int,int] | None = None) -> dict[str, Any]:
+    """Identify visible editable component IDs in a preview region, using depth-tested geometry rather than image recognition."""
+    from .visual import region_components
+    return region_components(ws,asset_id,box)
+
+
+@mcp.tool()
 def compare_visual_designs(before: str, after: str) -> dict[str, Any]:
     """Compare two editable revisions by component changes and measurable pixel diagnostics."""
     from .visual import compare_designs
@@ -126,7 +133,7 @@ def visual_refinement_workflow(asset_id: str, goal: str) -> str:
     """Guide bounded host-model visual refinement without autonomous model calls."""
     return ("Refine asset "+asset_id+" for this goal: "+goal+
             ". Inspect visual diagnostics and actual preview/design-sheet/clay images. "
-            "If images are unavailable, report that limitation. Identify specific component IDs, "
+            "If images are unavailable, report that limitation. Use identify_visual_components on the region of interest to identify specific component IDs, "
             "inspect their geometry, and use adjust_component or patch_design to create a revision. "
             "Compare revisions with identical camera and resolution. Repeat at most three times "
             "unless the user authorizes more; retain the best revision based on actual visual evidence.")
