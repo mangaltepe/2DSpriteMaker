@@ -153,6 +153,13 @@ def adapt_creative_motion(score: dict, momentum: float = 0.65, adaptive_reach: f
 
 
 @mcp.tool()
+def compile_asset_motion_transition(source_id: str, target_id: str, duration: float = 0.5) -> dict[str, Any]:
+    """Create a rig-specific editable transition between two saved motions of the same character."""
+    from .motion_creative import compile_asset_transition
+    return compile_asset_transition(ws,source_id,target_id,duration)
+
+
+@mcp.tool()
 def compile_motion_transition(source: dict, target: dict, duration: float = 0.5, recovery_steps: bool = False) -> dict[str, Any]:
     """Compile an editable transition between choreography boundaries, including nominal gait foot tracks and endpoint velocities."""
     from .motion_creative import compile_transition
