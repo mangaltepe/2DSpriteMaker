@@ -462,6 +462,41 @@ def tessellate(solid):
     return v, f
 
 
+def detail_mask(detail, local, seed):
+    axes = ["xyz".index(axis) for axis in detail.axes]
+    theta = np.radians(detail.angle)
+    c, s = np.cos(theta), np.sin(theta)
+    uv = (local[:, axes] / detail.pitch) @ np.array([[c,s],[-s,c]])
+    cell = np.floor(uv)
+    frac = uv - cell
+    phase = (seed + detail.seed) % 65536
+    def noise(x, y):
+        h = np.sin(x*127.1 + y*311.7 + phase*0.173)*43758.5453
+        return h - np.floor(h)
+    if detail.kind == "stripes":
+        return (frac[:,0] < detail.width).astype(float)
+    if detail.kind == "crosshatch":
+        return ((frac[:,0] < detail.width) | (frac[:,1] < detail.width)).astype(float)
+    if detail.kind == "grain":
+        return (noise(cell[:,0],cell[:,1]) < detail.width).astype(float)
+    if detail.kind == "gradient":
+        return np.clip(uv[:,0]+0.5,0,1)
+    # Jittered Voronoi cells; nearest and second-nearest distances.
+    first = np.full(len(uv),np.inf)
+    second = first.copy()
+    for dx in (-1,0,1):
+        for dy in (-1,0,1):
+            x,y = cell[:,0]+dx,cell[:,1]+dy
+            px = x+0.2+0.6*noise(x,y)
+            py = y+0.2+0.6*noise(x+19,y-7)
+            d = (uv[:,0]-px)**2+(uv[:,1]-py)**2
+            second = np.minimum(second,np.maximum(first,d))
+            first = np.minimum(first,d)
+    if detail.kind == "cracks":
+        return (np.sqrt(second)-np.sqrt(first) < detail.width*0.4).astype(float)
+    return np.clip(1-np.sqrt(first),0,1)
+
+
 def texture_shade(pigments, names, mat, local, shade, levels, size, seed):
     """Sample a design tile at the barycentrically interpolated bind position."""
     for i, name in enumerate(names):
@@ -480,6 +515,17 @@ def texture_shade(pigments, names, mat, local, shade, levels, size, seed):
         tile = np.array([[digit == "1" for digit in row] for row in pat.tile])
         mask = tile[(iy + seed) % tile.shape[0], (ix + seed // 17) % tile.shape[1]]
         shade[hit] = np.clip(shade[hit] + pat.contrast * mask, 0, levels - 1)
+    for i, name in enumerate(names):
+        pigment = pigments.get(name)
+        hit = np.flatnonzero(mat == i)
+        if pigment is None or not len(hit):
+            continue
+        delta = np.zeros(len(hit),dtype=float)
+        for detail in getattr(pigment,"details",()):
+            if size < detail.minimum_pixels or detail.pitch*size/216 < 0.85:
+                continue
+            delta += detail.strength * detail_mask(detail,local[hit],seed)
+        shade[hit] = np.clip(shade[hit]+np.rint(delta),0,levels-1)
     return shade
 
 
