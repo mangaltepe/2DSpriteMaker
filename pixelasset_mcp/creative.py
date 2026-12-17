@@ -87,3 +87,51 @@ def compile_composition(brief):
             "parts":{k:{"min":a.tolist(),"max":z.tolist()} for k,(a,z) in bounds.items()},
             "triangles":len(f),"vertices":len(v),
             "note":"Bounds-based placement in a common local coordinate frame; not exact collision resolution. No asset saved."}
+
+
+def anatomy_context(design):
+    """Expose actual rig attachment names and local offsets, including custom rigs."""
+    return {"rig_type":design.rig_type,
+            "joints":[{"id":name,"parent":parent,"offset_cm":list(offset)}
+                      for name,(parent,offset) in design.hierarchy().items()],
+            "sockets":[{"id":name,"joint":design.role(socket.joint),"offset_cm":list(socket.offset)}
+                       for name,socket in design.sockets.items()],
+            "roles":dict(design.roles),
+            "components":[{"id":c.id,"attachment":c.attachment,"parent":c.parent}
+                          for c in design.components],
+            "note":"Offsets are local, not posed world positions. Attachments follow the rig."}
+
+
+def compile_attachment(design, component, attachment, offset=(0,0,0)):
+    """Validate an authored component attached to a real joint or socket."""
+    from studio.volume.design.spec import Component
+    import numpy as np
+    if attachment not in design.sockets and design.role(attachment) not in design.hierarchy():
+        raise ValueError("Unknown joint or socket; inspect anatomy first")
+    data=dict(component)
+    if data.get("anchor") is not None or data.get("parent") is not None:
+        raise ValueError("Joint attachment requires an independent component without a surface anchor")
+    data["attachment"]=attachment
+    transform=dict(data.get("transform") or {})
+    shift=np.asarray(offset,dtype=float)
+    if shift.shape!=(3,) or not np.isfinite(shift).all():
+        raise ValueError("Offset must be a finite three-vector")
+    transform["translate"]=(np.asarray(transform.get("translate",(0,0,0)))+shift).tolist()
+    data["transform"]=transform
+    c=Component.model_validate(data)
+    if c.material not in design.materials:
+        raise ValueError("Unknown material; add it through a design patch first")
+    tessellate(c.geometry)
+    return {"component":c.model_dump(mode="json"),"patch":{"upsert":[c.model_dump(mode="json")]},
+            "note":"Validated attachment proposal; apply via patch_design. No asset saved."}
+
+
+CREATIVE_GUIDE = """Author original geometry rather than selecting a costume by default.
+1. Discover schemas and capabilities. Translate the brief into silhouette, proportions, palette, focal point and motion intent.
+2. Use compile_creative_shape for normalized profiles; native loft, extrude, bezier, revolve and mesh for other forms.
+3. Compose original pieces using relative bounds, surface placement, symmetry and bounded modifiers. Keep low-level control when needed.
+4. Use actual joint/socket names from inspect_creative_anatomy; compile_creative_attachment prepares a patch without saving.
+5. Use material ramps, surface layers and relief deliberately. At small pixel sizes prioritize silhouette and readable contrast over tiny detail.
+6. Create or patch the design, inspect preview and clay views if the client supports images, then revise specific components. Technical overlap warnings are not aesthetic judgments.
+7. Preserve asset IDs and reuse the same rig and design for animation. Never claim a visual review if images were unavailable.
+Templates are optional. The host model makes creative decisions; the engine performs bounded geometry and rendering."""
