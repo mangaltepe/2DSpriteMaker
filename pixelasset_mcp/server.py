@@ -146,6 +146,13 @@ def preview_asset(asset_id: str, sheet: bool = False) -> Image:
 
 
 @mcp.tool()
+def adapt_creative_motion(score: dict, momentum: float = 0.65, adaptive_reach: float = 1.0) -> dict[str, Any]:
+    """Enable bounded momentum response and anatomy-aware reach limiting on an editable choreography score."""
+    from .motion_creative import adapt_motion_score
+    return adapt_motion_score(score,momentum,adaptive_reach)
+
+
+@mcp.tool()
 def compile_motion_transition(source: dict, target: dict, duration: float = 0.5) -> dict[str, Any]:
     """Compile a smooth editable transition between stationary-foot choreography scores."""
     from .motion_creative import compile_transition
