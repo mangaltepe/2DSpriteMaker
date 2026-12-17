@@ -50,10 +50,23 @@ class Pattern(Spec):
         return self
 
 
+class SurfaceDetail(Spec):
+    """Procedural bind-space shading layer, independent of asset category."""
+    kind: Literal["stripes", "crosshatch", "cells", "grain", "cracks", "gradient"]
+    pitch: float = Field(default=4, ge=0.5, le=40)
+    angle: float = Field(default=0, ge=-180, le=180)
+    axes: Literal["xy", "xz", "zy"] = "xy"
+    strength: float = Field(default=1, ge=-3, le=3)
+    width: float = Field(default=0.2, ge=0.05, le=0.5)
+    minimum_pixels: int = Field(default=64, ge=16, le=256)
+    seed: int = Field(default=0, ge=0, le=65535)
+
+
 class Pigment(Finish):
     color: Tone
     ramp: Annotated[list[Tone], Field(min_length=2, max_length=8)] | None = None
     pattern: Pattern | None = None
+    details: list[SurfaceDetail] = Field(default_factory=list, max_length=6)
 
 
 class Driver(Spec):
