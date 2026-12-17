@@ -80,12 +80,23 @@ class Driver(Spec):
     limit: float = Field(default=30, ge=0, le=120)
 
 
+class SecondaryMotion(Spec):
+    source: Name
+    axis: Literal["x","y","z"] = "z"
+    drive_axis: Literal["x","y","z"] = "x"
+    gain: float = Field(default=0.4, ge=-3, le=3)
+    frequency: float = Field(default=3, ge=0.5, le=12)
+    damping: float = Field(default=0.65, ge=0.15, le=2)
+    limit: float = Field(default=25, ge=0, le=75)
+
+
 class Node(Spec):
     id: Name
     parent: Name | None = None
     offset: Vec
     rotate: tuple[Angle, Angle, Angle] = (0, 0, 0)
     driver: Driver | None = None
+    secondary: SecondaryMotion | None = None
 
 
 class Socket(Spec):
@@ -224,6 +235,8 @@ class DesignDNA(Spec):
                 raise ValueError("Only one skeleton root is supported")
             if j.driver and self.role(j.driver.source) not in rig:
                 raise ValueError("Drivers must reference an existing joint")
+            if j.secondary and self.role(j.secondary.source) not in rig:
+                raise ValueError("Secondary motion source must precede its joint")
             rig[j.id] = (parent, j.offset)
         if not rig:
             raise ValueError("Define a root for a static skeleton")
