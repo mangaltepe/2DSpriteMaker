@@ -122,6 +122,31 @@ def deform_vertices(vertices, modifier):
     return v
 
 
+class FitBounds(Spec):
+    """Fit selected local axes to an authored bounding box before placement."""
+    size: tuple[Radius | None, Radius | None, Radius | None]
+    preserve_aspect: bool = True
+    center: bool = True
+
+
+def fit_vertices(vertices, fit):
+    v = np.asarray(vertices, dtype=float).copy()
+    lo, hi = v.min(axis=0), v.max(axis=0)
+    span = hi - lo
+    selected = [i for i, size in enumerate(fit.size) if size is not None]
+    if not selected:
+        raise ValueError("Fit requires at least one target dimension")
+    if any(span[i] < 1e-7 for i in selected):
+        raise ValueError("Cannot fit a zero-span dimension")
+    factors = np.ones(3)
+    for i in selected:
+        factors[i] = fit.size[i] / span[i]
+    if fit.preserve_aspect:
+        factors[:] = min(factors[i] for i in selected)
+    pivot = (lo + hi) / 2
+    return (v - pivot) * factors + (0 if fit.center else pivot)
+
+
 class Piece(Spec):
     shape: Primitive
     transform: Transform = Field(default_factory=Transform)
@@ -131,6 +156,7 @@ class Piece(Spec):
     turn: tuple[Angle, Angle, Angle] = (0, 0, 0)
     subdivide: bool = False
     modifiers: list[Deform] = Field(default_factory=list, max_length=4)
+    fit: FitBounds | None = None
 
 
 class Compose(Spec):
@@ -174,6 +200,8 @@ def assemble(pieces):
             v, f = subdivide(v, f)
         for modifier in piece.modifiers:
             v = deform_vertices(v, modifier)
+        if piece.fit is not None:
+            v = fit_vertices(v, piece.fit)
         step = Transform(translate=piece.step, rotate=piece.turn).matrix()
         m = piece.transform.matrix()
         for i in range(piece.count):
