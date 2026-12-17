@@ -92,6 +92,24 @@ class JointLimits(Spec):
         return self
 
 
+class FootKey(Spec):
+    t: Unit
+    offset: Vector
+    pitch: float = Field(default=0, ge=-45, le=45)
+    contact: bool = True
+
+
+class FootTrack(Spec):
+    side: Literal["L", "R"]
+    keys: list[FootKey] = Field(min_length=2,max_length=32)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.keys[0].t != 0 or self.keys[-1].t != 1 or any(b.t <= a.t for a,b in zip(self.keys,self.keys[1:])):
+            raise ValueError("Foot keys must span 0 to 1 in increasing order")
+        return self
+
+
 class Choreography(Spec):
     version: Literal["organic/1"] = "organic/1"
     action: str = Field(min_length=1, max_length=64)
@@ -101,6 +119,7 @@ class Choreography(Spec):
     limits: JointLimits = Field(default_factory=JointLimits)
     beats: list[Beat] = Field(min_length=2, max_length=32)
     gait: Gait | None = None
+    foot_tracks: list[FootTrack] = Field(default_factory=list,max_length=2)
     steps: list[Step] = Field(default_factory=list, max_length=12)
 
     @model_validator(mode="after")
@@ -117,6 +136,8 @@ class Choreography(Spec):
                 exclude={"t", "phase"}
             ):
                 raise ValueError("Loop endpoints need matching channels")
+        if self.foot_tracks and (self.gait or self.steps or self.periodic or len({f.side for f in self.foot_tracks}) != len(self.foot_tracks)):
+            raise ValueError('Explicit foot tracks require a nonperiodic score without gait or steps')
         if self.gait and self.steps:
             raise ValueError("Choose a gait or authored footsteps")
         for side in "LR":
