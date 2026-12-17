@@ -92,6 +92,47 @@ def edit_character(asset_id: str, changes: dict, size: int = 96, yaw: float = 90
 
 
 @mcp.tool()
+def inspect_visual_design(asset_id: str) -> dict[str, Any]:
+    """Return measurable preview diagnostics, component IDs and render metadata; not aesthetic scoring."""
+    from .visual import inspect_visual
+    return inspect_visual(ws,asset_id)
+
+
+@mcp.tool()
+def preview_design_view(asset_id: str, view: Literal["preview","design-sheet","clay"] = "preview") -> Image:
+    """Return actual saved design image, multi-angle sheet or clay view to an image-capable client."""
+    return Image(path=str(ws.file(asset_id,view+".png")))
+
+
+@mcp.tool()
+def inspect_visual_region(asset_id: str, box: tuple[int,int,int,int], zoom: int = 3) -> Image:
+    """Crop a preview using pixel coordinates [left,top,right,bottom] and nearest-neighbor zoom."""
+    from io import BytesIO
+    from .visual import crop_preview
+    buf=BytesIO()
+    crop_preview(ws,asset_id,box,zoom).save(buf,format="PNG")
+    return Image(data=buf.getvalue(),format="png")
+
+
+@mcp.tool()
+def compare_visual_designs(before: str, after: str) -> dict[str, Any]:
+    """Compare two editable revisions by component changes and measurable pixel diagnostics."""
+    from .visual import compare_designs
+    return compare_designs(ws,before,after)
+
+
+@mcp.prompt()
+def visual_refinement_workflow(asset_id: str, goal: str) -> str:
+    """Guide bounded host-model visual refinement without autonomous model calls."""
+    return ("Refine asset "+asset_id+" for this goal: "+goal+
+            ". Inspect visual diagnostics and actual preview/design-sheet/clay images. "
+            "If images are unavailable, report that limitation. Identify specific component IDs, "
+            "inspect their geometry, and use adjust_component or patch_design to create a revision. "
+            "Compare revisions with identical camera and resolution. Repeat at most three times "
+            "unless the user authorizes more; retain the best revision based on actual visual evidence.")
+
+
+@mcp.tool()
 def preview_asset(asset_id: str, sheet: bool = False) -> Image:
     """Return actual PNG image content for visual inspection by image-capable MCP clients. Set sheet=true for all animation frames."""
     return Image(path=str(ws.file(asset_id, "sheet.png" if sheet else "preview.png")))
