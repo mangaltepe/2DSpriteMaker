@@ -19,8 +19,13 @@ def overlap_pairs(bounds, tolerance=0.05):
 def inspect_collisions(design, tolerance=0.05):
     rig = design.hierarchy()
     offsets = {}
-    for joint, (parent, offset) in rig.items():
-        offsets[joint] = np.asarray(offset,float) + (offsets[parent] if parent else 0)
+    def resolve(joint):
+        if joint not in offsets:
+            parent, offset = rig[joint]
+            offsets[joint] = np.asarray(offset,float) + (resolve(parent) if parent else 0)
+        return offsets[joint]
+    for joint in rig:
+        resolve(joint)
     bounds = []
     for mesh in design.meshes():
         v = mesh.vertices + offsets[mesh.joint]
