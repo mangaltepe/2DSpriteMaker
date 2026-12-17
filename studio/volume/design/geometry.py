@@ -164,9 +164,57 @@ class Compose(Spec):
     pieces: list[Piece] = Field(min_length=1, max_length=12)
 
 
+class BooleanOperand(Spec):
+    shape: Annotated[Loft | Extrude | Sweep | Indexed | Revolve | Compose, Field(discriminator="op")]
+    transform: Transform = Field(default_factory=Transform)
+
+
+class Boolean(Spec):
+    op: Literal["boolean"]
+    operation: Literal["union", "difference", "intersection"]
+    operands: list[BooleanOperand] = Field(min_length=2, max_length=4)
+
+
 Solid = Annotated[
-    Loft | Extrude | Sweep | Indexed | Revolve | Compose, Field(discriminator="op")
+    Loft | Extrude | Sweep | Indexed | Revolve | Compose | Boolean, Field(discriminator="op")
 ]
+
+
+def boolean_mesh(solid):
+    """Exact-topology CSG backend; reject invalid or empty solids explicitly."""
+    try:
+        from manifold3d import Manifold, Mesh, Error
+    except ImportError as exc:
+        raise ValueError("Boolean geometry requires manifold3d") from exc
+    result = None
+    for operand in solid.operands:
+        v, f = tessellate(operand.shape)
+        m = operand.transform.matrix()
+        v = v @ m[:3, :3].T + m[:3, 3]
+        # Normalize globally reversed winding for closed input solids.
+        volume6 = np.einsum("ij,ij->i", v[f[:,0]], np.cross(v[f[:,1]], v[f[:,2]])).sum()
+        if volume6 < 0:
+            f = f[:, ::-1]
+        mesh = Mesh(vert_properties=np.ascontiguousarray(v, dtype=np.float32),
+                    tri_verts=np.ascontiguousarray(f, dtype=np.uint32))
+        body = Manifold(mesh)
+        if body.status() != Error.NoError or body.is_empty():
+            raise ValueError("Boolean operands must be nonempty closed manifold solids")
+        if result is None:
+            result = body
+        elif solid.operation == "union":
+            result = result + body
+        elif solid.operation == "difference":
+            result = result - body
+        else:
+            result = result ^ body
+        if result.status() != Error.NoError or result.is_empty():
+            raise ValueError("Boolean operation produced invalid or empty geometry")
+        if result.num_tri() > 4800:
+            raise ValueError("Boolean geometry exceeds triangle budget")
+    mesh = result.to_mesh()
+    return np.asarray(mesh.vert_properties[:, :3], dtype=float), np.asarray(mesh.tri_verts, dtype=int)
+
 
 
 def subdivide(v, f):
@@ -265,6 +313,8 @@ def tessellate(solid):
             np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)[1] > 2
         ).any() or len(np.unique(edges, axis=0)) != len(edges):
             raise ValueError("Non-manifold edge or inconsistent winding")
+    elif isinstance(solid, Boolean):
+        v, f = boolean_mesh(solid)
     elif isinstance(solid, Compose):
         v, f = assemble(solid.pieces)
     elif isinstance(solid, Revolve):
