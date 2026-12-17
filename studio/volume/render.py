@@ -159,6 +159,7 @@ class PixelBackend:
             )
             finish.append((f.roughness, f.specular, f.emission) if f else defaults)
         self.finish = np.array(finish)
+        self.surface_finish = np.array([[getattr(dna.finishes.get(name), key, 0) for key in ('metallic','fresnel','wrap_light')] for name in self.pigments])
         self.model = Model(dna)
         self.bindings = Bindings()
         self.performer = None
@@ -411,6 +412,10 @@ class PixelBackend:
         lighting = (
             0.13 + 0.68 * diffuse + specular * shine ** (3 + 36 * (1 - roughness) ** 2)
         )
+        metallic, fresnel, wrap = self.surface_finish[mat].T
+        lighting += 0.25 * wrap * (np.clip((n @ light + 0.5)/1.5,0,1)-diffuse)
+        lighting += metallic * (0.35 * shine ** (8 + 48*(1-roughness)**2) - 0.18 * diffuse)
+        lighting += 0.35 * fresnel * (1-np.clip(n[:,2],0,1))**5
         lighting += self.d.rim * (1 - n[:, 2]) ** 3 * np.maximum(0, n[:, 0])
         depth = np.full((h, w), -999.0)
         depth.flat[pixel] = z
