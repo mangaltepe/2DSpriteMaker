@@ -47,7 +47,7 @@ def adapt_motion_score(score, momentum=0.65, adaptive_reach=1.0, balance=0.65, p
             "note":"Reach limiting uses actual arm lengths at playback; momentum is a bounded procedural response, not rigid-body simulation."}
 
 
-def compile_contact_transition(a,b,duration):
+def compile_contact_transition(a,b,duration,dna=None):
     """Blend task-space endpoints and explicit foot trajectories at selected clip boundaries."""
     from studio.volume.motion.constraints import feet
     from studio.volume.motion.plan import FootTrack, FootKey
@@ -71,11 +71,18 @@ def compile_contact_transition(a,b,duration):
             data["tangents"]={c:np.clip(derivative[i*3:i*3+3]*duration,-800,800).tolist() for i,c in enumerate(channels)}
         beats.append(Beat.model_validate(data))
     tracks=[]
+    breadth=1 if dna is None else dna.breadth
+    sa=sb=None
+    if dna is not None:
+        from studio.volume.motion.solver import Performer
+        from studio.volume.rig import joints
+        rig=dna.hierarchy() if dna.version=='character-dna/2' else joints(dna)
+        sa,sb=Performer(dna,rig,a,1),Performer(dna,rig,b,1)
     for side,sign in (("L",-1),("R",1)):
         def contact(plan,t):
-            ankle,rot,stance,pivot=feet(plan,t,1,1,1)[side]
+            ankle,rot,stance,pivot=feet(plan,t,1,breadth,(sa if plan is a else sb).travel_scale if sa is not None else 1)[side]
             base=ankle+rot@pivot-np.array([0,0,pivot[2]])
-            offset=base-np.array([sign*14,0,sign*3])
+            offset=base-np.array([sign*(10*breadth+4),0,sign*3])
             pitch=float(np.degrees(np.arctan2(rot[2,1],rot[1,1])))
             return offset,pitch,stance
         p,pa,ca=contact(a,1)
@@ -87,5 +94,22 @@ def compile_contact_transition(a,b,duration):
               FootKey(t=end,offset=q.tolist(),pitch=pb,contact=cb),
               FootKey(t=1,offset=q.tolist(),pitch=pb,contact=cb)]
         tracks.append(FootTrack(side=side,keys=keys))
-    plan=Choreography(action="Contact transition",duration=duration,beats=beats,foot_tracks=tracks,controls=b.controls,limits=b.limits)
+    extra={}
+    if sa is not None:
+        extra=dict(spring_start=sa.springs[-1].tolist(),spring_end=sb.springs[0].tolist(),
+                   travel_start=a.gait.distance*sa.travel_scale if a.gait else a.travel_end,
+                   travel_end=a.gait.distance*sa.travel_scale if a.gait else a.travel_end)
+    plan=Choreography(action="Contact transition",duration=duration,beats=beats,foot_tracks=tracks,controls=b.controls,limits=b.limits,**extra)
     return {"score":plan.model_dump(mode="json"),"note":"Task-space boundary velocity and nominal foot contact transition; actual rig, gait arm swing, world travel and spring continuity require playback verification."}
+
+
+def compile_asset_transition(ws,source_id,target_id,duration=0.5):
+    from .motion import read_motion, save_motion, MotionDraft
+    da,a=read_motion(ws,source_id)
+    db,b=read_motion(ws,target_id)
+    if da.model_dump(mode="json")!=db.model_dump(mode="json"):
+        raise ValueError("Transition requires the same character DNA")
+    result=compile_contact_transition(a.score,b.score,duration,da)
+    plan=Choreography.model_validate(result["score"])
+    saved=save_motion(ws,da,MotionDraft(score=plan,art=b.art),96,90,parent=source_id)
+    return {**saved,"score":result["score"],"note":"Rig-specific transition with built-in spring displacement boundaries and travel metadata; custom spring velocities and world-space chaining are not guaranteed."}
