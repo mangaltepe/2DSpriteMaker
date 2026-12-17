@@ -192,6 +192,36 @@ def surface_place(vertices, target_v, target_f, placement):
     return v @ np.column_stack((x,normal,z)).T + origin + t[i]*direction + placement.gap*normal
 
 
+class Relief(Spec):
+    """Displace vertices along averaged surface normals in local centimetres."""
+    kind: Literal["ridges", "folds", "dimples"]
+    axis: Literal["x", "y", "z"] = "y"
+    pitch: float = Field(default=4, ge=0.5, le=40)
+    depth: float = Field(default=0.5, ge=-3, le=3)
+    phase: float = Field(default=0, ge=-360, le=360)
+
+
+def relief_vertices(vertices, faces, relief):
+    v = np.asarray(vertices, dtype=float)
+    f = np.asarray(faces, dtype=int)
+    normals = np.zeros_like(v)
+    cross = np.cross(v[f[:,1]]-v[f[:,0]], v[f[:,2]]-v[f[:,0]])
+    for corner in range(3):
+        np.add.at(normals, f[:,corner], cross)
+    length = np.linalg.norm(normals, axis=1)
+    normals = np.divide(normals, length[:,None], out=np.zeros_like(normals), where=length[:,None]>1e-9)
+    axis = "xyz".index(relief.axis)
+    a,b = (axis+1)%3,(axis+2)%3
+    u = 2*pi*v[:,axis]/relief.pitch + np.radians(relief.phase)
+    if relief.kind == "ridges":
+        mask = (0.5+0.5*np.cos(u))**4
+    elif relief.kind == "folds":
+        mask = np.sin(u+0.65*np.sin(2*pi*v[:,a]/(3*relief.pitch)))
+    else:
+        mask = (0.5+0.5*np.cos(u))**3 * (0.5+0.5*np.cos(2*pi*v[:,b]/relief.pitch))**3
+    return v + normals*(relief.depth*mask)[:,None]
+
+
 class Piece(Spec):
     shape: Primitive
     transform: Transform = Field(default_factory=Transform)
@@ -203,6 +233,7 @@ class Piece(Spec):
     modifiers: list[Deform] = Field(default_factory=list, max_length=4)
     fit: FitBounds | None = None
     surface: SurfacePlacement | None = None
+    relief: list[Relief] = Field(default_factory=list, max_length=3)
 
 
 class Compose(Spec):
@@ -295,6 +326,8 @@ def assemble(pieces):
             v, f = subdivide(v, f)
         for modifier in piece.modifiers:
             v = deform_vertices(v, modifier)
+        for detail in piece.relief:
+            v = relief_vertices(v, f, detail)
         if piece.fit is not None:
             v = fit_vertices(v, piece.fit)
         step = Transform(translate=piece.step, rotate=piece.turn).matrix()
