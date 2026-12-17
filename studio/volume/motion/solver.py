@@ -289,6 +289,14 @@ class Performer:
                 * correction(min(left, right), max(left, right))
             )
         )
+        if control.balance:
+            # Shift toward loaded support in both horizontal axes before leg IK.
+            weights=np.asarray(loads,dtype=float)
+            if weights.sum()>1e-6:
+                contacts=np.array([(ankle+rot@pivot)[[0,2]] for ankle,rot,_,pivot in ground.values()])
+                center=np.average(contacts,axis=0,weights=weights)
+                estimate=pos[[0,2]]+np.array([-0.25*v[6],0.25*v[4]])
+                pos[[0,2]]+=np.clip(center-estimate,-6,6)*control.balance*0.5
         bottom, top = 0.0, np.inf
         for side, (target, _, planted, _) in ground.items():
             offset = pelvis @ self.rig[side + "hip"][1]
@@ -361,6 +369,10 @@ class Performer:
                 shoulder[2] = max(shoulder[2], 12 * np.sqrt(across))
             target = start + chest[:3, :3] @ shoulder
             pole = chest[:3, :3] @ np.array([sign * 0.85, -0.4, -0.75])
+            if control.pole_stability:
+                # Bias elbow bend toward the anatomical outward direction near full extension.
+                outward=chest[:3,:3]@np.array([sign,0,-0.25])
+                pole=(1-control.pole_stability)*pole+control.pole_stability*outward
             upper, lower, hand = solve_chain(
                 start,
                 chest[:3, :3],
