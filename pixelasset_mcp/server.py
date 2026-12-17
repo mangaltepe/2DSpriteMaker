@@ -49,7 +49,7 @@ def list_capabilities() -> dict[str, Any]:
     """Discover actual supported character fields, motion presets, styles and effects."""
     from studio.volume.spec import DNA
     from studio.volume.motion.plan import Controls, Choreography
-    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas.", "character_schema":DNA.model_json_schema(),
+    return {"version":__version__, "advanced_vfx":"Create original layered effects using create_effect, edit_effect, inspect_effect and preview_effect.", "advanced_motion":"Use create_motion, edit_motion, inspect_motion_draft, preview_motion and render_motion for persistent editable choreography.", "creative_design":"Use create_design for original editable geometry; get_design_schema for bounded component and patch schemas. Compose pieces support twist/taper/bend modifiers, fit and ray surface placement; boolean solids support union/difference/intersection. Use inspect_geometry_overlaps for approximate rest-space overlap candidates.", "character_schema":DNA.model_json_schema(),
             "controls_schema":Controls.model_json_schema(), "motion_presets":PRESETS,
             "styles":STYLES, "effect_types":EFFECTS, "sizes":SIZES,
             "frames_max":32, "custom_motion":"Call get_motion_schema if necessary.",
@@ -177,6 +177,13 @@ def create_design(draft: dict | None = None, template: int = 0, seed: int = 139,
 def inspect_design(asset_id: str, component_id: str | None = None) -> dict[str, Any]:
     """List component IDs, rig attachments, materials and anatomy; request a specific ID for exact geometry."""
     return designer.inspect_design(ws,asset_id,component_id)
+
+
+@mcp.tool()
+def inspect_geometry_overlaps(asset_id: str, tolerance: float = 0.05) -> dict[str, Any]:
+    """Report approximate rest-space bounding-box overlap candidates, not exact collisions. Intentional clothing and armor overlaps are normal."""
+    from studio.volume.design.collision import inspect_collisions
+    return inspect_collisions(designer.get_design(ws, asset_id), tolerance)
 
 
 @mcp.tool()
