@@ -254,7 +254,7 @@ class DesignDNA(Spec):
             return self.leg_length
         return 1
 
-    def extend_pose(self, world, rig):
+    def extend_pose(self, world, rig, secondary_angles=None):
         from ..rig import quaternion_matrix, orientation
 
         for joint in self.joints:
@@ -276,6 +276,8 @@ class DesignDNA(Spec):
                 angles["xyz".index(driver.axis)] += np.clip(
                     turn * driver.gain, -driver.limit, driver.limit
                 )
+            if joint.secondary and secondary_angles:
+                angles["xyz".index(joint.secondary.axis)] += secondary_angles.get(joint.id,0.0)
             local[:3, :3] = quaternion_matrix(orientation(*angles))
             world[joint.id] = (
                 world[self.role(joint.parent)] @ local if joint.parent else local
